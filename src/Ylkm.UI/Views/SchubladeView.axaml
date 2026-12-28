@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ylkm.UI.ViewModels"
+             x:Class="Ylkm.UI.Views.SchubladeView"
+             x:DataType="vm:SchubladeViewModel"
+             Focusable="True" FocusAdorner="{x:Null}">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SpeichernCommand}" />
+  </UserControl.KeyBindings>
+  <UserControl.Styles>
+    <Style Selector="Border.karte">
+      <Setter Property="Background" Value="{DynamicResource Flaeche}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.karte.verschoben">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ziellinie}" />
+    </Style>
+    <Style Selector="Border.karte.fehlt">
+      <Setter Property="BorderBrush" Value="{DynamicResource Warnung}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- Ansicht -->
+    <DockPanel IsVisible="{Binding IstAnsicht}">
+      <Border DockPanel.Dock="Bottom" Padding="32,10" MinHeight="38">
+        <TextBlock Name="Kopiermeldung" Classes="neben" Text="{Binding Meldung}" />
+      </Border>
+      <ScrollViewer>
+        <StackPanel Margin="32,24,32,0" Spacing="16" MaxWidth="760">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
+              <Button Name="VorlageKnopf" Content="Vorlage …">
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="Vorlage wechseln …" Command="{Binding VorlageWechselnCommand}" />
+                    <MenuItem Header="Als neue Vorlage speichern …" Command="{Binding AlsVorlageCommand}" IsEnabled="{Binding HatFelder}" />
+                    <MenuItem Header="Zuordnung aufheben" Command="{Binding ZuordnungAufhebenCommand}" IsVisible="{Binding HatVorlage}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+              <Button Content="Bearbeiten" Command="{Binding BearbeitenCommand}" Classes="accent" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <!-- Ohne Zeilenumbrüche zwischen den Teilen, sonst entstehen zusätzliche Leerzeichen -->
+              <TextBlock Name="AuswahlName" Classes="titel" FontSize="20"><Run Text="{Binding Verzeichnisname, Mode=OneWay}" Foreground="{DynamicResource Verzeichnisfarbe}" /><Run Text="{Binding Titeltrenner, Mode=OneWay}" Foreground="{DynamicResource Nebentext}" FontWeight="Normal" /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
+              <TextBlock Classes="neben" FontSize="12" Text="{Binding Angaben}" />
+            </StackPanel>
+          </DockPanel>
+          <TextBlock Classes="neben" Text="Diese Tresorschublade hat noch keine Felder. Mit „Bearbeiten“ legst du welche an."
+                     IsVisible="{Binding IstLeer}" />
+          <Border Classes="karte" Padding="16,4" IsVisible="{Binding HatFelder}">
+            <ItemsControl ItemsSource="{Binding Felder}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:FeldViewModel">
+                  <Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="12" MinHeight="44">
+                    <TextBlock Classes="neben" Text="{Binding Bezeichnung}" VerticalAlignment="Top" Margin="0,13,0,10" />
+                    <TextBlock Grid.Column="1" Text="{Binding Anzeige}" TextWrapping="Wrap" Margin="0,13,0,10"
+                               VerticalAlignment="Top" IsVisible="{Binding !KannAufdecken}" />
+                    <Button Grid.Column="1" Classes="wert flach" Command="{Binding UmschaltenCommand}" ToolTip.Tip="{Binding Tipp}"
+                            IsVisible="{Binding KannAufdecken}"
+                            Padding="8,5" Margin="-9,7,0,6" VerticalAlignment="Top" Cursor="Hand">
+                      <TextBlock Text="{Binding Anzeige}" TextWrapping="Wrap" />
+                    </Button>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top" Margin="0,7,0,6">
+                      <Button Content="Öffnen" Command="{Binding OeffnenCommand}" IsVisible="{Binding KannOeffnen}" />
+                      <Button Content="Kopieren" Command="{Binding KopierenCommand}" IsVisible="{Binding HatWert}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <Border Classes="karte" Padding="16,4" IsVisible="{Binding HatNotizen}">
+            <Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="12" MinHeight="44">
+              <TextBlock Classes="neben" Text="Notizen" Margin="0,13,0,10" />
+              <TextBlock Name="Notiztext" Grid.Column="1" Text="{Binding Notizen}" TextWrapping="Wrap" Margin="0,13,0,10" />
+              <Button Grid.Column="2" Content="Kopieren" Command="{Binding NotizenKopierenCommand}" VerticalAlignment="Top" Margin="0,7,0,6" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- Bearbeiten -->
+    <DockPanel IsVisible="{Binding IstBearbeitung}">
+      <Border DockPanel.Dock="Bottom" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}"
+              BorderThickness="0,1,0,0" Padding="32,12">
+        <DockPanel MaxWidth="760">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" />
+            <Button Content="Speichern" Command="{Binding SpeichernCommand}" Classes="accent" ToolTip.Tip="Strg+S" />
+          </StackPanel>
+          <TextBlock Name="Bearbeitungsfehler" Classes="warnung" Text="{Binding Fehler}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <ScrollViewer Name="Bildlauf">
+        <StackPanel Margin="32,24" Spacing="12" MaxWidth="760">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Vorlage wechseln …" Command="{Binding VorlageWechselnCommand}" Margin="8,0,0,0"
+                    VerticalAlignment="Stretch" />
+            <TextBox Name="NameFeld" Text="{Binding NameEntwurf}" MaxLength="{Binding MaxLaenge}" FontSize="18"
+                     PlaceholderText="Name der Tresorschublade" />
+          </DockPanel>
+          <Border Background="{DynamicResource Zielflaeche}" CornerRadius="6" Padding="12"
+                  IsVisible="{Binding Wechselhinweis, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Text="{Binding Wechselhinweis}" TextWrapping="Wrap" />
+          </Border>
+          <ItemsControl Name="Entwurfsliste" ItemsSource="{Binding Entwuerfe}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:FeldEntwurf">
+                <Border Classes="karte" Classes.fehlt="{Binding IstBeanstandet}" Classes.verschoben="{Binding IstVerschoben}" Padding="14,12" Margin="0,0,0,10">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,200" ColumnSpacing="8">
+                      <TextBox Text="{Binding Bezeichnung}" PlaceholderText="Bezeichnung" Classes.fehlt="{Binding IstBeanstandet}" Classes.verschoben="{Binding IstVerschoben}"
+                               MaxLength="{Binding $parent[ItemsControl].((vm:SchubladeViewModel)DataContext).MaxLaenge}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" HorizontalAlignment="Stretch"
+                                Classes.verschoben="{Binding IstVerschoben}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate DataType="vm:FeldtypWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
+                    <TextBox Text="{Binding Wert}" PlaceholderText="Inhalt" PasswordChar="{Binding Zeichen}"
+                             AcceptsReturn="{Binding IstMehrzeilig}" TextWrapping="Wrap" MaxHeight="220" />
+                    <TextBlock Classes="warnung" FontSize="12" Text="{Binding Hinweis}"
+                               IsVisible="{Binding Hinweis, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Erzeugen …" Command="{Binding ErzeugenCommand}" IsVisible="{Binding KannErzeugen}" />
+                        <Button Content="↑" Command="{Binding NachObenCommand}" Classes.gedrueckt="{Binding ZuletztHoch}" ToolTip.Tip="Nach oben" />
+                        <Button Content="↓" Command="{Binding NachUntenCommand}" Classes.gedrueckt="{Binding ZuletztRunter}" ToolTip.Tip="Nach unten" />
+                        <Button Content="Entfernen" Command="{Binding EntfernenCommand}" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="20">
+                        <CheckBox Content="Sensibel" IsChecked="{Binding Sensibel}" />
+                        <CheckBox Content="Anzeigen" ToolTip.Tip="Inhalt beim Bearbeiten im Klartext zeigen" IsChecked="{Binding IstSichtbar}" IsVisible="{Binding Sensibel}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="+ Feld hinzufügen" Command="{Binding FeldHinzufuegenCommand}" />
+          <Border Classes="karte" Padding="14,12" Margin="0,4,0,0">
+            <StackPanel Spacing="8">
+              <StackPanel Spacing="2">
+                <TextBlock Text="Notizen" FontWeight="SemiBold" />
+                <TextBlock Classes="neben" FontSize="12" Text="Für alles, was in kein Feld passt. Wird offen angezeigt und durchsucht, daher keine Passwörter eintragen." />
+              </StackPanel>
+              <TextBox Name="NotizenFeld" Text="{Binding NotizenEntwurf}" PlaceholderText="Freitext" AcceptsReturn="True"
+                       TextWrapping="Wrap" MinHeight="76" MaxHeight="260" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Panel>
+</UserControl>

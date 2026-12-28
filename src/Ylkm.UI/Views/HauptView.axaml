@@ -1,0 +1,760 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="using:Ylkm.UI.Views"
+             xmlns:vm="using:Ylkm.UI.ViewModels"
+             xmlns:d="using:Ylkm.UI.Dienste"
+             xmlns:m="using:Ylkm.Core.Modell"
+             xmlns:ui="using:Ylkm.UI"
+             x:Class="Ylkm.UI.Views.HauptView"
+             x:DataType="vm:HauptViewModel"
+             Background="{DynamicResource Grund}">
+  <UserControl.Resources>
+    <x:Int32 x:Key="M1">1</x:Int32>
+    <x:Int32 x:Key="M5">5</x:Int32>
+    <x:Int32 x:Key="M15">15</x:Int32>
+    <x:Int32 x:Key="M30">30</x:Int32>
+  </UserControl.Resources>
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding TresorOeffnenCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding SperrenCommand}" />
+    <KeyBinding Gesture="F1" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Kurzanleitung}" />
+  </UserControl.KeyBindings>
+  <Panel>
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Background="{DynamicResource Flaeche}">
+      <TextBlock Name="Aufnahmehinweis" DockPanel.Dock="Right" Classes="warnung" FontSize="12" Text="Bildschirmaufnahmen sind erlaubt"
+                 IsVisible="{Binding AufnahmenErlaubt}" VerticalAlignment="Center" Margin="0,0,16,0" />
+      <Menu Name="Hauptmenue" IsEnabled="{Binding IstMenueAktiv}" Background="Transparent">
+        <MenuItem Header="_Datei">
+          <MenuItem Command="{Binding TresorOeffnenCommand}">
+            <MenuItem.Header>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+                <TextBlock Text="Tresor öffnen …" />
+                <TextBlock Grid.Column="1" Classes="neben" Text="Strg+O" />
+              </Grid>
+            </MenuItem.Header>
+          </MenuItem>
+          <MenuItem Header="Neuer Tresor …" Command="{Binding NeuerTresorCommand}" />
+          <Separator />
+          <MenuItem Command="{Binding SperrenCommand}">
+            <MenuItem.Header>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+                <TextBlock Text="Tresor sperren" />
+                <TextBlock Grid.Column="1" Classes="neben" Text="Strg+L" />
+              </Grid>
+            </MenuItem.Header>
+          </MenuItem>
+          <MenuItem Header="Master-Passwort ändern …" Command="{Binding MasterpasswortAendernCommand}" />
+          <Separator />
+          <MenuItem Header="Exportieren" IsEnabled="{Binding HatTresor}">
+            <MenuItem Header="Als CSV …" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Csv}" />
+            <MenuItem Header="Als XML …" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Xml}" />
+            <MenuItem Header="Als HTML …" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Html}" />
+          </MenuItem>
+          <MenuItem Header="Importieren …" Command="{Binding ImportierenCommand}" />
+          <Separator />
+          <MenuItem Name="BeendenEintrag" Header="Beenden" />
+        </MenuItem>
+        <MenuItem Header="_Tools">
+          <MenuItem Header="Passwortgenerator …" Command="{Binding GeneratorCommand}" />
+        </MenuItem>
+        <MenuItem Header="_Einstellungen">
+          <MenuItem Header="Erscheinung">
+            <MenuItem Header="Hell" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
+                      CommandParameter="{x:Static d:Erscheinung.Hell}"
+                      IsChecked="{Binding Erscheinung, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static d:Erscheinung.Hell}}" />
+            <MenuItem Header="Dunkel" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
+                      CommandParameter="{x:Static d:Erscheinung.Dunkel}"
+                      IsChecked="{Binding Erscheinung, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static d:Erscheinung.Dunkel}}" />
+            <MenuItem Header="Wie Windows" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
+                      CommandParameter="{x:Static d:Erscheinung.WieWindows}"
+                      IsChecked="{Binding Erscheinung, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static d:Erscheinung.WieWindows}}" />
+          </MenuItem>
+          <MenuItem Header="Automatisch sperren">
+            <MenuItem Header="Nach 1 Minute" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+                      CommandParameter="{StaticResource M1}"
+                      IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M1}}" />
+            <MenuItem Header="Nach 5 Minuten" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+                      CommandParameter="{StaticResource M5}"
+                      IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M5}}" />
+            <MenuItem Header="Nach 15 Minuten" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+                      CommandParameter="{StaticResource M15}"
+                      IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M15}}" />
+            <MenuItem Header="Nach 30 Minuten" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+                      CommandParameter="{StaticResource M30}"
+                      IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M30}}" />
+          </MenuItem>
+          <MenuItem Header="Bildschirmaufnahmen erlauben" ToggleType="CheckBox" Command="{Binding AufnahmenUmschaltenCommand}"
+                    IsChecked="{Binding AufnahmenErlaubt, Mode=OneWay}" ToolTip.Tip="Gilt nur bis zum Beenden. Nach dem nächsten Start ist der Schutz wieder aktiv." />
+          <Separator />
+          <MenuItem Header="Vorlagen …" Command="{Binding VorlagenCommand}" />
+        </MenuItem>
+        <MenuItem Header="_Hilfe">
+          <MenuItem Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Kurzanleitung}">
+            <MenuItem.Header>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+                <TextBlock Text="Kurzanleitung" />
+                <TextBlock Grid.Column="1" Classes="neben" Text="F1" />
+              </Grid>
+            </MenuItem.Header>
+          </MenuItem>
+          <MenuItem Header="Tastenkürzel" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Tastenkuerzel}" />
+          <MenuItem Header="Backup wieder nutzbar machen" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Backup}" />
+          <Separator />
+          <MenuItem Header="Über YLKM" Command="{Binding InfoCommand}" />
+        </MenuItem>
+      </Menu>
+      </DockPanel>
+      <ContentControl Name="Inhaltsbereich" Content="{Binding Inhalt}" IsEnabled="{Binding !HatDialog}"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:StartViewModel"><v:StartView /></DataTemplate>
+        <DataTemplate DataType="vm:TresorViewModel"><v:TresorView /></DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
+    </DockPanel>
+
+    <Border Name="Dialogebene" IsVisible="{Binding HatDialog}" Background="{DynamicResource Abdunklung}">
+      <Border Name="Dialogfenster" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="1"
+              CornerRadius="8" Margin="24" MaxWidth="{Binding Dialog.MaxBreite, FallbackValue=520}" MinWidth="380"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              KeyboardNavigation.TabNavigation="Cycle">
+        <DockPanel>
+        <Border Name="Titelleiste" DockPanel.Dock="Top" IsVisible="{Binding Dialog.HatTitelleiste, FallbackValue=False}" Background="{DynamicResource Grund}"
+                BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" CornerRadius="7,7,0,0" Padding="10,0,0,0" Height="36">
+          <DockPanel>
+            <Button Name="Kreuz" DockPanel.Dock="Right" Command="{Binding Dialog.KreuzCommand, FallbackValue={x:Null}}" Classes="flach" Focusable="False"
+                    Width="44" Height="34" Padding="0" HorizontalContentAlignment="Center" ToolTip.Tip="Schließen">
+              <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.2" Width="10" Height="10"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Button>
+            <Image Source="/Assets/Symbol.png" Width="20" Height="20" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          </DockPanel>
+        </Border>
+        <ContentControl Name="Dialoginhalt" Content="{Binding Dialog}" Padding="24">
+          <ContentControl.DataTemplates>
+
+            <DataTemplate DataType="vm:FrageDialog">
+              <StackPanel Spacing="16">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{Binding Abbrechen}" Command="{Binding SchliessenCommand}" IsCancel="True"
+                          IsVisible="{Binding Abbrechen, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <Button Name="Erstes" Content="{Binding Ja}" Command="{Binding BestaetigenCommand}" Classes="accent"
+                          Classes.gefaehrlich="{Binding Gefaehrlich}" IsDefault="{Binding !Gefaehrlich}" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:UngespeichertDialog">
+              <StackPanel Spacing="16">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Weiter bearbeiten" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="Verwerfen" Command="{Binding VerwerfendCommand}" />
+                  <Button Content="Speichern" Command="{Binding SpeicherndCommand}" Classes="accent" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:VorlagenDialog">
+              <DockPanel Width="460">
+                <StackPanel DockPanel.Dock="Top">
+                  <TextBlock Classes="titel" Text="{Binding Titel}" Margin="0,0,0,16" />
+                  <Border Classes="trennung" Margin="-24,0" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                  <Border Classes="trennung" Margin="-24,0,-24,16" />
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
+                    <Button Content="+ Neue Vorlage" Command="{Binding NeuCommand}" />
+                  </DockPanel>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Top" Classes="neben" IsVisible="{Binding IstLeer}" Margin="0,16"
+                           Text="Keine Vorlagen vorhanden. Lege hier eine an oder speichere eine vorhandene Tresorschublade als Vorlage." />
+                <ScrollViewer MaxHeight="360" Margin="-12,0">
+                  <ItemsControl ItemsSource="{Binding Eintraege}" Margin="0,8">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:VorlagenZeile">
+                        <Border Classes="vorlagenzeile">
+                          <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Bearbeiten …" Command="{Binding Dialog.BearbeitenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="Kopieren" Command="{Binding Dialog.KopierenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="Löschen …" Command="{Binding Dialog.LoeschenCommand}" CommandParameter="{Binding}" />
+                            </ContextMenu>
+                          </Border.ContextMenu>
+                          <DockPanel>
+                            <DropDownButton DockPanel.Dock="Right" Content="Aktionen" Margin="16,0,0,0" VerticalAlignment="Center">
+                              <DropDownButton.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="Bearbeiten …" Command="{Binding Dialog.BearbeitenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="Kopieren" Command="{Binding Dialog.KopierenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="Löschen …" Command="{Binding Dialog.LoeschenCommand}" CommandParameter="{Binding}" />
+                                </MenuFlyout>
+                              </DropDownButton.Flyout>
+                            </DropDownButton>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="neben" FontSize="12" Text="{Binding Angaben}" />
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:VorlageBearbeitenDialog">
+              <DockPanel Width="668">
+                <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+                  <TextBlock Classes="titel" Text="{Binding Titel}" />
+                  <Border Classes="trennung" Margin="-24,4,-24,4" />
+                  <TextBlock Classes="neben" Text="{Binding Hinweis}" />
+                  <TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" PlaceholderText="Name der Vorlage" />
+                </StackPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                  <Border DockPanel.Dock="Top" Classes="trennung" Margin="-24,0,-24,16" />
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" IsCancel="True" />
+                    <Button Content="Speichern" Command="{Binding SpeichernCommand}" Classes="accent" IsDefault="True" />
+                  </StackPanel>
+                  <TextBlock Classes="warnung" Text="{Binding Fehler}" VerticalAlignment="Center" />
+                </DockPanel>
+                <Button DockPanel.Dock="Bottom" Content="+ Feld hinzufügen" Command="{Binding FeldHinzufuegenCommand}" Margin="0,8,0,0" />
+                <ScrollViewer Name="Feldbereich" MaxHeight="400">
+                  <ItemsControl ItemsSource="{Binding Felder}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:VorlagenFeldEntwurf">
+                        <Border Classes="feldzeile" Classes.verschoben="{Binding IstVerschoben}">
+                        <Grid ColumnDefinitions="*,170,Auto,Auto" ColumnSpacing="8">
+                          <TextBox Text="{Binding Bezeichnung}" PlaceholderText="Bezeichnung" MaxLength="200" Classes.fehlt="{Binding IstBeanstandet}" Classes.verschoben="{Binding IstVerschoben}" />
+                          <ComboBox Grid.Column="1" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" HorizontalAlignment="Stretch"
+                                    Classes.verschoben="{Binding IstVerschoben}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate DataType="vm:FeldtypWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <CheckBox Grid.Column="2" Content="Sensibel" IsChecked="{Binding Sensibel}" />
+                          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                            <Button Content="↑" Command="{Binding NachObenCommand}" Classes.gedrueckt="{Binding ZuletztHoch}" Padding="9,6" ToolTip.Tip="Nach oben" />
+                            <Button Content="↓" Command="{Binding NachUntenCommand}" Classes.gedrueckt="{Binding ZuletztRunter}" Padding="9,6" ToolTip.Tip="Nach unten" />
+                            <Button Content="×" Command="{Binding EntfernenCommand}" Padding="9,6" ToolTip.Tip="Feld aus der Vorlage entfernen" />
+                          </StackPanel>
+                        </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:VorlageWechselnDialog">
+              <DockPanel Width="668">
+                <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+                  <TextBlock Classes="titel" Text="{Binding Titel}" />
+                  <Border Classes="trennung" Margin="-24,4,-24,4" />
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="Neue Vorlage" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <ComboBox ItemsSource="{Binding Vorlagen}" SelectedItem="{Binding Auswahl}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="m:Vorlage"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </DockPanel>
+                  <TextBlock Name="Zusammenfassung" Classes="neben" Text="{Binding Zusammenfassung}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                  <Border Classes="trennung" Margin="-24,0,-24,16" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                    <Button Content="Übernehmen" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
+                  </StackPanel>
+                </StackPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,280" Margin="0,0,14,4" IsVisible="{Binding Zeilen.Count}">
+                  <TextBlock Classes="neben" FontSize="12" Text="Bisheriger Inhalt" />
+                  <TextBlock Grid.Column="2" Classes="neben" FontSize="12" Text="Kommt nach" />
+                </Grid>
+                <ScrollViewer MaxHeight="400">
+                  <ItemsControl ItemsSource="{Binding Zeilen}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:WechselZeile">
+                        <Border BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="0,8" Margin="0,0,14,0">
+                          <Grid ColumnDefinitions="*,Auto,280">
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Bezeichnung}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="neben" FontSize="12" Text="aus den Notizen" IsVisible="{Binding IstAusNotizen}" />
+                              <TextBlock Classes="neben" FontSize="12" Text="{Binding Inhalt}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="neben" Text="→" Margin="12,8" />
+                            <StackPanel Grid.Column="2" Spacing="4">
+                              <ComboBox ItemsSource="{Binding Ziele}" SelectedItem="{Binding Ziel}" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate DataType="vm:Zielwahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <TextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding Hinweis}" Foreground="{DynamicResource Achtung}"
+                                         IsVisible="{Binding IstZuPruefen}" />
+                              <TextBlock FontSize="12" Classes="warnung" Text="{Binding Hinweis}" IsVisible="{Binding IstDoppelt}" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:GeneratorDialog">
+              <DockPanel Width="750">
+                <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,16">
+                  <TextBlock Classes="titel" Text="{Binding Titel}" />
+                  <Border Classes="trennung" Margin="-24,0,-24,0" />
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" Width="126">
+                      <Button Content="Neu erzeugen" Command="{Binding ErzeugenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                      <ToggleButton Classes="zeichen" Content="Verdecken" IsChecked="{Binding IstVerdeckt}" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <Border Background="{DynamicResource TextControlBackground}" BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,8">
+                      <ScrollViewer MaxHeight="64" VerticalAlignment="Center">
+                        <TextBlock Name="Vorschau" Text="{Binding Anzeige}" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="16" TextWrapping="Wrap" />
+                      </ScrollViewer>
+                    </Border>
+                  </DockPanel>
+                  <StackPanel Spacing="4">
+                    <ProgressBar Minimum="0" Maximum="128" Value="{Binding Bits}" MinWidth="0" Height="8" MinHeight="8" CornerRadius="4"
+                                 Classes="staerke" Classes.schwach="{Binding IstSchwach}" Classes.mittel="{Binding IstMittel}" Classes.gut="{Binding IstGut}" />
+                    <TextBlock Classes="neben" FontSize="12" Text="{Binding Angaben}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                  <Border Classes="trennung" Margin="-24,0,-24,16" />
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding FuerFeld}">
+                      <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="{Binding FuerFeld}" />
+                      <Button Content="Übernehmen" Command="{Binding UebernehmenCommand}" Classes="accent" IsDefault="{Binding FuerFeld}" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IstWerkzeug}">
+                      <Button Content="Kopieren" Command="{Binding KopierenCommand}" Classes="accent" />
+                      <Button Content="Schließen" Command="{Binding SchliessenCommand}" IsCancel="{Binding IstWerkzeug}" />
+                    </StackPanel>
+                    <TextBlock Classes="neben" FontSize="12" Text="{Binding Meldung}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  </DockPanel>
+                </StackPanel>
+
+                <!-- Einstellungen abgesetzt vom Ergebnis darüber -->
+                <Border Name="Einstellbereich" Background="{DynamicResource Bereich}" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Margin="-24,0" Padding="24,4,10,14">
+                <DockPanel>
+                  <TabStrip DockPanel.Dock="Top" Margin="-12,0,0,10" SelectedIndex="{Binding Reiter}" IsVisible="{Binding HatReiter}">
+                    <TabStripItem Content="Passwort" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="Passphrase" FontSize="15" MinHeight="36" />
+                  </TabStrip>
+                <ScrollViewer MaxHeight="420">
+                  <Panel Margin="0,0,14,0">
+                    <StackPanel Spacing="12" IsVisible="{Binding IstPasswort}">
+                      <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="Länge" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="{Binding MinLaenge}" Maximum="{Binding MaxLaenge}" Value="{Binding Laenge}"
+                                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="4" />
+                        <NumericUpDown Grid.Column="2" Minimum="{Binding MinLaenge}" Maximum="{Binding MaxLaenge}" Value="{Binding Laenge, TargetNullValue=4}"
+                                       Increment="1" FormatString="0" Width="120" Height="32" VerticalContentAlignment="Center" />
+                      </Grid>
+                      <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="Zweck" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Profile}" SelectedItem="{Binding Profil}" PlaceholderText="Eigene Einstellung" HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:Generatorprofil"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <CheckBox Grid.Column="2" Content="Erweitert" IsChecked="{Binding Fortgeschritten}" />
+                      </Grid>
+                      <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <ToggleButton Classes="zeichen" Content="a–z" IsChecked="{Binding Kleinbuchstaben}" ToolTip.Tip="Kleinbuchstaben" />
+                        <ToggleButton Classes="zeichen" Content="A–Z" IsChecked="{Binding Grossbuchstaben}" ToolTip.Tip="Großbuchstaben" />
+                        <ToggleButton Classes="zeichen" Content="0–9" IsChecked="{Binding Ziffern}" ToolTip.Tip="Ziffern" />
+                        <ToggleButton Classes="zeichen" Content="! # % …" IsChecked="{Binding Sonderzeichen}" IsVisible="{Binding IstEinfach}" ToolTip.Tip="Gängige Sonderzeichen" />
+                      </WrapPanel>
+                      <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding Fortgeschritten}">
+                        <ToggleButton Classes="zeichen" Content=". , : ; ! ?" IsChecked="{Binding Satzzeichen}" ToolTip.Tip="Satzzeichen" />
+                        <ToggleButton Classes="zeichen" Content="&quot; '" IsChecked="{Binding Anfuehrungszeichen}" ToolTip.Tip="Anführungszeichen, werden nicht überall angenommen" />
+                        <ToggleButton Classes="zeichen" Content="- __ / \ |" IsChecked="{Binding Striche}" ToolTip.Tip="Striche" />
+                        <ToggleButton Classes="zeichen" Content="+ * = &lt; &gt;" IsChecked="{Binding Rechenzeichen}" ToolTip.Tip="Rechenzeichen" />
+                        <ToggleButton Classes="zeichen" Content="( ) [ ] { }" IsChecked="{Binding Klammern}" ToolTip.Tip="Klammern" />
+                        <ToggleButton Classes="zeichen" Content="# $ % &amp; @ ^ ` ~" IsChecked="{Binding Symbole}" ToolTip.Tip="Symbole" />
+                        <ToggleButton Classes="zeichen" Content="ä ö ü ß § €" IsChecked="{Binding Umlaute}" ToolTip.Tip="Umlaute und andere Zeichen, die auf fremden Tastaturen fehlen" />
+                      </WrapPanel>
+                      <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding Fortgeschritten}">
+                        <TextBox Text="{Binding Zusaetzlich}" PlaceholderText="Zusätzliche Zeichen" MaxLength="100" ToolTip.Tip="Auch aus diesen Zeichen wählen" />
+                        <TextBox Grid.Column="1" Text="{Binding Ausgeschlossen}" PlaceholderText="Diese Zeichen weglassen" MaxLength="100" ToolTip.Tip="Diese Zeichen kommen nie vor" />
+                      </Grid>
+                      <StackPanel>
+                        <CheckBox Content="Verwechselbare Zeichen vermeiden (0 O, 1 l I)" IsChecked="{Binding OhneVerwechselbare}" />
+                        <CheckBox Content="Aus jeder gewählten Gruppe mindestens ein Zeichen" IsChecked="{Binding AusJederGruppe}" IsVisible="{Binding Fortgeschritten}" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="12" IsVisible="{Binding IstPassphrase}">
+                      <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="Wörter" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" Minimum="{Binding MinWoerter}" Maximum="{Binding MaxWoerter}" Value="{Binding Woerter}"
+                                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" />
+                        <NumericUpDown Grid.Column="2" Minimum="{Binding MinWoerter}" Maximum="{Binding MaxWoerter}" Value="{Binding Woerter, TargetNullValue=3}"
+                                       Increment="1" FormatString="0" Width="120" Height="32" VerticalContentAlignment="Center" />
+                      </Grid>
+                      <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+                        <TextBlock Text="Wortschatz" VerticalAlignment="Center" />
+                        <ComboBox Name="Wortschatz" Grid.Column="1" ItemsSource="{Binding Wortschaetze}" SelectedItem="{Binding Wortschatz}" HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:WortschatzWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </Grid>
+                      <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+                        <TextBlock Text="Trennzeichen" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding Trenner}" MaxLength="5" PlaceholderText="ohne" Width="120" HorizontalAlignment="Left" />
+                      </Grid>
+                      <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+                        <TextBlock Text="Schreibweise" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Schreibweisen}" SelectedItem="{Binding Schreibweise}" HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:SchreibweiseWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </Grid>
+                      <CheckBox Content="Eine Ziffer einfügen, falls ein Dienst das verlangt" IsChecked="{Binding MitZahl}" />
+                      <TextBlock Classes="neben" FontSize="12" Text="{Binding Wortschatz.Erklaerung}" />
+                    </StackPanel>
+                  </Panel>
+                </ScrollViewer>
+                </DockPanel>
+                </Border>
+              </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:PasswortDialog">
+              <StackPanel Spacing="16" IsEnabled="{Binding IstBereit}">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBox Text="{Binding Bisher}" PlaceholderText="Bisheriges Master-Passwort" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                <StackPanel Spacing="6">
+                  <TextBox Text="{Binding Neu}" PlaceholderText="Neues Master-Passwort (mindestens 12 Zeichen)" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                  <ProgressBar Minimum="0" Maximum="4" Value="{Binding Stufe}" MinWidth="0" />
+                  <TextBlock Classes="neben" FontSize="12" MinHeight="16" Text="{Binding Staerketext}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBox Text="{Binding Wiederholung}" PlaceholderText="Neues Master-Passwort wiederholen" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                  <TextBlock Classes="warnung" FontSize="12" Text="Die Passwörter stimmen nicht überein." IsVisible="{Binding WiederholungWeichtAb}" />
+                </StackPanel>
+                <CheckBox IsChecked="{Binding BackupsLoeschen}">
+                  <TextBlock TextWrapping="Wrap" Text="Alte Backups löschen. Sie lassen sich sonst weiterhin mit dem bisherigen Passwort öffnen." />
+                </CheckBox>
+                <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="Ändern" Command="{Binding AendernCommand}" Classes="accent" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:NameDialog">
+              <StackPanel Spacing="16">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" PlaceholderText="Name" />
+                <StackPanel Spacing="6" IsVisible="{Binding HatVorlagen}">
+                  <TextBlock Classes="neben" Text="Vorlage" />
+                  <ComboBox ItemsSource="{Binding Vorlagen}" SelectedItem="{Binding Vorlage}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate DataType="m:Vorlage"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{Binding Ok}" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:ZielDialog">
+              <StackPanel Spacing="16">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <ListBox ItemsSource="{Binding Ziele}" SelectedItem="{Binding Auswahl}" Height="280"
+                         BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3">
+                  <ListBox.Styles>
+                    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="10,6" /></Style>
+                  </ListBox.Styles>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:Zielverzeichnis">
+                      <StackPanel Orientation="Horizontal">
+                        <Border Width="{Binding Einzug}" />
+                        <TextBlock Text="{Binding Name}" Classes="verzeichnis" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="Verschieben" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:PapierkorbDialog">
+              <StackPanel Spacing="16">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <Panel Height="300">
+                  <TextBlock Classes="neben" Text="Der Papierkorb ist leer." IsVisible="{Binding IstLeer}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Eintraege}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:PapierkorbZeile">
+                          <Border BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" Padding="0,10,12,10">
+                            <StackPanel Spacing="6">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                         Classes.verzeichnis="{Binding IstVerzeichnis}" />
+                              <TextBlock Classes="neben" FontSize="12" Text="{Binding Angaben}" />
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Wiederherstellen" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((vm:PapierkorbDialog)DataContext).WiederherstellenCommand}" />
+                                <Button Content="Endgültig löschen" CommandParameter="{Binding}"
+                                        Command="{Binding $parent[ItemsControl].((vm:PapierkorbDialog)DataContext).EndgueltigLoeschenCommand}" />
+                              </StackPanel>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Panel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Papierkorb leeren" Command="{Binding LeerenCommand}" />
+                  <Button Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:MehrereLoeschenDialog">
+              <StackPanel Spacing="16" Width="440">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBlock TextWrapping="Wrap" Text="Diese Tresorschubladen kommen in den Papierkorb und lassen sich dort wiederherstellen." />
+                <Border BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,6,4,6">
+                  <ScrollViewer MaxHeight="220">
+                    <ItemsControl ItemsSource="{Binding Zeilen}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:Loeschzeile">
+                          <StackPanel Margin="0,4,12,4">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="neben" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Pfad}"
+                                       IsVisible="{Binding Pfad, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Border>
+                <TextBox IsVisible="{Binding MussEintippen}" Text="{Binding Eingabe}" PlaceholderText="{Binding Aufforderung}" MaxLength="6" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="In den Papierkorb" Command="{Binding LoeschenCommand}" Classes="accent gefaehrlich" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:BestaetigungDialog">
+              <StackPanel Spacing="16" IsEnabled="{Binding IstBereit}">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+                <TextBox Text="{Binding Passwort}" PlaceholderText="Master-Passwort" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="Weiter" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:ImportDialog">
+              <DockPanel Width="790">
+                <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+                  <TextBlock Classes="titel" Text="{Binding Titel}" />
+                  <Border Classes="trennung" Margin="-24,4,-24,4" />
+                  <TextBlock TextWrapping="Wrap" Text="{Binding Inhaltstext}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Spacing="12">
+                  <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <StackPanel Spacing="2">
+                    <RadioButton GroupName="Importziel" IsChecked="{Binding InOffenen}" IsVisible="{Binding HatTresor}">
+                      <TextBlock TextWrapping="Wrap" Text="{Binding InOffenenText}" />
+                    </RadioButton>
+                    <RadioButton GroupName="Importziel" IsChecked="{Binding InNeuen}" Content="In einen neuen Tresor" />
+                    <TextBlock Classes="neben" FontSize="12" IsVisible="{Binding OhneTresor}" Text="Für den Import in einen vorhandenen Tresor diesen vorher öffnen." />
+                  </StackPanel>
+                  <Border Classes="trennung" Margin="-24,0,-24,4" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                    <Button Content="Importieren" Command="{Binding ImportierenCommand}" Classes="accent" />
+                  </StackPanel>
+                </StackPanel>
+                <DockPanel IsVisible="{Binding IstTabelle}" Margin="0,0,0,12">
+                  <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,300" ColumnSpacing="12" Margin="0,12,0,0">
+                    <TextBlock Text="Vorlage für Einträge ohne eigene" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Vorlagenwahl}" SelectedItem="{Binding Vorlage}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="m:Vorlage"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,170,150,150,90" ColumnSpacing="8" Margin="0,0,14,4">
+                    <TextBlock Classes="neben" FontSize="12" Text="Spalte und erster Inhalt" />
+                    <TextBlock Grid.Column="1" Classes="neben" FontSize="12" Text="Wird zu" />
+                    <TextBlock Grid.Column="2" Classes="neben" FontSize="12" Text="Bezeichnung" />
+                    <TextBlock Grid.Column="3" Classes="neben" FontSize="12" Text="Feldtyp" />
+                  </Grid>
+                  <ScrollViewer Name="Spaltenbereich" MaxHeight="320">
+                    <ItemsControl ItemsSource="{Binding Spalten}" Margin="0,0,14,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:Spaltenzeile">
+                          <Border BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="0,6">
+                            <Grid ColumnDefinitions="*,170,150,150,90" ColumnSpacing="8">
+                              <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Kopf}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="neben" FontSize="12" Text="{Binding Beispiel}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <ComboBox Grid.Column="1" ItemsSource="{Binding Arten}" SelectedItem="{Binding Art}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate DataType="vm:SpaltenartWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <TextBox Grid.Column="2" Text="{Binding Bezeichnung}" MaxLength="200" IsVisible="{Binding IstFeld}" VerticalAlignment="Center" />
+                              <ComboBox Grid.Column="3" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" IsVisible="{Binding IstFeld}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate DataType="vm:FeldtypWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <CheckBox Grid.Column="4" Content="Sensibel" IsChecked="{Binding Sensibel}" IsVisible="{Binding IstFeld}" VerticalAlignment="Center" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </DockPanel>
+              </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:Hilfeabschnitt">
+              <StackPanel Spacing="2" Margin="0,0,14,14">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Titel}" />
+                <TextBlock TextWrapping="Wrap" LineHeight="21" Text="{Binding Text}" />
+              </StackPanel>
+            </DataTemplate>
+            <DataTemplate DataType="vm:Tastenzeile">
+              <Grid ColumnDefinitions="170,*" ColumnSpacing="12" Margin="0,5,14,5">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Taste}" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Wirkung}" />
+              </Grid>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:HilfeDialog">
+              <DockPanel Width="660">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                  <TextBlock Classes="titel" Text="{Binding Titel}" Margin="0,0,0,16" />
+                  <Border Classes="trennung" Margin="-24,0" />
+                  <TabStrip SelectedIndex="{Binding Reiter}" Margin="-12,4,0,0">
+                    <TabStripItem Content="Kurzanleitung" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="Tastenkürzel" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="Backup wieder nutzbar machen" FontSize="15" MinHeight="36" />
+                  </TabStrip>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                  <Border Classes="trennung" Margin="-24,0,-24,16" />
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
+                    <Panel>
+                      <Button Content="Backup-Ordner öffnen" Command="{Binding OrdnerOeffnenCommand}" IsVisible="{Binding HatOrdner}" />
+                    </Panel>
+                  </DockPanel>
+                </StackPanel>
+                <Panel Height="380">
+                  <ScrollViewer IsVisible="{Binding IstKurzanleitung}"><ItemsControl ItemsSource="{Binding Kurzanleitung}" /></ScrollViewer>
+                  <ScrollViewer IsVisible="{Binding IstTasten}"><ItemsControl ItemsSource="{Binding Tasten}" /></ScrollViewer>
+                  <ScrollViewer IsVisible="{Binding IstBackup}"><ItemsControl ItemsSource="{Binding Backup}" /></ScrollViewer>
+                </Panel>
+              </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:InfoDialog">
+              <DockPanel Width="660">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                  <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,16">
+                    <Image Source="/Assets/Symbol.png" Width="56" Height="56" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Classes="titel" Text="{x:Static ui:Programminfo.Name}" />
+                      <TextBlock Classes="neben" Text="{Binding Version}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <Border Classes="trennung" Margin="-24,0" />
+                  <TabStrip SelectedIndex="{Binding Reiter}" Margin="-12,4,0,0">
+                    <TabStripItem Content="Über" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="Lizenz" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="Fremde Bestandteile" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="Debug-Infos" FontSize="15" MinHeight="36" />
+                  </TabStrip>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                  <Border Classes="trennung" Margin="-24,0,-24,16" />
+                  <Button Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" HorizontalAlignment="Right" />
+                </StackPanel>
+                <Panel Height="340">
+                  <ScrollViewer IsVisible="{Binding IstUeber}">
+                    <StackPanel Spacing="14" Margin="0,0,14,0">
+                      <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                        <TextBlock Classes="neben" Text="Erstellt durch" />
+                        <TextBlock Grid.Column="1" Text="Creative House - Jürgen Pruß" />
+                        <TextBlock Grid.Row="1" Classes="neben" Text="Webseite" />
+                        <Button Grid.Row="1" Grid.Column="1" Classes="verweis" Content="https://creahouse.de" Command="{Binding OeffnenCommand}" CommandParameter="https://creahouse.de" />
+                        <TextBlock Grid.Row="2" Classes="neben" Text="Quellcode" />
+                        <Button Grid.Row="2" Grid.Column="1" Classes="verweis" Content="https://creahouse.de/software" Command="{Binding OeffnenCommand}" CommandParameter="https://creahouse.de/software" />
+                        <TextBlock Grid.Row="3" Classes="neben" Text="Fehler melden" />
+                        <Button Grid.Row="3" Grid.Column="1" Classes="verweis" Content="bugs@creahouse.de" Command="{Binding OeffnenCommand}" CommandParameter="mailto:bugs@creahouse.de" />
+                        <TextBlock Grid.Row="4" Classes="neben" Text="Verbesserungen vorschlagen" />
+                        <Button Grid.Row="4" Grid.Column="1" Classes="verweis" Content="features@creahouse.de" Command="{Binding OeffnenCommand}" CommandParameter="mailto:features@creahouse.de" />
+                      </Grid>
+                      <StackPanel Spacing="2">
+                        <TextBlock FontWeight="SemiBold" Text="Lizenz" />
+                        <TextBlock TextWrapping="Wrap" LineHeight="21" Text="{Binding LizenzKurz}" />
+                      </StackPanel>
+                      <TextBlock Classes="neben" FontSize="12" Text="YLKM selbst greift nie auf das Internet zu. Verweise öffnen sich nach dem Anklicken in deinem Browser oder Mailprogramm." />
+                    </StackPanel>
+                  </ScrollViewer>
+                  <ListBox Name="Lizenztext" Classes="text" ItemsSource="{Binding Zeilen}" IsVisible="{Binding IstText}" />
+                  <DockPanel IsVisible="{Binding IstDebug}">
+                    <TextBlock DockPanel.Dock="Top" Classes="neben" Margin="0,0,0,12" Text="Hilfreich für eine Fehlermeldung. Enthalten sind keine Namen, Dateipfade oder Tresorinhalte." />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="12" Margin="0,12">
+                      <Button Content="In die Zwischenablage kopieren" Command="{Binding DebugKopierenCommand}" />
+                      <TextBlock Classes="neben" FontSize="12" Text="{Binding Meldung}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Background="{DynamicResource TextControlBackground}" BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,8">
+                      <ScrollViewer><TextBlock Name="Debugtext" TextWrapping="Wrap" LineHeight="22" Text="{Binding Debuginfo}" /></ScrollViewer>
+                    </Border>
+                  </DockPanel>
+                </Panel>
+              </DockPanel>
+            </DataTemplate>
+
+          </ContentControl.DataTemplates>
+        </ContentControl>
+        </DockPanel>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>

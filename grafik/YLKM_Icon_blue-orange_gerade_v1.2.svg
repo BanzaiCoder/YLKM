@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c5076"/>
+      <stop offset="50%" stop-color="#193554"/>
+      <stop offset="100%" stop-color="#0f233b"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5d84ad" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0a1829" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="keyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffae2b"/>
+      <stop offset="55%" stop-color="#ff8c1a"/>
+      <stop offset="100%" stop-color="#ff6a00"/>
+    </linearGradient>
+    <filter id="orangeGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="8" y="8" width="1008" height="1008" rx="220" ry="220" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="12"/>
+
+  <g filter="url(#orangeGlow)">
+    <path fill="url(#keyGrad)" fill-rule="evenodd" d="
+      M 512 142
+      L 666 230
+      L 666 408
+      L 552 474
+      L 552 674
+      L 626 674
+      Q 640 674 640 688
+      L 640 726
+      Q 640 740 626 740
+      L 578 740
+      L 578 782
+      L 626 782
+      Q 640 782 640 796
+      L 640 834
+      Q 640 848 626 848
+      L 552 848
+      L 552 872
+      Q 552 908 512 908
+      Q 472 908 472 872
+      L 472 474
+      L 358 408
+      L 358 230
+      Z
+      M 512 224
+      L 430 272
+      L 430 366
+      L 512 414
+      L 594 366
+      L 594 272
+      Z"/>
+  </g>
+</svg>

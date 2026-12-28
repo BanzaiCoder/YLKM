@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:Ylkm.UI.Views"
+        xmlns:ui="using:Ylkm.UI"
+        x:Class="Ylkm.UI.Views.Hauptfenster"
+        Title="{x:Static ui:Programminfo.Fenstertitel}"
+        Width="1100" Height="720" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/Symbol.ico">
+  <v:HauptView />
+</Window>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Meldet Code, der nach dem Kürzen (EXE/Android) nicht mehr funktionieren würde -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Nur für Argon2id. Nicht unter 2.7.0 gehen: ältere Versionen haben bekannte Sicherheitslücken. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ylkm.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Daten\*.txt" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

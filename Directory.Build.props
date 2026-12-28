@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>1.4.0</Version>
+    <DebugType>embedded</DebugType>
+    <Product>Your Local Key Manager</Product>
+    <AssemblyTitle>Your Local Key Manager</AssemblyTitle>
+    <Description>Your Local Key Manager</Description>
+    <Company>Creative House - Jürgen Pruß</Company>
+    <Copyright>© 2026 Creative House - Jürgen Pruß</Copyright>
+  </PropertyGroup>
+</Project>
