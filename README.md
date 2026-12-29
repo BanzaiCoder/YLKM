@@ -152,7 +152,7 @@ gibt es mit ein.
 
 ## Lizenz
 
-Copyright © 2026 Creative House - Jürgen Pruß. YLKM ist freie Software unter der GNU General Public License, Version 3 oder neuer
+Copyright © 2026 Creative House. YLKM ist freie Software unter der GNU General Public License, Version 3 oder neuer
 (Text in `LICENSE`). Es gibt keine Gewährleistung. Quellcode: https://github.com/BanzaiCoder/YLKM
 
 Fremde Bestandteile und ihre Lizenzen stehen in `THIRD-PARTY-NOTICES.txt`, im Programm unter Hilfe > Über YLKM.
