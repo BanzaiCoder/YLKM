@@ -1,7 +1,18 @@
-# Your Local Key Manager (YLKM) 1.4
+# Your Local Key Manager (YLKM) 1.4.2
 
-Passworttresor für Windows 10 und 11, bis Version 1.1 unter dem Namen „Passworttresor“: Verzeichnisse, Tresorschubladen mit frei definierbaren Feldern,
-Vorlagen, Suche, Passwortgenerator, geschütztes Kopieren und automatische Sperre. Komplett offline.
+Passworttresor für Windows 10 und 11 (64 Bit), bis Version 1.1 unter dem Namen „Passworttresor“. Zugangsdaten, PINs, Bankverbindungen
+und andere vertrauliche Angaben liegen verschlüsselt in einer einzigen Tresordatei auf dem eigenen Rechner. Ein Master-Passwort öffnet sie.
+
+**Bewusst schlank:** eine einzelne EXE ohne Installation, keine Cloud, kein Internetzugriff, startbar aus jedem Ordner oder vom USB-Stick,
+keine Bilder oder Symbole als Ballast.
+
+**Das Wichtigste:** Verzeichnisse und Tresorschubladen wie im Windows-Explorer, Favoriten für häufig Gebrauchtes, frei definierbare Felder
+und Vorlagen, Suche, mehrstufiger Passwortgenerator, automatische Backups der letzten 10 Stände, Export und Import, geschütztes Kopieren
+und automatische Sperre.
+
+**Neu in 1.4.2:** Favoriten, alle Verzeichnisse auf einmal auf- und zuklappen, klarere Einrückung und kräftigere Trennlinien im Verzeichnis.
+
+Webseite: https://creahouse.de/ylkm · Quellcode: https://github.com/BanzaiCoder/YLKM · Kontakt: ylkm@creahouse.de
 
 ## Vor dem Einsatz mit echten Daten
 
@@ -29,7 +40,7 @@ Voraussetzung ist das .NET 10 SDK (x64). Im Ordner `YLKM` ein Terminal öffnen:
 | Zweck | Befehl |
 |---|---|
 | Starten | `dotnet run --project src/Ylkm.Desktop` |
-| Tests | `dotnet test` (135 + 18 + 86 Tests, alle erfolgreich) |
+| Tests | `dotnet test` (140 + 18 + 99 Tests, alle erfolgreich) |
 | EXE bauen | `dotnet publish src/Ylkm.Desktop -c Release -r win-x64 -o fertig` |
 
 Die EXE liegt danach als `fertig\YLKM.exe` bereit und läuft ohne installiertes .NET.
@@ -42,10 +53,12 @@ Beim ersten Mal werden Pakete von nuget.org geladen. Die Anwendung selbst greift
 | Strg+F | Suchen (Esc beendet die Suche) |
 | Strg+N | Neue Tresorschublade |
 | Strg+Umschalt+N | Neues Verzeichnis |
-| Strg+D | Kopie der gewählten Tresorschublade |
+| Strg+D | Kopie des Gewählten oder Markierten |
+| Strg+Pfeil ab, Strg+Pfeil auf | Alle Verzeichnisse aufklappen, zuklappen |
 | F2 | Umbenennen, auch mit einem zweiten Klick auf den Namen |
-| Entf | In den Papierkorb, auch mehrere markierte |
-| Strg+Klick, Umschalt+Klick | Mehrere Tresorschubladen markieren |
+| Entf | In den Papierkorb, auch mehrere markierte Tresorschubladen |
+| Strg+Klick, Umschalt+Klick | Mehrere Verzeichnisse und Tresorschubladen markieren |
+| Ziehen, Strg+Ziehen | Verschieben, kopieren |
 | Strg+S | Tresorschublade speichern |
 | Strg+O | Tresor öffnen |
 | Strg+L | Sperren |
@@ -79,7 +92,7 @@ Papierkorb ist nie enthalten. Solche Dateien nach Gebrauch löschen.
 
 | Format | Wofür | Was erhalten bleibt |
 |---|---|---|
-| XML | Übertragung in einen anderen Tresor | Alles: Verzeichnisse, Feldtypen, Vorlagen, Zeitpunkte |
+| XML | Übertragung in einen anderen Tresor | Alles: Verzeichnisse, Feldtypen, Vorlagen, Favoriten, Zeitpunkte |
 | HTML | Lesen und Drucken im Browser | Alles. Wieder einlesen geht nur, solange die Datei unverändert ist |
 | CSV | Tabellen und andere Passwort-Manager | Verzeichnis, Name, Vorlagenname, Inhalte, Notizen. Keine Feldtypen |
 
@@ -90,7 +103,20 @@ gelesen. Deshalb eine in Excel gespeicherte CSV-Datei nicht wieder importieren.
 Bei CSV erscheint jede Spalte mit einem Beispiel und änderbarer Zuordnung. Erkannt werden unter anderem Exporte aus KeePassXC, Bitwarden,
 Firefox und Chrome. Dateien ohne passenden Aufbau, etwa mit nur einer Spalte, werden abgelehnt.
 
-**Mehrere löschen:** Nur Tresorschubladen lassen sich gemeinsam markieren, keine Verzeichnisse. Vor dem Löschen
+**Verschieben und kopieren:** Verzeichnisse mit ihrem ganzen Inhalt und Tresorschubladen, einzeln oder mehrere zugleich, mit der Maus oder
+über das Rechtsklickmenü („Verschieben nach …“, „Kopieren nach …“). Bei Umschalt+Klick von Tresorschublade zu Tresorschublade bleiben die
+Verzeichnisse dazwischen unmarkiert, sonst käme ihr ganzer Inhalt mit. Vor einer Aktion mit mehreren Einträgen entsteht ein Backup.
+
+**Favoriten:** über das Häkchen „Favorit“ in der Tresorschublade oder mit der rechten Maustaste. Sie stehen zusätzlich ganz oben im grünen
+Verzeichnis „Favoriten“, das mit dem letzten Favoriten wieder verschwindet. Es ist jeweils dieselbe Tresorschublade, keine Kopie: Änderungen
+gelten an beiden Stellen. Umbenennen, verschieben, kopieren und löschen geht nur am eigentlichen Ort.
+
+**Alles auf- und zuklappen:** mit den beiden Doppelpfeilen über dem Verzeichnis.
+
+**Linien im Verzeichnis:** Kräftige Linien trennen die Einträge der obersten Ebene. Eine feine, eingerückte Linie steht dort, wo unter
+Unterverzeichnissen Tresorschubladen folgen. Diese stehen so weit links wie das Verzeichnis, zu dem sie gehören.
+
+**Mehrere löschen:** Das geht nur mit Tresorschubladen, Verzeichnisse lassen sich zur Sicherheit nur einzeln löschen. Vor dem Löschen
 erscheint die Liste der Namen, ab 10 muss die Anzahl eingetippt werden. Alles landet im Papierkorb.
 
 **IBAN:** Beim Verlassen des Feldes werden Großbuchstaben und Viererblöcke gesetzt. Hinweise gibt es zu Aufbau,
@@ -98,7 +124,7 @@ Stellenzahl des jeweiligen Landes und Prüfziffer. Speichern ist trotzdem immer 
 
 **Vorlagen:** Eine geänderte Vorlage passt alle zugehörigen Tresorschubladen an, auch im Papierkorb.
 Ausgefüllte Felder und eigene Zusatzfelder bleiben dabei immer erhalten, vorher entsteht ein Backup.
-Auch die mitgelieferten Vorlagen lassen sich ändern, kopieren und löschen.
+Auch die mitgelieferten Vorlagen lassen sich ändern, umbenennen, kopieren und löschen.
 
 **Vorlage wechseln:** in der Ansicht über „Vorlage …“ oder beim Bearbeiten. Ausgefüllte Inhalte werden den Feldern
 der neuen Vorlage zugeordnet, Unsicheres ist markiert und änderbar. Was nicht passt, kommt in die Notizen,
@@ -108,7 +134,7 @@ Sensibles bleibt als eigenes, verdecktes Feld. Beim Zurückwechseln kehren diese
 
 **Notizen:** Freitext in jeder Tresorschublade. Nicht verdeckt und durchsuchbar, daher nichts Sensibles eintragen.
 
-**Kopieren:** Kopien heißen `Name_01`, `Name_02` und so weiter. Kopierte Tresorschubladen enthalten alle Inhalte.
+**Namen von Kopien:** Gibt es den Namen am Ziel schon, heißen Kopien `Name_01`, `Name_02` und so weiter. Kopierte Tresorschubladen enthalten alle Inhalte.
 
 **Webadressen:** `domain.de` wird beim Verlassen des Feldes zu `https://domain.de`. Wer `http://` braucht,
 gibt es mit ein.
@@ -127,7 +153,7 @@ gibt es mit ein.
 ## Lizenz
 
 Copyright © 2026 Creative House - Jürgen Pruß. YLKM ist freie Software unter der GNU General Public License, Version 3 oder neuer
-(Text in `LICENSE`). Es gibt keine Gewährleistung. Quellcode: https://creahouse.de/software
+(Text in `LICENSE`). Es gibt keine Gewährleistung. Quellcode: https://github.com/BanzaiCoder/YLKM
 
 Fremde Bestandteile und ihre Lizenzen stehen in `THIRD-PARTY-NOTICES.txt`, im Programm unter Hilfe > Über YLKM.
 Direkt verwendet werden Avalonia 12.2.2, CommunityToolkit.Mvvm 8.4.2, BouncyCastle.Cryptography 2.7.0 und
