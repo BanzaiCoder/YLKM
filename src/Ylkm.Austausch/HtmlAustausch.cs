@@ -98,6 +98,7 @@ public static class HtmlAustausch
                 w.WriteStartElement("article");
                 w.WriteAttributeString("data-art", "schublade");
                 if (s.VorlageId is { } vorlage) w.WriteAttributeString("data-vorlage", vorlage.ToString());
+                if (s.IstFavorit) w.WriteAttributeString("data-favorit", "true");
                 w.WriteAttributeString("data-erstellt", Xml.Zeit(s.ErstelltAm));
                 w.WriteAttributeString("data-geaendert", Xml.Zeit(s.GeaendertAm));
                 Element(ueberschrift, s.Name);
@@ -162,6 +163,7 @@ public static class HtmlAustausch
                 {
                     Name = Ueberschrift(s),
                     VorlageId = Xml.Kennung((string?)s.Attribute("data-vorlage")),
+                    IstFavorit = (string?)s.Attribute("data-favorit") == "true",
                     ErstelltAm = Xml.Zeit((string?)s.Attribute("data-erstellt")) ?? DateTimeOffset.UtcNow,
                     GeaendertAm = Xml.Zeit((string?)s.Attribute("data-geaendert")) ?? DateTimeOffset.UtcNow,
                     Notizen = Mit(s.Elements(), "notizen").FirstOrDefault() is { } n ? Xml.TextLesen(n, "data-") : "",

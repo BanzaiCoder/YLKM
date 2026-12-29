@@ -193,9 +193,9 @@ public class AustauschTests : OberflaechenTest
         Warten();
         var info = (InfoDialog)Haupt.Dialog!;
         Bild("B1-info");
-        Klick("https://creahouse.de/software");
-        Klick("bugs@creahouse.de");
-        Assert.That(Geoeffnet.Select(u => u.ToString()), Is.EqualTo(new[] { "https://creahouse.de/software", "mailto:bugs@creahouse.de" }));
+        Klick("https://github.com/BanzaiCoder/YLKM");
+        Klick("ylkm@creahouse.de");
+        Assert.That(Geoeffnet.Select(u => u.ToString()), Is.EqualTo(new[] { "https://github.com/BanzaiCoder/YLKM", "mailto:ylkm@creahouse.de" }));
         info.Reiter = 1;
         Warten();
         Assert.That(info.Zeilen, Has.Some.Contains("GNU GENERAL PUBLIC LICENSE"));

@@ -11,6 +11,15 @@
     <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NeuesVerzeichnisCommand}" />
   </UserControl.KeyBindings>
 
+  <UserControl.Styles>
+    <Style Selector="Path.chevrons">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Fill" Value="{DynamicResource TreeViewItemForeground}" />
+    </Style>
+  </UserControl.Styles>
+
   <DockPanel>
     <!-- Kopfzeile -->
     <Border DockPanel.Dock="Top" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}"
@@ -63,6 +72,20 @@
           </Grid>
         </Border>
 
+        <!-- Oben fest, gilt für den ganzen Baum -->
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" Padding="12,3">
+          <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" IsEnabled="{Binding !HatSuche}">
+            <Button Name="AufklappKnopf" Classes="flach" Padding="8,7" Command="{Binding AllesAufklappenCommand}" Focusable="False"
+                    ToolTip.Tip="Alles aufklappen (Strg+↓)" AutomationProperties.Name="Alles aufklappen">
+              <Path Classes="chevrons" Data="M0,1 L10,10 20,1 19,0 10,8 1,0 Z M0,11 L10,20 20,11 19,10 10,18 1,10 Z" />
+            </Button>
+            <Button Name="ZuklappKnopf" Classes="flach" Padding="8,7" Command="{Binding AllesZuklappenCommand}" Focusable="False"
+                    ToolTip.Tip="Alles zuklappen (Strg+↑)" AutomationProperties.Name="Alles zuklappen">
+              <Path Classes="chevrons" Data="M0,9 L10,0 20,9 19,10 10,2 1,10 Z M0,19 L10,10 20,19 19,20 10,12 1,20 Z" />
+            </Button>
+          </StackPanel>
+        </Border>
+
         <Panel Name="Baumflaeche" Background="Transparent" ClipToBounds="True" Margin="0,8,0,0">
           <TextBlock Classes="neben" Margin="16" TextAlignment="Center" IsVisible="{Binding IstLeer}" IsHitTestVisible="False"
                      Text="Noch nichts angelegt. Beginne mit einem Verzeichnis, zum Beispiel „Privat“ oder „Banken“." />
@@ -70,7 +93,7 @@
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <TreeView.ContextMenu>
               <ContextMenu>
-                <MenuItem Command="{Binding NeuesVerzeichnisCommand}">
+                <MenuItem Command="{Binding NeuesVerzeichnisCommand}" IsVisible="{Binding !IstVirtuellGewaehlt}">
                   <MenuItem.Header>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
                       <TextBlock Text="Neues Verzeichnis …" />
@@ -78,7 +101,7 @@
                     </Grid>
                   </MenuItem.Header>
                 </MenuItem>
-                <MenuItem Command="{Binding NeueSchubladeCommand}">
+                <MenuItem Command="{Binding NeueSchubladeCommand}" IsVisible="{Binding !IstVirtuellGewaehlt}">
                   <MenuItem.Header>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
                       <TextBlock Text="Neue Tresorschublade …" />
@@ -86,7 +109,8 @@
                     </Grid>
                   </MenuItem.Header>
                 </MenuItem>
-                <Separator IsVisible="{Binding HatAuswahl}" />
+                <Separator IsVisible="{Binding HatGewaehlte}" />
+                <MenuItem Header="Bearbeiten" Command="{Binding BearbeitenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}" />
                 <MenuItem Command="{Binding UmbenennenCommand}" IsVisible="{Binding HatAuswahl}">
                   <MenuItem.Header>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
@@ -95,7 +119,8 @@
                     </Grid>
                   </MenuItem.Header>
                 </MenuItem>
-                <MenuItem Command="{Binding KopierenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}">
+                <MenuItem Header="{Binding FavoritText}" Command="{Binding FavoritUmschaltenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}" />
+                <MenuItem Command="{Binding KopierenCommand}" IsVisible="{Binding HatGewaehlte}">
                   <MenuItem.Header>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
                       <TextBlock Text="Kopie erstellen" />
@@ -103,8 +128,9 @@
                     </Grid>
                   </MenuItem.Header>
                 </MenuItem>
-                <MenuItem Header="Verschieben nach …" Command="{Binding VerschiebenNachCommand}" IsVisible="{Binding HatAuswahl}" />
-                <MenuItem Header="{Binding LoeschenText}" Command="{Binding LoeschenCommand}" IsVisible="{Binding HatMarkierung}" />
+                <MenuItem Header="Kopieren nach …" Command="{Binding KopierenNachCommand}" IsVisible="{Binding HatGewaehlte}" />
+                <MenuItem Header="Verschieben nach …" Command="{Binding VerschiebenNachCommand}" IsVisible="{Binding HatGewaehlte}" />
+                <MenuItem Header="{Binding LoeschenText}" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
                 <MenuItem Header="Markierung aufheben" Command="{Binding MarkierungAufhebenCommand}" IsVisible="{Binding HatMarkierung}" />
                 <MenuItem Command="{Binding LoeschenCommand}" IsVisible="{Binding HatAuswahl}">
                   <MenuItem.Header>
@@ -125,6 +151,7 @@
               <Style Selector="TreeViewItem" x:DataType="vm:KnotenViewModel">
                 <Setter Property="IsExpanded" Value="{Binding IstAufgeklappt, Mode=TwoWay}" />
                 <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="v:TresorView.Markiert" Value="{Binding IstMarkiert}" />
               </Style>
               <Style Selector="Border.zeile">
                 <Setter Property="BorderThickness" Value="0,2" />
@@ -132,10 +159,21 @@
                 <Setter Property="Padding" Value="4,4" />
                 <Setter Property="CornerRadius" Value="3" />
               </Style>
-              <Style Selector="TreeViewItem.markiert /template/ Border#PART_LayoutRoot">
+              <Style Selector="TreeViewItem[(v|TresorView.Markiert)=True] /template/ Border#PART_LayoutRoot">
                 <Setter Property="Background" Value="{DynamicResource Auswahlflaeche}" />
               </Style>
               <Style Selector="Border.zeile.hinein"><Setter Property="Background" Value="{DynamicResource Zielflaeche}" /></Style>
+              <!-- Beginnt links am Pfeil der eigenen Ebene, die Einrückung zeigt also die Zugehörigkeit -->
+              <Style Selector="Border.trennlinie">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="-24,0,12,0" />
+                <Setter Property="Background" Value="{DynamicResource Baumlinie}" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+              </Style>
+              <Style Selector="Border.trennlinie.haupt"><Setter Property="Height" Value="2" /></Style>
+              <!-- Eine Stufe (TreeViewItemIndent) nach links -->
+              <Style Selector="Border.zeile.ausgerueckt"><Setter Property="Margin" Value="-16,0,0,0" /></Style>
               <Style Selector="Border.linie">
                 <Setter Property="Height" Value="2" />
                 <Setter Property="Background" Value="{DynamicResource Ziellinie}" />
@@ -145,8 +183,9 @@
             <TreeView.ItemTemplate>
               <TreeDataTemplate DataType="vm:KnotenViewModel" ItemsSource="{Binding Kinder}">
                 <Panel>
-                  <Border Classes="zeile" Classes.hinein="{Binding ZielHinein}">
-                    <TextBlock Text="{Binding Name}" Classes.verzeichnis="{Binding IstVerzeichnis}" TextTrimming="CharacterEllipsis" />
+                  <Border Classes="trennlinie" Classes.haupt="{Binding IstHauptebene}" IsVisible="{Binding HatTrennlinie}" />
+                  <Border Classes="zeile" Classes.hinein="{Binding ZielHinein}" Classes.ausgerueckt="{Binding IstAusgerueckt}">
+                    <TextBlock Text="{Binding Name}" Classes.verzeichnis="{Binding IstVerzeichnis}" Classes.favoriten="{Binding IstFavoritenliste}" TextTrimming="CharacterEllipsis" />
                   </Border>
                   <Border Classes="linie" VerticalAlignment="Top" IsVisible="{Binding ZielDavor}" />
                   <Border Classes="linie" VerticalAlignment="Bottom" IsVisible="{Binding ZielDanach}" />
@@ -206,15 +245,18 @@
         <StackPanel Name="Markierungsbereich" IsVisible="{Binding HatMarkierung}" Margin="32,28" Spacing="16">
           <StackPanel Spacing="8">
             <TextBlock Classes="titel" Text="{Binding Markierungstext}" />
-            <TextBlock Classes="neben" Text="Strg+Klick nimmt eine Tresorschublade dazu oder heraus, Umschalt+Klick markiert alle bis dorthin." />
+            <TextBlock Classes="neben" TextWrapping="Wrap" Text="{Binding Markierungshinweis}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="In den Papierkorb …" Command="{Binding LoeschenCommand}" />
-            <Button Content="Markierung aufheben" Command="{Binding MarkierungAufhebenCommand}" />
-          </StackPanel>
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Content="Verschieben nach …" Command="{Binding VerschiebenNachCommand}" />
+            <Button Content="Kopieren nach …" Command="{Binding KopierenNachCommand}" />
+            <Button Content="Kopien erstellen" Command="{Binding KopierenCommand}" ToolTip.Tip="Strg+D" />
+            <Button Content="In den Papierkorb …" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
+            <Button Content="Markierung aufheben" Command="{Binding MarkierungAufhebenCommand}" ToolTip.Tip="Esc" />
+          </WrapPanel>
         </StackPanel>
         <StackPanel IsVisible="{Binding HatVerzeichnis}" Margin="32,28" Spacing="8">
-          <TextBlock Classes="titel verzeichnis" FontSize="20" Text="{Binding Auswahl.Name, FallbackValue=''}" />
+          <TextBlock Classes="titel verzeichnis" Classes.favoriten="{Binding IstVirtuellGewaehlt}" FontSize="20" Text="{Binding Auswahl.Name, FallbackValue=''}" />
           <TextBlock Classes="neben" Text="{Binding AuswahlAngaben}" />
         </StackPanel>
         <ContentControl Content="{Binding Schublade}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">

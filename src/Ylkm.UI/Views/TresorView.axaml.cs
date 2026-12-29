@@ -16,12 +16,19 @@ namespace Ylkm.UI.Views;
 /// </summary>
 public sealed partial class TresorView : UserControl
 {
+    /// <summary>Überträgt die Mehrfachauswahl auf die Zeile, auch wenn sie erst später entsteht.</summary>
+    public static readonly AttachedProperty<bool> MarkiertProperty = AvaloniaProperty.RegisterAttached<TresorView, TreeViewItem, bool>("Markiert");
+    public static bool GetMarkiert(TreeViewItem zeile) => zeile.GetValue(MarkiertProperty);
+    public static void SetMarkiert(TreeViewItem zeile, bool wert) => zeile.SetValue(MarkiertProperty, wert);
+
     private const double Ziehschwelle = 6;
     private const double Randzone = 24;
 
     private readonly DispatcherTimer _takt;
     private TresorViewModel? _beobachtet;
     private KnotenViewModel? _quelle;
+    private IReadOnlyList<KnotenViewModel> _quellen = [];
+    private bool _umschalten;
     private Point _start;
     private Point _maus;
     private bool _zieht;
@@ -51,11 +58,14 @@ public sealed partial class TresorView : UserControl
             tresor.Einstellungen.Speichern();
         };
 
+        // Für die Favoritenliste selbst gibt es nichts zu tun
+        Baum.ContextMenu!.Opening += (_, e) => e.Cancel = Tresor?.Auswahl is { IstFavoritenliste: true };
         Baumflaeche.AddHandler(PointerPressedEvent, Gedrueckt, RoutingStrategies.Tunnel);
         Baumflaeche.AddHandler(PointerMovedEvent, Bewegt, RoutingStrategies.Tunnel);
         Baumflaeche.AddHandler(PointerReleasedEvent, Losgelassen, RoutingStrategies.Tunnel);
         Baumflaeche.AddHandler(PointerCaptureLostEvent, (_, _) => Abbrechen(), RoutingStrategies.Direct | RoutingStrategies.Bubble);
         AddHandler(KeyDownEvent, TasteGedrueckt, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, (_, e) => { if (e.Key is Key.LeftCtrl or Key.RightCtrl) Ziehschildern(kopieren: false); }, RoutingStrategies.Tunnel);
     }
 
     private TresorViewModel? Tresor => DataContext as TresorViewModel;
@@ -71,9 +81,6 @@ public sealed partial class TresorView : UserControl
     /// <summary>Verschwindet die Schublade, die den Fokus hatte, gingen sonst die Tastenkürzel ins Leere.</summary>
     private void TresorGeaendert(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TresorViewModel.HatMarkierung))
-            foreach (var zeile in Baum.GetVisualDescendants().OfType<TreeViewItem>())
-                zeile.Classes.Set("markiert", zeile.DataContext is KnotenViewModel { IstMarkiert: true });
         if (e.PropertyName != nameof(TresorViewModel.Schublade)) return;
         Dispatcher.UIThread.Post(() =>
         {
@@ -95,7 +102,7 @@ public sealed partial class TresorView : UserControl
             Suchfeld.Focus(); // der Baum ist gerade verdeckt
             return;
         }
-        if (Tresor?.Auswahl is { } auswahl && Baum.TreeContainerFromItem(auswahl) is { } zeile) zeile.Focus();
+        if (Tresor?.Auswahl is { } auswahl && Baum.TreeContainerFromItem(auswahl) is { IsEffectivelyVisible: true } zeile) zeile.Focus();
         else Focus(); // ohne Fokus in der Ansicht wirken die Tastenkürzel nicht
     }
 
@@ -146,26 +153,39 @@ public sealed partial class TresorView : UserControl
         {
             e.Handled = true;
             if (knoten is null) return;
-            if (taste.HasFlag(KeyModifiers.Shift)) markierend.MarkierenBis(knoten);
-            else markierend.MarkierungUmschalten(knoten);
-            Focus();
+            if (taste.HasFlag(KeyModifiers.Shift))
+            {
+                markierend.MarkierenBis(knoten);
+                Focus();
+                return;
+            }
+            if (knoten.IstVirtuell) return;
+            // Ein Klick mit Strg markiert, Ziehen mit Strg kopiert: Das entscheidet sich erst danach
+            _umschalten = true;
+            _quelle = knoten;
+            _quellen = knoten.IstMarkiert ? markierend.Markiert : [knoten];
+            _start = e.GetPosition(Baumflaeche);
             return;
         }
         // Zweiter Klick auf den Namen einer bereits gewählten Zeile: umbenennen
-        if (knoten is not null && knoten == Tresor?.Auswahl && e.Source is TextBlock
+        if (knoten is { IstVirtuell: false } && knoten == Tresor?.Auswahl && e.Source is TextBlock
             && (e.ClickCount == 1 ? Baum.IsKeyboardFocusWithin : e.ClickCount == 2 && !knoten.IstVerzeichnis))
         {
             _nochmalGeklickt = knoten;
             _umbenennen.Interval = e.ClickCount == 2 ? TimeSpan.FromMilliseconds(1)
                 : knoten.IstVerzeichnis ? Tresor!.UmbenennenNach * 2 : Tresor!.UmbenennenNach;
         }
-        Tresor?.MarkierungAufheben();
+        // Markiertes lässt sich gemeinsam ziehen. Ob es ein einfacher Klick war, zeigt sich erst beim Loslassen.
+        if (knoten is { IstMarkiert: true }) e.Handled = true;
+        else Tresor?.MarkierungAufheben();
         if (knoten is null)
         {
             if (Tresor is { } t) t.Auswahl = null;
             Focus();
         }
+        if (knoten is { IstVirtuell: true }) return; // Verweise bleiben, wo sie sind
         _quelle = knoten;
+        _quellen = knoten is null ? [] : knoten.IstMarkiert ? Tresor!.Markiert : [knoten];
         _start = e.GetPosition(Baumflaeche);
     }
 
@@ -182,26 +202,48 @@ public sealed partial class TresorView : UserControl
             if (Math.Abs(_maus.X - _start.X) < Ziehschwelle && Math.Abs(_maus.Y - _start.Y) < Ziehschwelle) return;
             _zieht = true;
             e.Pointer.Capture(Baumflaeche);
-            Ziehtext.Text = _quelle.Name;
             Ziehschild.IsVisible = true;
             _takt.Start();
         }
+        Ziehschildern(e.KeyModifiers.HasFlag(KeyModifiers.Control));
         ZielBestimmen();
         e.Handled = true;
+    }
+
+    private void Ziehschildern(bool kopieren)
+    {
+        if (!_zieht || _quelle is null) return;
+        string was = _quellen.Count == 1 ? _quelle.Name : $"{_quellen.Count} Einträge";
+        Ziehtext.Text = kopieren ? $"Kopieren: {was}" : was;
     }
 
     private async void Losgelassen(object? sender, PointerReleasedEventArgs e)
     {
         var (quelle, ziel, ablage, gueltig) = (_quelle, _ziel, _ablage, _zieht && _zielGueltig);
-        bool zog = _zieht;
+        var quellen = _quellen;
+        bool zog = _zieht, umschalten = _umschalten;
         Abbrechen();
         if (!zog && _nochmalGeklickt is not null) _umbenennen.Start();
-        if (!zog) return;
+        if (!zog)
+        {
+            if (umschalten && quelle is not null)
+            {
+                Tresor?.MarkierungUmschalten(quelle);
+                Focus();
+                e.Handled = true;
+            }
+            else if (quelle is { IstMarkiert: true } && Tresor is { } geklickt)
+            {
+                geklickt.Auswahl = quelle; // einfacher Klick, hebt die Markierung auf
+                Dispatcher.UIThread.Post(BaumFokussieren, DispatcherPriority.Loaded);
+            }
+            return;
+        }
         e.Pointer.Capture(null);
         e.Handled = true;
         if (gueltig && quelle is not null && Tresor is { } tresor)
         {
-            await tresor.AblegenAsync(quelle, ziel, ablage);
+            await tresor.AblegenAsync(quellen, ziel, ablage, kopieren: e.KeyModifiers.HasFlag(KeyModifiers.Control));
             Dispatcher.UIThread.Post(BaumFokussieren, DispatcherPriority.Loaded);
         }
     }
@@ -209,6 +251,28 @@ public sealed partial class TresorView : UserControl
     private void TasteGedrueckt(object? sender, KeyEventArgs e)
     {
         _umbenennen.Stop();
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl) Ziehschildern(kopieren: true);
+        if (_zieht && e.Key == Key.Escape)
+        {
+            Abbrechen();
+            e.Handled = true;
+            return;
+        }
+        if (Tresor is { HatSuche: false } klappend && e is { Key: Key.Down or Key.Up, KeyModifiers: KeyModifiers.Control }
+            && (e.Source as Visual)?.FindAncestorOfType<TextBox>(true) is null)
+        {
+            e.Handled = true;
+            (e.Key == Key.Down ? klappend.AllesAufklappenCommand : klappend.AllesZuklappenCommand).Execute(null);
+            Dispatcher.UIThread.Post(BaumFokussieren, DispatcherPriority.Loaded);
+            return;
+        }
+        if (Tresor is { HatMarkierung: true } doppelt && e is { Key: Key.D, KeyModifiers: KeyModifiers.Control })
+        {
+            // Bei einer Markierung liegt der Fokus nicht im Baum
+            e.Handled = true;
+            doppelt.KopierenCommand.Execute(null);
+            return;
+        }
         if (Tresor is { HatMarkierung: true } markiert && e.Key is (Key.Escape or Key.Delete) && e.KeyModifiers == KeyModifiers.None)
         {
             e.Handled = true;
@@ -247,12 +311,7 @@ public sealed partial class TresorView : UserControl
             }
             return;
         }
-        if (_zieht && e.Key == Key.Escape)
-        {
-            Abbrechen();
-            e.Handled = true;
-        }
-        else if (Tresor is { HatUngespeicherteBearbeitung: true } tresor && Baum.IsKeyboardFocusWithin
+        if (Tresor is { HatUngespeicherteBearbeitung: true } tresor && Baum.IsKeyboardFocusWithin
             && e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.Home or Key.End or Key.PageUp or Key.PageDown)
         {
             // Die Pfeiltasten würden die Auswahl wechseln
@@ -266,6 +325,8 @@ public sealed partial class TresorView : UserControl
         _takt.Stop();
         ZielSetzen(null, Ablage.Hinein, false);
         _quelle = null;
+        _quellen = [];
+        _umschalten = false;
         _zieht = false;
         _verweilt = null;
         Ziehschild.IsVisible = false;
@@ -289,12 +350,12 @@ public sealed partial class TresorView : UserControl
         if (knoten is not null)
         {
             // Zwischen Zeilen gleicher Art einsortieren, auf der Mitte eines Verzeichnisses hineinlegen
-            if (knoten.IstVerzeichnis && _quelle.IstVerzeichnis)
+            if (knoten.IstVerzeichnis && _quellen.Any(q => q.IstVerzeichnis))
                 ablage = anteil < 0.25 ? Ablage.Davor : anteil > 0.75 ? Ablage.Danach : Ablage.Hinein;
             else if (!knoten.IstVerzeichnis)
                 ablage = anteil < 0.5 ? Ablage.Davor : Ablage.Danach;
         }
-        ZielSetzen(knoten, ablage, tresor.KannAblegen(_quelle, knoten, ablage));
+        ZielSetzen(knoten, ablage, tresor.KannAblegen(_quellen, knoten, ablage));
     }
 
     private void ZielSetzen(KnotenViewModel? ziel, Ablage ablage, bool gueltig)

@@ -32,6 +32,14 @@ public sealed partial class SchubladeViewModel : ObservableObject
         : name.Length <= 40 ? name : name[..39].TrimEnd() + "…";
 
     public string Titeltrenner => Verzeichnisname.Length > 0 ? Tresorsuche.Trenner : "";
+
+    /// <summary>Wirkt sofort, auch ohne „Bearbeiten“.</summary>
+    public bool IstFavorit
+    {
+        get => _schublade.IstFavorit;
+        set { if (value != IstFavorit) _ = _tresor.FavoritSetzenAsync(Id, value); }
+    }
+
     public bool HatVorlage => _schublade.VorlageId is not null;
     public ObservableCollection<FeldViewModel> Felder { get; } = [];
     public ObservableCollection<FeldEntwurf> Entwuerfe { get; } = [];
@@ -80,6 +88,7 @@ public sealed partial class SchubladeViewModel : ObservableObject
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(Verzeichnisname));
         OnPropertyChanged(nameof(Titeltrenner));
+        OnPropertyChanged(nameof(IstFavorit));
         OnPropertyChanged(nameof(HatVorlage));
         OnPropertyChanged(nameof(Angaben));
         OnPropertyChanged(nameof(IstLeer));

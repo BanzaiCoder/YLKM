@@ -14,6 +14,7 @@ public sealed partial class TresorViewModel : ObservableObject
     private readonly HauptViewModel _haupt;
     private readonly TresorSitzung _sitzung;
     private readonly Dictionary<Guid, KnotenViewModel> _bekannt = [];
+    private readonly KnotenViewModel _favoriten = KnotenViewModel.NeueFavoritenliste();
     private IReadOnlyList<Vorlage> _vorlagenstand;
     private bool _abgleichSpeichern;
 
@@ -53,8 +54,9 @@ public sealed partial class TresorViewModel : ObservableObject
     public Einstellungen Einstellungen => _haupt.Einstellungen;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HatAuswahl), nameof(ZeigtPlatzhalter), nameof(HatVerzeichnis), nameof(IstSchubladeGewaehlt), nameof(AuswahlAngaben))]
-    [NotifyCanExecuteChangedFor(nameof(UmbenennenCommand), nameof(VerschiebenNachCommand), nameof(LoeschenCommand), nameof(KopierenCommand))]
+    [NotifyPropertyChangedFor(nameof(HatAuswahl), nameof(HatGewaehlte), nameof(ZeigtPlatzhalter), nameof(HatVerzeichnis), nameof(IstSchubladeGewaehlt), nameof(AuswahlAngaben), nameof(IstVirtuellGewaehlt), nameof(FavoritText))]
+    [NotifyCanExecuteChangedFor(nameof(UmbenennenCommand), nameof(VerschiebenNachCommand), nameof(LoeschenCommand), nameof(KopierenCommand),
+        nameof(KopierenNachCommand), nameof(BearbeitenCommand), nameof(FavoritUmschaltenCommand))]
     public partial KnotenViewModel? Auswahl { get; set; }
 
     [ObservableProperty]
@@ -69,7 +71,9 @@ public sealed partial class TresorViewModel : ObservableObject
     public partial string? Speicherfehler { get; private set; }
 
     public bool HatSpeicherfehler => Speicherfehler is not null;
-    public bool HatAuswahl => Auswahl is not null;
+    /// <summary>Etwas, das sich umbenennen, verschieben oder löschen lässt, also nichts aus den Favoriten.</summary>
+    public bool HatAuswahl => Auswahl is { IstVirtuell: false };
+    public bool IstVirtuellGewaehlt => Auswahl is { IstVirtuell: true };
     public bool IstSchubladeGewaehlt => Auswahl is { IstVerzeichnis: false };
     public bool HatVerzeichnis => Auswahl is { IstVerzeichnis: true };
 
@@ -82,16 +86,18 @@ public sealed partial class TresorViewModel : ObservableObject
         if (value is not null)
         {
             MarkierungAufheben();
-            _anker = value.IstVerzeichnis ? null : value;
+            _anker = value.IstVirtuell ? null : value;
         }
         if (value is { IstVerzeichnis: false } && Schublade?.Id == value.Id) return;
         Schublade?.Verdecken();
         Schublade = value is { IstVerzeichnis: false } && _sitzung.Verwaltung.SchubladeSuchen(value.Id) is { } schublade
             ? new SchubladeViewModel(this, _haupt, schublade) : null;
+        OnPropertyChanged(nameof(FavoritText));
     }
 
     public string AuswahlAngaben => Auswahl switch
     {
+        { IstFavoritenliste: true } f => $"{SchubladenText(f.Kinder.Count)} als Favorit markiert. Sie liegen weiterhin in ihrem eigenen Verzeichnis.",
         { IstVerzeichnis: true } v when _sitzung.Verwaltung.VerzeichnisSuchen(v.Id) is { } verzeichnis =>
             $"Verzeichnis mit {Inhaltstext(verzeichnis)}",
         _ => "",
@@ -116,7 +122,8 @@ public sealed partial class TresorViewModel : ObservableObject
     {
         if (!await BearbeitungAbschliessenAsync()) return false;
         // In das gewählte Verzeichnis, sonst neben die gewählte Tresorschublade
-        var ort = Auswahl is { IstVerzeichnis: true } ? Auswahl : Auswahl?.Eltern;
+        var gewaehlt = Echt(Auswahl);
+        var ort = gewaehlt is { IstVerzeichnis: true } ? gewaehlt : gewaehlt?.Eltern;
         var dialog = new NameDialog(ort is null ? titel : $"{titel} in „{ort.Name}“", "Anlegen", vorlagen: vorlagen);
         await _haupt.ZeigenAsync(dialog);
         if (dialog.Ergebnis is null) return false;
@@ -132,38 +139,57 @@ public sealed partial class TresorViewModel : ObservableObject
     private async Task Umbenennen()
     {
         if (!await BearbeitungAbschliessenAsync()) return;
-        if (Auswahl is not { } knoten) return;
+        if (Auswahl is not { IstVirtuell: false } knoten) return;
         var dialog = new NameDialog($"{knoten.Art} umbenennen", "Umbenennen", knoten.Name);
         await _haupt.ZeigenAsync(dialog);
         if (dialog.Ergebnis is { } name && name != knoten.Name) await AendernAsync(v => v.Umbenennen(knoten.Id, name));
     }
 
-    /// <summary>Kopie der gewählten Tresorschublade mit allen Inhalten.</summary>
+    /// <summary>Wie der Knopf „Bearbeiten“ in der Tresorschublade.</summary>
     [RelayCommand(CanExecute = nameof(IstSchubladeGewaehlt))]
-    private async Task Kopieren()
+    private void Bearbeiten()
     {
-        if (Auswahl is not { IstVerzeichnis: false } knoten || !await BearbeitungAbschliessenAsync()) return;
-        Guid kopie = Guid.Empty;
-        await AendernAsync(v => kopie = v.SchubladeKopieren(knoten.Id).Id);
-        if (_bekannt.TryGetValue(kopie, out var neu)) Zeigen(neu);
+        if (Schublade is { IstBearbeitung: false } schublade) schublade.BearbeitenCommand.Execute(null);
     }
 
-    [RelayCommand(CanExecute = nameof(HatAuswahl))]
+    /// <summary>Markiertes oder das eine Gewählte, in der Reihenfolge des Baums.</summary>
+    private IReadOnlyList<KnotenViewModel> Gewaehlte => HatMarkierung ? Markiert : Auswahl is { IstVirtuell: false } knoten ? [knoten] : [];
+
+    /// <summary>Kopie mit allen Inhalten, jeweils direkt hinter dem Original.</summary>
+    [RelayCommand(CanExecute = nameof(HatGewaehlte))]
+    private async Task Kopieren()
+    {
+        if (await BearbeitungAbschliessenAsync() && HatGewaehlte) await KopierenAsync(Gewaehlte, null);
+    }
+
+    [RelayCommand(CanExecute = nameof(HatGewaehlte))]
     private async Task VerschiebenNach()
     {
         if (!await BearbeitungAbschliessenAsync()) return;
-        if (Auswahl is not { } knoten) return;
+        var knoten = Gewaehlte;
+        if (await ZielWaehlenAsync(knoten, "verschieben nach", "Verschieben") is { } ziel) await VerschiebenAsync(knoten, ziel);
+    }
+
+    [RelayCommand(CanExecute = nameof(HatGewaehlte))]
+    private async Task KopierenNach()
+    {
+        if (!await BearbeitungAbschliessenAsync()) return;
+        var knoten = Gewaehlte;
+        if (await ZielWaehlenAsync(knoten, "kopieren nach", "Kopieren") is { } ziel) await KopierenAsync(knoten, ziel);
+    }
+
+    private async Task<Guid?> ZielWaehlenAsync(IReadOnlyList<KnotenViewModel> knoten, string frage, string ok)
+    {
+        if (knoten.Count == 0) return null;
         var ziele = new List<Zielverzeichnis> { new(_sitzung.Verwaltung.Dokument.Wurzel.Id, "Oberste Ebene", 0) };
         Sammeln(Baum, 1);
-        var dialog = new ZielDialog($"„{knoten.Name}“ verschieben nach", ziele);
+        var dialog = new ZielDialog($"{Benennung(knoten)} {frage}", ok, ziele);
         await _haupt.ZeigenAsync(dialog);
-        if (dialog.Ergebnis is not { } ziel) return;
-        await AendernAsync(v => v.Verschieben(knoten.Id, ziel.Id));
-        Zeigen(knoten);
+        return dialog.Ergebnis?.Id;
 
         void Sammeln(IEnumerable<KnotenViewModel> liste, int tiefe)
         {
-            foreach (var k in liste.Where(k => k.IstVerzeichnis && k != knoten))
+            foreach (var k in liste.Where(k => k is { IstVerzeichnis: true, IstVirtuell: false } && !knoten.Contains(k)))
             {
                 ziele.Add(new Zielverzeichnis(k.Id, k.Name, tiefe));
                 Sammeln(k.Kinder, tiefe + 1);
@@ -171,18 +197,43 @@ public sealed partial class TresorViewModel : ObservableObject
         }
     }
 
-    private bool KannLoeschen => HatAuswahl || HatMarkierung;
+    private async Task VerschiebenAsync(IReadOnlyList<KnotenViewModel> knoten, Guid ziel, Guid? nachbar = null, bool danach = false)
+    {
+        if (await AendernAsync(v => v.Verschieben([.. knoten.Select(k => k.Id)], ziel, nachbar, danach), mitBackup: knoten.Count > 1))
+            Zeigen(knoten);
+    }
 
-    [RelayCommand(CanExecute = nameof(KannLoeschen))]
+    private async Task KopierenAsync(IReadOnlyList<KnotenViewModel> knoten, Guid? ziel, Guid? nachbar = null, bool danach = false)
+    {
+        IReadOnlyList<Guid> neu = [];
+        if (await AendernAsync(v => neu = v.Kopieren([.. knoten.Select(k => k.Id)], ziel, nachbar, danach), mitBackup: knoten.Count > 1))
+            Zeigen([.. neu.Where(_bekannt.ContainsKey).Select(id => _bekannt[id])]);
+    }
+
+    /// <summary>„Name“ oder zum Beispiel „1 Verzeichnis und 2 Tresorschubladen“.</summary>
+    public static string Benennung(IReadOnlyList<KnotenViewModel> knoten)
+    {
+        if (knoten.Count == 1) return $"„{knoten[0].Name}“";
+        int verzeichnisse = knoten.Count(k => k.IstVerzeichnis), schubladen = knoten.Count - verzeichnisse;
+        return string.Join(" und ", new[]
+        {
+            verzeichnisse switch { 0 => "", 1 => "1 Verzeichnis", _ => $"{verzeichnisse} Verzeichnisse" },
+            schubladen == 0 ? "" : SchubladenText(schubladen),
+        }.Where(x => x != ""));
+    }
+
+    [RelayCommand(CanExecute = nameof(HatGewaehlte))]
     private async Task Loeschen()
     {
         if (!await BearbeitungAbschliessenAsync()) return;
         if (HatMarkierung)
         {
-            await MarkierteLoeschenAsync();
+            if (KannMarkierteLoeschen) await MarkierteLoeschenAsync();
+            else await _haupt.MeldenAsync("Verzeichnisse einzeln löschen",
+                "Zur Sicherheit lassen sich mehrere Einträge nur gemeinsam löschen, wenn kein Verzeichnis markiert ist.");
             return;
         }
-        if (Auswahl is not { } knoten) return;
+        if (Auswahl is not { IstVirtuell: false } knoten) return;
         string text = knoten.IstVerzeichnis
             ? $"„{knoten.Name}“ mit {Inhaltstext(_sitzung.Verwaltung.VerzeichnisSuchen(knoten.Id)!)} in den Papierkorb verschieben?"
             : $"„{knoten.Name}“ in den Papierkorb verschieben?";
@@ -190,37 +241,81 @@ public sealed partial class TresorViewModel : ObservableObject
             await AendernAsync(v => v.Loeschen(knoten.Id));
     }
 
-    // ---- Mehrere Tresorschubladen markieren ----
+    // ---- Favoriten ----
+
+    public string FavoritText => Auswahl is { IstVerweis: true } || Schublade is { IstFavorit: true } ? "Aus Favoriten entfernen" : "Als Favorit markieren";
+
+    [RelayCommand(CanExecute = nameof(IstSchubladeGewaehlt))]
+    private async Task FavoritUmschalten()
+    {
+        if (await BearbeitungAbschliessenAsync() && Schublade is { } schublade) await FavoritSetzenAsync(schublade.Id, !schublade.IstFavorit);
+    }
+
+    public Task FavoritSetzenAsync(Guid schubladenId, bool favorit) => AendernAsync(v => v.FavoritSetzen(schubladenId, favorit));
+
+    /// <summary>Zu einem Verweis die Tresorschublade an ihrem eigentlichen Ort, null für die Favoritenliste selbst.</summary>
+    private KnotenViewModel? Echt(KnotenViewModel? knoten) =>
+        knoten is not { IstVirtuell: true } ? knoten : knoten.IstVerweis ? _bekannt.GetValueOrDefault(knoten.Id) : null;
+
+    // ---- Alles auf- und zuklappen ----
+
+    [RelayCommand]
+    private void AllesAufklappen() => AlleSetzen(true);
+
+    [RelayCommand]
+    private void AllesZuklappen()
+    {
+        MarkierungAufheben(); // sonst bliebe Unsichtbares markiert
+        AlleSetzen(false);
+    }
+
+    private void AlleSetzen(bool aufgeklappt)
+    {
+        foreach (var k in Zeilen(Baum, nurSichtbare: false).Where(k => k.IstVerzeichnis)) k.IstAufgeklappt = aufgeklappt;
+    }
+
+    // ---- Mehrere Einträge markieren ----
 
     private KnotenViewModel? _anker;
 
-    /// <summary>Leer oder mindestens zwei Tresorschubladen, in der Reihenfolge des Baums. <see cref="Auswahl"/> ist dann null.</summary>
+    /// <summary>Leer oder mindestens zwei Einträge, in der Reihenfolge des Baums. <see cref="Auswahl"/> ist dann null.</summary>
     public IReadOnlyList<KnotenViewModel> Markiert { get; private set; } = [];
 
     public bool HatMarkierung => Markiert.Count > 0;
-    public bool ZeigtPlatzhalter => !HatAuswahl && !HatMarkierung;
-    public string Markierungstext => $"{Markiert.Count} Tresorschubladen markiert";
+    public bool HatGewaehlte => HatAuswahl || HatMarkierung;
+    public bool ZeigtPlatzhalter => Auswahl is null && !HatMarkierung;
+
+    /// <summary>Verzeichnisse absichtlich nicht: Ein Versehen würde sonst zu viel auf einmal treffen.</summary>
+    public bool KannMarkierteLoeschen => HatMarkierung && Markiert.All(k => !k.IstVerzeichnis);
+
+    public string Markierungstext => $"{Benennung(Markiert)} markiert";
+    public string Markierungshinweis => "Strg+Klick nimmt einen Eintrag dazu oder heraus, Umschalt+Klick markiert bis dorthin. Markiertes lässt sich mit der Maus verschieben, "
+        + "mit gedrückter Strg-Taste kopieren." + (HatMarkierung && !KannMarkierteLoeschen ? " Verzeichnisse lassen sich nur einzeln löschen." : "");
     public string LoeschenText => $"{Markiert.Count} Tresorschubladen löschen …";
 
-    /// <summary>Strg+Klick. Verzeichnisse lassen sich absichtlich nicht mehrfach markieren.</summary>
+    /// <summary>Strg+Klick.</summary>
     public void MarkierungUmschalten(KnotenViewModel knoten)
     {
-        if (knoten.IstVerzeichnis) return;
-        var neu = HatMarkierung ? Markiert.ToHashSet() : Auswahl is { IstVerzeichnis: false } a ? [a] : [];
+        if (knoten.IstVirtuell) return;
+        var neu = Gewaehlte.ToHashSet();
         if (!neu.Remove(knoten)) neu.Add(knoten);
         MarkierungSetzen(neu);
         if (HatMarkierung) _anker = knoten;
     }
 
-    /// <summary>Umschalt+Klick: alle sichtbaren Tresorschubladen von der zuletzt angeklickten bis hierher.</summary>
+    /// <summary>
+    /// Umschalt+Klick: alles Sichtbare vom zuletzt angeklickten Eintrag bis hierher. Von Tresorschublade
+    /// zu Tresorschublade ohne die Verzeichnisse dazwischen, sie brächten ihren ganzen Inhalt mit.
+    /// </summary>
     public void MarkierenBis(KnotenViewModel knoten)
     {
-        if (knoten.IstVerzeichnis) return;
-        var zeilen = Zeilen(Baum, nurSichtbare: true).ToList();
+        if (knoten.IstVirtuell) return;
+        var zeilen = Zeilen(Baum, nurSichtbare: true).Where(k => !k.IstVirtuell).ToList();
         var anker = _anker is not null && zeilen.Contains(_anker) ? _anker : knoten;
         int von = zeilen.IndexOf(anker), bis = zeilen.IndexOf(knoten);
         if (bis < 0) return;
-        MarkierungSetzen([.. zeilen.Skip(Math.Min(von, bis)).Take(Math.Abs(bis - von) + 1).Where(k => !k.IstVerzeichnis)]);
+        bool auchVerzeichnisse = anker.IstVerzeichnis || knoten.IstVerzeichnis;
+        MarkierungSetzen([.. zeilen.Skip(Math.Min(von, bis)).Take(Math.Abs(bis - von) + 1).Where(k => auchVerzeichnisse || !k.IstVerzeichnis)]);
         _anker = anker;
     }
 
@@ -250,8 +345,14 @@ public sealed partial class TresorViewModel : ObservableObject
         OnPropertyChanged(nameof(HatMarkierung));
         OnPropertyChanged(nameof(ZeigtPlatzhalter));
         OnPropertyChanged(nameof(Markierungstext));
+        OnPropertyChanged(nameof(Markierungshinweis));
         OnPropertyChanged(nameof(LoeschenText));
+        OnPropertyChanged(nameof(HatGewaehlte));
+        OnPropertyChanged(nameof(KannMarkierteLoeschen));
         LoeschenCommand.NotifyCanExecuteChanged();
+        KopierenCommand.NotifyCanExecuteChanged();
+        KopierenNachCommand.NotifyCanExecuteChanged();
+        VerschiebenNachCommand.NotifyCanExecuteChanged();
     }
 
     private static IEnumerable<KnotenViewModel> Zeilen(IEnumerable<KnotenViewModel> liste, bool nurSichtbare)
@@ -287,32 +388,20 @@ public sealed partial class TresorViewModel : ObservableObject
     // ---- Ziehen mit der Maus ----
 
     /// <param name="ziel">null für die freie Fläche unter dem Baum (oberste Ebene).</param>
-    public bool KannAblegen(KnotenViewModel quelle, KnotenViewModel? ziel, Ablage ablage)
+    public bool KannAblegen(IReadOnlyList<KnotenViewModel> quellen, KnotenViewModel? ziel, Ablage ablage)
     {
         if (ziel is null) return true;
-        if (ziel == quelle || ziel.LiegtIn(quelle)) return false;
-        return ablage == Ablage.Hinein ? ziel.IstVerzeichnis : ziel.IstVerzeichnis == quelle.IstVerzeichnis;
+        if (ziel.IstVirtuell || quellen.Any(q => ziel == q || ziel.LiegtIn(q))) return false;
+        return ablage == Ablage.Hinein ? ziel.IstVerzeichnis : quellen.Any(q => q.IstVerzeichnis == ziel.IstVerzeichnis);
     }
 
-    public async Task AblegenAsync(KnotenViewModel quelle, KnotenViewModel? ziel, Ablage ablage)
+    public async Task AblegenAsync(IReadOnlyList<KnotenViewModel> quellen, KnotenViewModel? ziel, Ablage ablage, bool kopieren = false)
     {
-        if (!KannAblegen(quelle, ziel, ablage)) return;
-        await AendernAsync(v =>
-        {
-            var ort = ablage == Ablage.Hinein ? ziel : ziel?.Eltern;
-            var verzeichnis = ort is null ? v.Dokument.Wurzel : v.VerzeichnisSuchen(ort.Id)!;
-            int? position = null;
-            if (ziel is not null && ablage != Ablage.Hinein)
-            {
-                // Die Position gilt für die Liste ohne das gezogene Element.
-                IEnumerable<Guid> ids = quelle.IstVerzeichnis
-                    ? verzeichnis.Unterverzeichnisse.Select(x => x.Id)
-                    : verzeichnis.Schubladen.Select(x => x.Id);
-                position = ids.Where(id => id != quelle.Id).ToList().IndexOf(ziel.Id) + (ablage == Ablage.Danach ? 1 : 0);
-            }
-            v.Verschieben(quelle.Id, verzeichnis.Id, position);
-        });
-        Zeigen(quelle);
+        if (IstGesperrt || !KannAblegen(quellen, ziel, ablage)) return;
+        var ort = (ablage == Ablage.Hinein ? ziel : ziel?.Eltern)?.Id ?? _sitzung.Verwaltung.Dokument.Wurzel.Id;
+        var nachbar = ablage == Ablage.Hinein ? null : ziel?.Id;
+        if (kopieren) await KopierenAsync(quellen, ort, nachbar, ablage == Ablage.Danach);
+        else await VerschiebenAsync(quellen, ort, nachbar, ablage == Ablage.Danach);
     }
 
     // ---- Tresorschublade bearbeiten ----
@@ -366,7 +455,7 @@ public sealed partial class TresorViewModel : ObservableObject
     {
         string? hinweis = null;
         bool offen = HatSpeicherfehler;
-        if (Schublade is { HatAenderungen: true } schublade && Auswahl is { } knoten)
+        if (Schublade is { HatAenderungen: true } schublade && Echt(Auswahl) is { } knoten)
         {
             string name = string.IsNullOrWhiteSpace(schublade.NameEntwurf) ? schublade.Name : schublade.NameEntwurf.Trim();
             var felder = schublade.Entwuerfe.Select(e => new Feld
@@ -439,6 +528,19 @@ public sealed partial class TresorViewModel : ObservableObject
             if (!await _haupt.FragenAsync(new FrageDialog("Tresorschubladen anpassen?", text, "Anpassen"))) return false;
         }
         return await AendernAsync(v => v.VorlageAendern(vorlage.Id, name, felder), mitBackup: betroffen);
+    }
+
+    public async Task VorlageUmbenennenAsync(Vorlage vorlage)
+    {
+        // Ist der Name schon vergeben, bleibt die Eingabe für einen zweiten Versuch stehen
+        for (string eingabe = vorlage.Name; !IstGesperrt;)
+        {
+            var dialog = new NameDialog("Vorlage umbenennen", "Umbenennen", eingabe);
+            await _haupt.ZeigenAsync(dialog);
+            if (dialog.Ergebnis is not { } name || name == vorlage.Name
+                || await AendernAsync(v => v.VorlageAendern(vorlage.Id, name, vorlage.Felder))) return;
+            eingabe = name;
+        }
     }
 
     public Task VorlageKopierenAsync(Guid vorlageId) => AendernAsync(v => v.VorlageKopieren(vorlageId));
@@ -668,18 +770,39 @@ public sealed partial class TresorViewModel : ObservableObject
     private void BaumAktualisieren()
     {
         var auswahl = Auswahl;
-        KnotenViewModel.Abgleichen(Baum, _sitzung.Verwaltung.Dokument.Wurzel, null, _bekannt);
+        _favoriten.FavoritenAbgleichen(_sitzung.Verwaltung.Favoriten);
+        KnotenViewModel.Abgleichen(Baum, _sitzung.Verwaltung.Dokument.Wurzel, null, _bekannt, _favoriten.Kinder.Count > 0 ? _favoriten : null);
         IstLeer = Baum.Count == 0;
         PapierkorbText = Papierkorb.Count == 0 ? "Papierkorb" : $"Papierkorb ({Papierkorb.Count})";
 
         // Gelöschtes nicht weiter anzeigen; Verschobenes bleibt gewählt.
-        Auswahl = auswahl is not null && (_sitzung.Verwaltung.VerzeichnisSuchen(auswahl.Id) is not null
-            || _sitzung.Verwaltung.SchubladeSuchen(auswahl.Id) is not null) ? auswahl : null;
-        if (HatMarkierung && Markiert.Any(k => _sitzung.Verwaltung.SchubladeSuchen(k.Id) is null))
-            MarkierungSetzen([.. Markiert.Where(k => _sitzung.Verwaltung.SchubladeSuchen(k.Id) is not null)]);
+        if (auswahl is { IstVirtuell: true } && !(auswahl.IstVerweis ? _favoriten.Kinder : Baum).Contains(auswahl))
+        {
+            // Nicht mehr in den Favoriten: an ihrem eigentlichen Ort weiter anzeigen
+            auswahl = Echt(auswahl);
+            if (auswahl is not null && GibtEs(auswahl.Id)) auswahl.ElternAufklappen();
+        }
+        Auswahl = auswahl is not null && (auswahl.IstVirtuell || GibtEs(auswahl.Id)) ? auswahl : null;
+        if (HatMarkierung && !Markiert.All(k => GibtEs(k.Id))) MarkierungSetzen([.. Markiert.Where(k => GibtEs(k.Id))]);
         Schublade?.Aktualisieren();
         if (HatSuche) SucheAktualisieren();
         OnPropertyChanged(nameof(AuswahlAngaben));
+        OnPropertyChanged(nameof(FavoritText));
+
+        bool GibtEs(Guid id) => _sitzung.Verwaltung.VerzeichnisSuchen(id) is not null || _sitzung.Verwaltung.SchubladeSuchen(id) is not null;
+    }
+
+    private void Zeigen(IReadOnlyList<KnotenViewModel> knoten)
+    {
+        if (knoten.Count == 0) return;
+        if (knoten.Count == 1)
+        {
+            Zeigen(knoten[0]);
+            return;
+        }
+        Suchtext = "";
+        foreach (var k in knoten) k.ElternAufklappen();
+        MarkierungSetzen([.. knoten]);
     }
 
     private void Zeigen(KnotenViewModel knoten)

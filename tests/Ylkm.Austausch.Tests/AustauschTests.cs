@@ -19,6 +19,7 @@ public class AustauschTests
         giro.Felder.Single(f => f.Bezeichnung == "PIN").Wert = "0012";
         giro.Felder.Add(new Feld { Bezeichnung = "PIN", Typ = Feldtyp.Pin, Sensibel = true, Wert = "zweite" });
         giro.Felder.Add(new Feld { Bezeichnung = "Verzeichnis", Typ = Feldtyp.Text, Wert = "x" });
+        giro.IstFavorit = true;
         giro.Notizen = "Berater\r\nMüller";
         var login = v.SchubladeAnlegen(v.Dokument.Wurzel.Id, "Shop", v.Dokument.Vorlagen[0]);
         login.Felder[3].Wert = Schwierig;
@@ -29,7 +30,7 @@ public class AustauschTests
     }
 
     private static string Text(Verzeichnis v) => $"{v.Name}[{string.Join("|", v.Unterverzeichnisse.Select(Text))}][{string.Join("|", v.Schubladen.Select(s =>
-        $"{s.Name}/{s.VorlageId}/{s.Notizen}/{s.GeaendertAm:O}/{string.Join(",", s.Felder.Select(f => $"{f.Bezeichnung}:{f.Typ}:{f.Sensibel}:{f.VorlagenFeldId}={f.Wert}"))}"))}]";
+        $"{s.Name}/{s.VorlageId}/{s.IstFavorit}/{s.Notizen}/{s.GeaendertAm:O}/{string.Join(",", s.Felder.Select(f => $"{f.Bezeichnung}:{f.Typ}:{f.Sensibel}:{f.VorlagenFeldId}={f.Wert}"))}"))}]";
 
     private static byte[] Datei(Action<Stream> schreiben)
     {

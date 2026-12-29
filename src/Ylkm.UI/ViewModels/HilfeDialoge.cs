@@ -32,7 +32,10 @@ public sealed partial class HilfeDialog(Hilfethema thema, Func<Task>? ordnerOeff
     public IReadOnlyList<Hilfeabschnitt> Kurzanleitung { get; } =
     [
         new("Tresor anlegen", "Datei > Neuer Tresor, Speicherort und Master-Passwort wählen. Das Master-Passwort lässt sich nicht wiederherstellen. Ohne dieses Passwort sind die Daten verloren."),
-        new("Verzeichnisse und Tresorschubladen", "Links unten „+ Verzeichnis“ oder „+ Schublade“. Neues entsteht im gewählten Verzeichnis, für die oberste Ebene vorher auf die freie Fläche klicken. Mit der Maus lässt sich alles verschieben."),
+        new("Verzeichnisse und Tresorschubladen", "Links unten „+ Verzeichnis“ oder „+ Schublade“. Neues entsteht im gewählten Verzeichnis, für die oberste Ebene vorher auf die freie Fläche klicken. Mit der Maus lässt sich alles verschieben, mit gedrückter Strg-Taste kopieren. Beides geht auch über die rechte Maustaste und mit mehreren markierten Einträgen."),
+        new("Alles auf- und zuklappen", "Die beiden Doppelpfeile über dem Verzeichnis oder Strg+Pfeil ab und Strg+Pfeil auf."),
+        new("Favoriten", "Das Häkchen „Favorit“ in der Tresorschublade oder „Als Favorit markieren“ mit der rechten Maustaste. Favoriten stehen zusätzlich ganz oben. Es ist dieselbe Tresorschublade, Änderungen gelten also an beiden Stellen."),
+        new("Linien im Verzeichnis", "Kräftige Linien trennen die Einträge der obersten Ebene. Eine feine, eingerückte Linie steht dort, wo unter Unterverzeichnissen Tresorschubladen folgen. Diese stehen so weit links wie das Verzeichnis, zu dem sie gehören."),
         new("Inhalte bearbeiten", "Rechts „Bearbeiten“, Felder ausfüllen oder ergänzen, dann „Speichern“. Sensible Felder sind verdeckt, ein Klick zeigt sie 20 Sekunden lang."),
         new("Kopieren", "Der Knopf „Kopieren“ neben einem Feld legt den Inhalt in die Zwischenablage. Sensibles verschwindet dort nach 30 Sekunden, beim Beenden wird die gesamte Zwischenablage geleert."),
         new("Notizen", "Notizen sind offen lesbar und werden durchsucht. Sensibles gehört in ein eigenes Feld."),
@@ -47,12 +50,14 @@ public sealed partial class HilfeDialog(Hilfethema thema, Func<Task>? ordnerOeff
         new("Strg+F", "Suchen, Esc beendet die Suche"),
         new("Strg+N", "Neue Tresorschublade"),
         new("Strg+Umschalt+N", "Neues Verzeichnis"),
-        new("Strg+D", "Gewählte Tresorschublade kopieren"),
+        new("Strg+D", "Kopie des Gewählten oder Markierten erstellen"),
         new("Strg+S", "Bearbeitete Tresorschublade speichern"),
+        new("Strg+Pfeil ab / auf", "Alle Verzeichnisse aufklappen / zuklappen"),
         new("F2", "Umbenennen, auch mit einem weiteren Klick auf den Namen"),
-        new("Entf", "In den Papierkorb, auch mehrere markierte"),
-        new("Strg+Klick", "Tresorschublade zusätzlich markieren"),
-        new("Umschalt+Klick", "Alle Tresorschubladen bis hierher markieren"),
+        new("Entf", "In den Papierkorb, auch mehrere markierte Tresorschubladen"),
+        new("Strg+Klick", "Eintrag zusätzlich markieren oder herausnehmen"),
+        new("Umschalt+Klick", "Alle Einträge bis hierher markieren"),
+        new("Strg+Ziehen", "Kopieren statt verschieben"),
         new("Strg+O", "Tresor öffnen"),
         new("Strg+L", "Tresor sperren"),
         new("F1", "Diese Hilfe"),
@@ -72,10 +77,9 @@ public sealed partial class HilfeDialog(Hilfethema thema, Func<Task>? ordnerOeff
 /// <summary>Angaben zum Programm, Lizenzen und unbedenkliche Angaben für Fehlermeldungen.</summary>
 public sealed partial class InfoDialog(HauptViewModel haupt) : DialogViewModel("Über YLKM")
 {
-    public const string Webseite = "https://creahouse.de";
-    public const string Quellcode = "https://creahouse.de/software";
-    public const string Fehlermail = "bugs@creahouse.de";
-    public const string Wunschmail = "features@creahouse.de";
+    public const string Webseite = "https://creahouse.de/ylkm";
+    public const string Quellcode = "https://github.com/BanzaiCoder/YLKM";
+    public const string Kontakt = "ylkm@creahouse.de";
 
     public override double MaxBreite => 760;
     public override bool HatTitelleiste => true;

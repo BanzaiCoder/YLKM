@@ -39,25 +39,71 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     }
 
     /// <summary>Kopie mit allen Inhalten im selben Verzeichnis, direkt hinter dem Original.</summary>
-    public Tresorschublade SchubladeKopieren(Guid schubladenId)
+    public Tresorschublade SchubladeKopieren(Guid schubladenId) => SchubladeSuchen(Kopieren([SchubladeHolen(schubladenId).Id])[0])!;
+
+    /// <summary>Kopiert Verzeichnisse samt Inhalt und Tresorschubladen, ganz oder gar nicht.</summary>
+    /// <param name="zielId">null: jede Kopie direkt hinter ihr Original.</param>
+    /// <param name="nachbarId">Eintrag im Ziel, neben dem gleichartige Kopien stehen sollen, null für ans Ende.</param>
+    /// <returns>Kennungen der Kopien. Was in einem ebenfalls genannten Verzeichnis liegt, zählt nicht einzeln.</returns>
+    public IReadOnlyList<Guid> Kopieren(IReadOnlyList<Guid> ids, Guid? zielId = null, Guid? nachbarId = null, bool danach = false)
     {
-        var original = SchubladeHolen(schubladenId);
-        var geschwister = VerzeichnisVon(original).Schubladen;
-        var namen = geschwister.Select(s => s.Name).ToList();
-        var kopie = new Tresorschublade
+        var (verzeichnisse, schubladen) = Oberste(ids);
+        var neu = new List<Guid>();
+        if (zielId is null)
         {
-            Name = Kopiername.Naechster(original.Name, namen),
-            Notizen = original.Notizen,
-            NotizHerkunft = original.NotizHerkunft?.ToList(),
-            VorlageId = original.VorlageId,
-            Felder = [.. original.Felder.Select(f => new Feld
+            foreach (var v in verzeichnisse)
+                Dahinter(ElternVon(v).Unterverzeichnisse, v, x => x.Name, name => Kopie(v, name));
+            foreach (var s in schubladen)
+                Dahinter(VerzeichnisVon(s).Schubladen, s, x => x.Name, name => Kopie(s, name));
+            return neu;
+        }
+
+        var ziel = VerzeichnisHolen(zielId.Value);
+        ZielPruefen(ziel, verzeichnisse);
+        Daneben(ziel.Unterverzeichnisse, verzeichnisse, v => v.Id, v => v.Name, Kopie);
+        Daneben(ziel.Schubladen, schubladen, s => s.Id, s => s.Name, Kopie);
+        return neu;
+
+        void Dahinter<T>(List<T> liste, T original, Func<T, string> name, Func<string, T> kopieren) where T : class
+        {
+            var namen = liste.Select(name).ToList();
+            var kopie = kopieren(Kopiername.Naechster(name(original), namen));
+            liste.Insert(StelleFuerKopie(namen, liste.IndexOf(original)), kopie);
+            neu.Add(kopie is Verzeichnis v ? v.Id : ((Tresorschublade)(object)kopie).Id);
+        }
+
+        void Daneben<T>(List<T> liste, List<T> originale, Func<T, Guid> id, Func<T, string> name, Func<T, string, T> kopieren)
+        {
+            int stelle = Stelle(liste.ConvertAll(x => id(x)), nachbarId, danach);
+            foreach (var original in originale)
             {
-                Bezeichnung = f.Bezeichnung, Typ = f.Typ, Sensibel = f.Sensibel, Wert = f.Wert, VorlagenFeldId = f.VorlagenFeldId,
-            })],
-        };
-        geschwister.Insert(StelleFuerKopie(namen, geschwister.IndexOf(original)), kopie);
-        return kopie;
+                var namen = liste.Select(name).ToList();
+                bool vergeben = namen.Contains(name(original), StringComparer.CurrentCultureIgnoreCase);
+                var kopie = kopieren(original, vergeben ? Kopiername.Naechster(name(original), namen) : name(original));
+                liste.Insert(stelle++, kopie);
+                neu.Add(id(kopie));
+            }
+        }
     }
+
+    private static Verzeichnis Kopie(Verzeichnis original, string name) => new()
+    {
+        Name = name,
+        Unterverzeichnisse = [.. original.Unterverzeichnisse.Select(v => Kopie(v, v.Name))],
+        Schubladen = [.. original.Schubladen.Select(s => Kopie(s, s.Name))],
+    };
+
+    private static Tresorschublade Kopie(Tresorschublade original, string name) => new()
+    {
+        Name = name,
+        Notizen = original.Notizen,
+        NotizHerkunft = original.NotizHerkunft?.ToList(),
+        VorlageId = original.VorlageId,
+        Felder = [.. original.Felder.Select(f => new Feld
+        {
+            Bezeichnung = f.Bezeichnung, Typ = f.Typ, Sensibel = f.Sensibel, Wert = f.Wert, VorlagenFeldId = f.VorlagenFeldId,
+        })],
+    };
 
     public void Umbenennen(Guid id, string name)
     {
@@ -77,23 +123,67 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     public void Verschieben(Guid id, Guid zielId, int? position = null)
     {
         var ziel = VerzeichnisHolen(zielId);
-        if (id == dokument.Wurzel.Id) throw new TresorException("Die oberste Ebene kann nicht verschoben werden.");
-
-        if (VerzeichnisSuchen(id) is { } verzeichnis)
+        var (verzeichnisse, schubladen) = Oberste([id]);
+        ZielPruefen(ziel, verzeichnisse);
+        foreach (var v in verzeichnisse)
         {
-            if (Suchen(verzeichnis, v => v.Id == zielId) is not null)
-                throw new TresorException("Ein Verzeichnis kann nicht in sich selbst verschoben werden.");
-            TiefePruefen(ziel, Hoehe(verzeichnis));
-            ElternVon(verzeichnis).Unterverzeichnisse.Remove(verzeichnis);
-            Einfuegen(ziel.Unterverzeichnisse, verzeichnis, position);
+            ElternVon(v).Unterverzeichnisse.Remove(v);
+            Einfuegen(ziel.Unterverzeichnisse, v, position);
         }
-        else
+        foreach (var s in schubladen)
         {
-            var schublade = SchubladeHolen(id);
-            VerzeichnisVon(schublade).Schubladen.Remove(schublade);
-            Einfuegen(ziel.Schubladen, schublade, position);
+            VerzeichnisVon(s).Schubladen.Remove(s);
+            Einfuegen(ziel.Schubladen, s, position);
         }
     }
+
+    /// <summary>
+    /// Verschiebt Verzeichnisse und Tresorschubladen gemeinsam, ganz oder gar nicht, in der genannten Reihenfolge.
+    /// Was in einem ebenfalls genannten Verzeichnis liegt, bleibt darin.
+    /// </summary>
+    /// <param name="nachbarId">Eintrag im Ziel, neben den Gleichartiges kommen soll, null für ans Ende.</param>
+    public void Verschieben(IReadOnlyList<Guid> ids, Guid zielId, Guid? nachbarId = null, bool danach = false)
+    {
+        var ziel = VerzeichnisHolen(zielId);
+        var (verzeichnisse, schubladen) = Oberste(ids);
+        ZielPruefen(ziel, verzeichnisse);
+        foreach (var v in verzeichnisse) ElternVon(v).Unterverzeichnisse.Remove(v);
+        foreach (var s in schubladen) VerzeichnisVon(s).Schubladen.Remove(s);
+        // Erst jetzt, die Stelle gilt für die Liste ohne die verschobenen Einträge
+        ziel.Unterverzeichnisse.InsertRange(Stelle(ziel.Unterverzeichnisse.ConvertAll(v => v.Id), nachbarId, danach), verzeichnisse);
+        ziel.Schubladen.InsertRange(Stelle(ziel.Schubladen.ConvertAll(s => s.Id), nachbarId, danach), schubladen);
+    }
+
+    /// <summary>Ohne Einträge, die in einem ebenfalls genannten Verzeichnis liegen.</summary>
+    private (List<Verzeichnis> Verzeichnisse, List<Tresorschublade> Schubladen) Oberste(IReadOnlyList<Guid> ids)
+    {
+        if (ids.Contains(dokument.Wurzel.Id)) throw new TresorException("Mit der obersten Ebene selbst geht das nicht.");
+        var alle = ids.Distinct().Select(id => (V: VerzeichnisSuchen(id), Id: id)).ToList();
+        var genannt = alle.Where(x => x.V is not null).Select(x => x.V!).ToList();
+        var schubladen = alle.Where(x => x.V is null).Select(x => SchubladeHolen(x.Id)).ToList();
+        return ([.. genannt.Where(v => !genannt.Any(g => g != v && Alle(g).Contains(v)))],
+            [.. schubladen.Where(s => !genannt.Any(g => Alle(g).Any(v => v.Schubladen.Contains(s))))]);
+    }
+
+    private void ZielPruefen(Verzeichnis ziel, List<Verzeichnis> verzeichnisse)
+    {
+        foreach (var v in verzeichnisse)
+        {
+            if (Alle(v).Contains(ziel)) throw new TresorException("Ein Verzeichnis kann nicht in sich selbst verschoben oder kopiert werden.");
+            TiefePruefen(ziel, Hoehe(v));
+        }
+    }
+
+    private static int Stelle(List<Guid> ids, Guid? nachbarId, bool danach) =>
+        nachbarId is { } id && ids.IndexOf(id) is var stelle and >= 0 ? stelle + (danach ? 1 : 0) : ids.Count;
+
+    /// <summary>Die Tresorschublade bleibt, wo sie ist. Gilt nicht als Änderung ihres Inhalts.</summary>
+    public void FavoritSetzen(Guid schubladenId, bool favorit) => SchubladeHolen(schubladenId).IstFavorit = favorit;
+
+    /// <summary>In der Reihenfolge des Baums, ohne Papierkorb.</summary>
+    public IEnumerable<Tresorschublade> Favoriten => ImBaum(dokument.Wurzel).Where(s => s.IstFavorit);
+
+    private static IEnumerable<Tresorschublade> ImBaum(Verzeichnis v) => v.Unterverzeichnisse.SelectMany(ImBaum).Concat(v.Schubladen);
 
     public Verzeichnis? VerzeichnisSuchen(Guid id) => Suchen(dokument.Wurzel, v => v.Id == id);
 
@@ -353,6 +443,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
                 Name = NameFuerImport(s.Name),
                 Notizen = s.Notizen.Trim(),
                 VorlageId = bekannt ? z.Vorlage : null,
+                IstFavorit = s.IstFavorit,
                 ErstelltAm = s.ErstelltAm,
                 GeaendertAm = s.GeaendertAm,
                 Felder = [.. s.Felder.Select(f => new Feld

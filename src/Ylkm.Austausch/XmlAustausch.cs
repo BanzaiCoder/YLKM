@@ -63,6 +63,7 @@ public static class XmlAustausch
                 w.WriteStartElement("Tresorschublade");
                 w.WriteAttributeString("name", Xml.Bereinigt(s.Name));
                 if (s.VorlageId is { } vorlage) w.WriteAttributeString("vorlage", vorlage.ToString());
+                if (s.IstFavorit) w.WriteAttributeString("favorit", "true");
                 w.WriteAttributeString("erstellt", Xml.Zeit(s.ErstelltAm));
                 w.WriteAttributeString("geaendert", Xml.Zeit(s.GeaendertAm));
                 foreach (var f in s.Felder)
@@ -119,6 +120,7 @@ public static class XmlAustausch
                 {
                     Name = Name(s),
                     VorlageId = Xml.Kennung((string?)s.Attribute("vorlage")),
+                    IstFavorit = (string?)s.Attribute("favorit") == "true",
                     ErstelltAm = Xml.Zeit((string?)s.Attribute("erstellt")) ?? DateTimeOffset.UtcNow,
                     GeaendertAm = Xml.Zeit((string?)s.Attribute("geaendert")) ?? DateTimeOffset.UtcNow,
                     Notizen = s.Element("Notizen") is { } n ? Xml.TextLesen(n) : "",

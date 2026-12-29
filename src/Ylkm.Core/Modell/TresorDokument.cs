@@ -52,6 +52,9 @@ public sealed class Tresorschublade
 
     /// <summary>Vorlage, aus der die Tresorschublade stammt, sonst null.</summary>
     public Guid? VorlageId { get; set; }
+
+    /// <summary>Erscheint zusätzlich im Verzeichnis „Favoriten“. Ältere Programmversionen überlesen diese Angabe.</summary>
+    public bool IstFavorit { get; set; }
     public DateTimeOffset ErstelltAm { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset GeaendertAm { get; set; } = DateTimeOffset.UtcNow;
 }

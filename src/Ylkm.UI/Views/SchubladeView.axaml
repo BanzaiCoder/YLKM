@@ -32,6 +32,8 @@
         <StackPanel Margin="32,24,32,0" Spacing="16" MaxWidth="760">
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
+              <CheckBox Content="Favorit" IsChecked="{Binding IstFavorit}" VerticalAlignment="Center" Margin="0,0,8,0"
+                        ToolTip.Tip="Zusätzlich ganz oben unter „Favoriten“ anzeigen" />
               <Button Name="VorlageKnopf" Content="Vorlage …">
                 <Button.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">

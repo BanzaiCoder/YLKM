@@ -207,7 +207,7 @@ public class BaumTests : OberflaechenTest
         var menue = Fenster.GetVisualDescendants().OfType<TreeView>().Single().ContextMenu!;
         Assert.That(menue.IsOpen, Is.True);
         Assert.That(Tresor.Auswahl!.Name, Is.EqualTo("Girokonto"));
-        Assert.That(menue.Items.OfType<MenuItem>().Count(m => m.IsVisible), Is.EqualTo(6));
+        Assert.That(menue.Items.OfType<MenuItem>().Count(m => m.IsVisible), Is.EqualTo(9));
         Bild("14-menue");
         menue.Close();
 

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -50,6 +51,16 @@ public sealed partial class HauptView : UserControl
         {
             if (_haupt?.Dialog is { } dialog) DialogVerschieben(dialog.Versatz);
         };
+
+        // Beim Wechsel des Karteireiters immer am Textanfang beginnen
+        Dialoginhalt.AddHandler(SelectingItemsControl.SelectionChangedEvent, (_, e) =>
+        {
+            if (e.Source is not TabStrip || _haupt?.Dialog is not (InfoDialog or HilfeDialog)) return;
+            Dispatcher.UIThread.Post(() =>
+            {
+                foreach (var bildlauf in Dialoginhalt.GetVisualDescendants().OfType<ScrollViewer>()) bildlauf.Offset = default;
+            }, DispatcherPriority.Loaded);
+        });
 
         // Ein Klick außerhalb des zuletzt verschobenen Feldes beendet dessen Hervorhebung
         AddHandler(PointerPressedEvent, (_, e) =>

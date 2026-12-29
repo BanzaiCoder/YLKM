@@ -11,6 +11,7 @@
           <SolidColorBrush x:Key="Grund" Color="#F3F4F6" />
           <SolidColorBrush x:Key="Flaeche" Color="#FFFFFF" />
           <SolidColorBrush x:Key="Linie" Color="#D3D7DE" />
+          <SolidColorBrush x:Key="Baumlinie" Color="#9AA3AF" />
           <SolidColorBrush x:Key="Nebentext" Color="#5B6270" />
           <SolidColorBrush x:Key="Warnung" Color="#B3261E" />
           <SolidColorBrush x:Key="Warnflaeche" Color="#FCEDEC" />
@@ -21,6 +22,7 @@
           <SolidColorBrush x:Key="Achtung" Color="#9A5200" />
           <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#083A66" />
           <SolidColorBrush x:Key="Verzeichnisfarbe" Color="#0B5CA8" />
+          <SolidColorBrush x:Key="Favoritenfarbe" Color="#15803D" />
           <SolidColorBrush x:Key="Auswahlflaeche" Color="#DCEAF8" />
           <!-- Vorgaben des Fluent-Themas -->
           <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
@@ -94,6 +96,7 @@
           <SolidColorBrush x:Key="Grund" Color="#1B1D21" />
           <SolidColorBrush x:Key="Flaeche" Color="#25282D" />
           <SolidColorBrush x:Key="Linie" Color="#434952" />
+          <SolidColorBrush x:Key="Baumlinie" Color="#8B939E" />
           <SolidColorBrush x:Key="Nebentext" Color="#A9B0BC" />
           <SolidColorBrush x:Key="Warnung" Color="#FF9A92" />
           <SolidColorBrush x:Key="Warnflaeche" Color="#44262A" />
@@ -104,6 +107,7 @@
           <SolidColorBrush x:Key="Achtung" Color="#FFC34D" />
           <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#9CCBF7" />
           <SolidColorBrush x:Key="Verzeichnisfarbe" Color="#FFC34D" />
+          <SolidColorBrush x:Key="Favoritenfarbe" Color="#5BD488" />
           <SolidColorBrush x:Key="Auswahlflaeche" Color="#263F57" />
           <!-- Vorgaben des Fluent-Themas -->
           <SolidColorBrush x:Key="ButtonBackground" Color="#31353B" />
@@ -230,6 +234,9 @@
     <Style Selector="TextBlock.verzeichnis">
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource Verzeichnisfarbe}" />
+    </Style>
+    <Style Selector="TextBlock.favoriten">
+      <Setter Property="Foreground" Value="{DynamicResource Favoritenfarbe}" />
     </Style>
     <Style Selector="TextBlock.tresorname">
       <Setter Property="FontWeight" Value="Bold" />

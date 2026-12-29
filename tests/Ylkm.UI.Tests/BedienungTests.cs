@@ -55,7 +55,14 @@ public class BedienungTests : OberflaechenTest
         Assert.That(Tresor.Auswahl, Is.Null);
         Bild("80-markiert");
         Maus(Zeile("Ordner"), RawInputModifiers.Control);
-        Assert.That(Markiert, Is.EqualTo("A C"), "Verzeichnisse lassen sich nicht dazunehmen");
+        Assert.That(Markiert, Is.EqualTo("Ordner A C"));
+        Bild("80b-markiert-gemischt");
+        Taste(Key.Delete);
+        Assert.That(Haupt.Dialog, Is.InstanceOf<FrageDialog>(), "Verzeichnisse nur einzeln löschen");
+        Taste(Key.Enter);
+        Assert.That(BaumAlsText(), Is.EqualTo("Ordner A B C D"));
+        Maus(Zeile("Ordner"), RawInputModifiers.Control);
+        Assert.That(Markiert, Is.EqualTo("A C"));
         Maus(Zeile("C"), RawInputModifiers.Control);
         Assert.That((Markiert, Tresor.Auswahl!.Name), Is.EqualTo(("", "A")));
         Maus(Zeile("C"), RawInputModifiers.Shift);

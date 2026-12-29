@@ -100,8 +100,9 @@ public sealed record Zielverzeichnis(Guid Id, string Name, int Tiefe)
     public double Einzug => Tiefe * 18;
 }
 
-public sealed partial class ZielDialog(string titel, IReadOnlyList<Zielverzeichnis> ziele) : DialogViewModel(titel)
+public sealed partial class ZielDialog(string titel, string ok, IReadOnlyList<Zielverzeichnis> ziele) : DialogViewModel(titel)
 {
+    public string Ok => ok;
     public IReadOnlyList<Zielverzeichnis> Ziele => ziele;
     public Zielverzeichnis? Ergebnis { get; private set; }
 

@@ -41,6 +41,13 @@ public sealed partial class VorlagenDialog : DialogViewModel
     }
 
     [RelayCommand]
+    private async Task Umbenennen(VorlagenZeile zeile)
+    {
+        await _tresor.VorlageUmbenennenAsync(zeile.Vorlage);
+        Aktualisieren(zeile.Vorlage.Id);
+    }
+
+    [RelayCommand]
     private async Task Kopieren(VorlagenZeile zeile)
     {
         await _tresor.VorlageKopierenAsync(zeile.Vorlage.Id);
