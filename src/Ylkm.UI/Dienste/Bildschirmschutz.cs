@@ -12,6 +12,8 @@ public sealed class Bildschirmschutz
 {
     private readonly Plattform _plattform;
     private readonly TopLevel _fenster;
+    private readonly HashSet<PopupRoot> _offen = [];
+    private readonly IDisposable _beobachtung;
     private bool _aktiv = true;
 
     public Bildschirmschutz(Plattform plattform, TopLevel fenster)
@@ -19,9 +21,17 @@ public sealed class Bildschirmschutz
         _plattform = plattform;
         _fenster = fenster;
         plattform.AufnahmenVerhindern(fenster, true);
-        Visual.IsVisibleProperty.Changed.AddClassHandler<PopupRoot>((popup, e) =>
+        // Falls das Fenster gerade noch keine Kennung hatte
+        fenster.Opened += (_, _) => _plattform.AufnahmenVerhindern(_fenster, _aktiv);
+        fenster.Closed += (_, _) => _beobachtung?.Dispose();
+        _beobachtung = Visual.IsVisibleProperty.Changed.AddClassHandler<PopupRoot>((popup, e) =>
         {
-            if (e.GetNewValue<bool>()) plattform.AufnahmenVerhindern(popup, _aktiv);
+            if (e.GetNewValue<bool>())
+            {
+                _offen.Add(popup);
+                _plattform.AufnahmenVerhindern(popup, _aktiv);
+            }
+            else _offen.Remove(popup);
         });
     }
 
@@ -29,5 +39,6 @@ public sealed class Bildschirmschutz
     {
         _aktiv = aktiv;
         _plattform.AufnahmenVerhindern(_fenster, aktiv);
+        foreach (var popup in _offen) _plattform.AufnahmenVerhindern(popup, aktiv);
     }
 }

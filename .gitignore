@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+# Tresordateien nie versionieren
+*.tresor
+*-Backups/
+*.ylkm

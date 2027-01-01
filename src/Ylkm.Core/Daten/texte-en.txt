@@ -1,0 +1,720 @@
+ Beispiel: {0}.	 Example: {0}.
+ Bereits ausgefüllte sensible Felder bleiben zur Sicherheit verdeckt.	 To be safe, sensitive fields that are already filled in stay hidden.
+ Bitte vorher eines von beiden umbenennen.	 Please rename one of the two first.
+ CSV speichert keine Feldtypen und Vorlagen. Für eine vollständige Übertragung eignet sich XML.	 CSV does not store field types and templates. XML is suitable for a complete transfer.
+ Damit nichts verloren geht, trage bitte eine Bezeichnung ein oder entferne das Feld.	 To avoid losing anything, please enter a title or remove the field.
+ Du kannst das Feld noch ausfüllen oder die Tresorschublade ohne das leere Feld speichern.	 You can still fill in the field or save the drawer without the empty field.
+ Du kannst die Felder noch ausfüllen oder die Tresorschublade ohne die leeren Felder speichern.	 You can still fill in the fields or save the drawer without the empty fields.
+ Ein aus der Vorlage entferntes Feld ist bereits ausgefüllt und bleibt deshalb stehen.	 One field removed from the template is already filled in and therefore stays.
+ Eines davon enthält bereits einen Inhalt.	 One of them already has content.
+ Es enthält bereits einen Inhalt.	 It already has content.
+ Für die Anmeldung per Fingerabdruck bitte gleich noch einmal den Finger auflegen.	 To keep signing in with your fingerprint, please place your finger on the sensor once more in a moment.
+ Lösche die Importdatei, wenn du sie nicht mehr brauchst: Sie enthält Passwörter im Klartext.	 Delete the import file when you no longer need it: It contains passwords in plain text.
+ Verzeichnisse lassen sich nur einzeln löschen.	 Folders can only be deleted one at a time.
+ bisher nur zu dieser Tresorschublade. Auch in die Vorlage „{0}“ übernehmen?	 only to this drawer so far. Also add to the template “{0}”?
+ gibt es bereits {0} mit dem Namen „{1}“.	 there is already {0} named “{1}”.
+ in das Verzeichnis „{0}“.	 into the folder “{0}”.
+ in „{0}“	 in “{0}”
+ oder 	 or 
+ und 	 and 
+ {0} aus der Vorlage entfernte Felder sind bereits ausgefüllt und bleiben deshalb stehen.	 {0} fields removed from the template are already filled in and therefore stay.
+ {0} dann leer auch in {1}.	 {0} then also appear, empty, in {1}.
+ {0} davon enthalten bereits Inhalte.	 {0} of them already have content.
+(ohne Bezeichnung)	(untitled)
++ Feld hinzufügen	+ Add field
++ Neue Vorlage	+ New template
++ Schublade	+ Drawer
++ Verzeichnis	+ Folder
+, Vorlage „{0}“	, template “{0}”
+, zum Beispiel 11.02.2026 oder 110226.	, for example 11.02.2026 or 110226.
+1 Eintrag	1 entry
+1 Eintrag wird	1 entry will be
+1 Inhalt solltest du prüfen. Er ist farbig markiert.	You should check 1 item. It is highlighted.
+1 Schublade	1 drawer
+1 Treffer	1 result
+1 Tresorschublade	1 drawer
+1 Unterverzeichnis	1 subfolder
+1 Verzeichnis	1 folder
+1 Vorlage	1 template
+1 weiteren Tresorschublade	1 other drawer
+1. Backup ansehen	1. View a backup
+2. Backup wieder als Tresor nutzen	2. Use a backup as a vault again
+ALLES GROSS	ALL UPPERCASE
+Ab jetzt gilt das neue Master-Passwort.	The new master password applies from now on.
+Abbrechen	Cancel
+Account-Login	Account login
+Achtung beim Deinstallieren	Be careful when uninstalling
+Achtung! Die Tresordaten werden in eine unverschlüsselte Datei kopiert. Dabei werden sensible Feldeinträge wie Passwörter, PINs und andere Daten 	Warning! The vault data will be copied to an unencrypted file. Sensitive field entries such as passwords, PINs and other data 
+Aktionen	Actions
+Alle Einträge bis hierher markieren	Mark all entries up to here
+Alle Inhalte sind zugeordnet.	All content is assigned.
+Alle Verzeichnisse aufklappen / zuklappen	Expand / collapse all folders
+Alles auf- und zuklappen	Expand and collapse all
+Alles aufklappen	Expand all
+Alles aufklappen (Strg+↓)	Expand all (Ctrl+↓)
+Alles zuklappen	Collapse all
+Alles zuklappen (Strg+↑)	Collapse all (Ctrl+↑)
+Als CSV …	As CSV …
+Als Favorit markieren	Mark as favorite
+Als HTML …	As HTML …
+Als Vorlage speichern	Save as template
+Als XML …	As XML …
+Als eigenes Feld behalten	Keep as separate field
+Als neue Vorlage speichern …	Save as new template …
+Alte Backups löschen. Sie lassen sich sonst weiterhin mit dem bisherigen Passwort öffnen.	Delete old backups. Otherwise they can still be opened with the current password.
+An Stelle 5 und 6 steht bei einem BIC das Land, zum Beispiel DE. Beispiel: {0}.	Characters 5 and 6 of a BIC are the country, for example DE. Example: {0}.
+An diesem Ort gibt es bereits eine Datei mit Inhalt. Bitte einen anderen Namen wählen.	There is already a file with content at this location. Please choose a different name.
+An diesem Ort gibt es bereits eine Datei mit diesem Namen. Bitte einen anderen Namen wählen.	There is already a file with this name at this location. Please choose a different name.
+An diesem Ort gibt es bereits eine Datei.	There is already a file at this location.
+Andere Bezeichnung. Bitte prüfen, ob es passt.	Different title. Please check whether it fits.
+Andere Datei öffnen …	Open another file …
+Anderen Tresor öffnen	Open another vault
+Anführungszeichen, werden nicht überall angenommen	Quotation marks, not accepted everywhere
+Anlegen	Create
+Anpassen	Adapt
+Antippen öffnet ein Verzeichnis oder eine Tresorschublade. Über dem Verzeichnis-/Tresorschubladen-Namen sieht man, in welcher Verzeichniseebene man sich befindet. Der Pfeil, die Zurück-Geste oder ein Antippen des Tresor-Icons führt eine Ebene zurück. „+“ legt an der angezeigten Position eine neue Tresorschublade oder ein neues Verzeichnis an. Innerhalb eines Verzeichnisses kann es Verzeichnis-Namen oder Tresorschubladen-Namen nur einmal geben.	Tapping opens a folder or a drawer. Above the name of the folder or drawer you can see which folder level you are in. The arrow, the back gesture or tapping the vault icon takes you back one level. “+” creates a new drawer or a new folder at the position shown. Within a folder, each folder name or drawer name can only exist once.
+Anzeigen	Show
+Anzeigen oder verdecken	Show or hide
+Anzeigen und kopieren	Show and copy
+Auch aus diesen Zeichen wählen	Also choose from these characters
+Auf der obersten Ebene	At the top level
+Auf die Datei konnte nicht zugegriffen werden: 	The file could not be accessed: 
+Auf diesem Gerät ist kein Fingerabdruck eingerichtet	No fingerprint is set up on this device
+Aus Favoriten entfernen	Remove from favorites
+Aus anderen Tresoren übernommene Vorlagen: {0}	Templates taken over from other vaults: {0}
+Aus jeder gewählten Gruppe mindestens ein Zeichen	At least one character from each selected group
+Aussprechbar	Pronounceable
+Auswahl beenden	End selection
+Automatisch sperren	Lock automatically
+Backup gespeichert	Backup saved
+Backup nutzbar machen	Using a backup
+Backup wieder als Tresor nutzen	Use a backup as a vault again
+Backup wieder nutzbar machen	Make a backup usable again
+Backup-Ordner öffnen	Open backup folder
+Backups anzeigen	Show backups
+Backups anzeigen …	Show backups …
+Backups auf diesem Gerät	Backups on this device
+Bankverbindung	Bank account
+Bearbeiten	Edit
+Bearbeiten abbrechen, Dialog schließen oder Suche beenden	Cancel editing, close dialog or end search
+Bearbeiten …	Edit …
+Bearbeitete Tresorschublade speichern	Save the edited drawer
+Beenden	Quit
+Beim Überschreiben gilt dein Stand, der andere bleibt als Backup erhalten. 	If you overwrite it, your version applies and the other one is kept as a backup. 
+Benutzername	Username
+Besonders stark	Extra strong
+Bezeichnung	Title
+Bezeichnung eintragen	Enter title
+Bezeichnung fehlt	Title missing
+Bildschirmaufnahmen erlauben	Allow screenshots
+Bildschirmaufnahmen sind erlaubt	Screenshots are allowed
+Bisheriger Inhalt	Current content
+Bisheriges Master-Passwort	Current master password
+Bitte das Datum als TT.MM.JJJJ eingeben, {0}.	Please enter the date as DD.MM.YYYY, {0}.
+Bitte einen Namen für die Tresorschublade eingeben.	Please enter a name for the drawer.
+Bitte einen Namen für die Vorlage eingeben.	Please enter a name for the template.
+Bitte jedem Feld eine Bezeichnung geben oder es entfernen.	Please give every field a title or remove it.
+Bitte jedem Feld eine Bezeichnung geben.	Please give every field a title.
+Bitte mindestens eine Zeichenart auswählen.	Please select at least one type of character.
+Bitte zur Sicherheit das Master-Passwort dieses Tresors eingeben.	To be safe, please enter the master password of this vault.
+CSV, TXT, XML, HTML und KDBX	CSV, TXT, XML, HTML and KDBX
+CSV, für Tabellen und andere Programme	CSV, for spreadsheets and other programs
+Das Datum im Feld „{0}“ ist nicht eindeutig oder ungültig. Bitte korrigiere es	The date in the field “{0}” is ambiguous or invalid. Please correct it
+Das Element wurde nicht gefunden.	The item was not found.
+Das Master-Passwort darf höchstens {0} Zeichen lang sein.	The master password may be at most {0} characters long.
+Das Master-Passwort enthält ungültige Zeichen.	The master password contains invalid characters.
+Das Master-Passwort ist falsch.	The master password is wrong.
+Das Master-Passwort konnte nicht verarbeitet werden.	The master password could not be processed.
+Das Master-Passwort muss mindestens {0} Zeichen lang sein.	The master password must be at least {0} characters long.
+Das Master-Passwort wurde geändert, aber nicht alle alten Backups konnten gelöscht werden.	The master password was changed, but not all old backups could be deleted.
+Das Passwort oder die Schlüsseldatei passt nicht.	The password or the key file does not match.
+Das Speichern ist mehrfach fehlgeschlagen. Beim nächsten Öffnen gilt möglicherweise schon das neue 	Saving failed several times. The next time you open the vault, the new master password 
+Das bisherige Master-Passwort ist falsch.	The current master password is wrong.
+Das geht nicht	That is not possible
+Das ist keine gültige Zahl.	This is not a valid number.
+Das neue Feld {0} gehört	The new field {0} belongs
+Das sieht nicht wie eine E-Mail-Adresse aus.	This does not look like an email address.
+Das sieht nicht wie eine Postleitzahl aus.	This does not look like a postal code.
+Das sieht nicht wie eine Telefonnummer aus.	This does not look like a phone number.
+Das sieht nicht wie eine Webadresse aus.	This does not look like a web address.
+Das sind zu viele Ziffern für ein Datum. Bitte als TT.MM.JJJJ eingeben, {0}.	These are too many digits for a date. Please enter it as DD.MM.YYYY, {0}.
+Datei > Neuer Tresor, Speicherort und Master-Passwort wählen. Die Tresor-Datei lässt sich nur mit dem Master-Passwort öffnen. Geht das Master-Passwort verloren, besteht keine Möglichkeit mehr auf den Inhalt der Tresor-Datei zuzugreifen. Daher das Master-Passwort nicht vergessen und nicht verlieren!	File > New vault, choose a location and a master password. The vault file can only be opened with the master password. If the master password is lost, there is no way to access the content of the vault file. So do not forget or lose the master password!
+Datei > Tresor öffnen	File > Open vault
+Datei > Tresor öffnen, im Backup-Ordner den gewünschten Stand wählen und das Master-Passwort eingeben, das damals galt.	File > Open vault, choose the desired version in the backup folder and enter the master password that applied at that time.
+Dateianhänge werden nicht übernommen (Anzahl: {0}).	File attachments are not imported (number: {0}).
+Datum	Date
+Datum prüfen	Check date
+Debug-Infos	Debug info
+Den bisherigen Namen gibt es am alten Ort inzwischen noch einmal. Der wiederhergestellte Eintrag heißt jetzt „{0}“.	The previous name now exists a second time at the old location. The restored entry is now called “{0}”.
+Der Aufbau der Datei passt nicht. Importieren lassen sich nur unveränderte XML- und HTML-Dateien, die YLKM exportiert hat.	The structure of the file does not match. Only unmodified XML and HTML files exported by YLKM can be imported.
+Der Button „Kopieren“ neben einem Feld legt dessen Inhalt in die Zwischenablage. Sensible Daten werden nach 30 Sekunden oder beim Beenden von YLKM aus der Zwischenablage wieder gelöscht.	The “Copy” button next to a field puts its content on the clipboard. Sensitive data is deleted from the clipboard after 30 seconds or when YLKM is closed.
+Der Fingerabdruck gilt für diesen Tresor nicht mehr. Bitte das Master-Passwort eingeben.	The fingerprint is no longer valid for this vault. Please enter the master password.
+Der Name darf höchstens {0} Zeichen lang sein.	The name may be at most {0} characters long.
+Der Name darf nicht leer sein.	The name must not be empty.
+Der Papierkorb der KeePass-Datei und Dateianhänge (Anzahl: {0}) werden nicht übernommen.	The recycle bin of the KeePass file and file attachments (number: {0}) are not imported.
+Der Papierkorb der KeePass-Datei wird nicht übernommen.	The recycle bin of the KeePass file is not imported.
+Der Papierkorb ist leer.	The trash is empty.
+Der Papierkorb ist nicht enthalten. Lösche die Datei, sobald du sie nicht mehr brauchst: Sie enthält alle Passwörter im Klartext.	The trash is not included. Delete the file as soon as you no longer need it: It contains all passwords in plain text.
+Der Speicherort antwortet nicht.	The storage location is not responding.
+Der Stand liegt jetzt als „{0}“ bereit. Über {1} auswählen, es gilt das damalige Master-Passwort.	The backup is now available as “{0}”. Select it via {1}. The master password from that time applies.
+Der Tresor ist gesperrt.	The vault is locked.
+Der Tresor ist zu groß.	The vault is too large.
+Der Tresor wurde automatisch gesperrt.	The vault was locked automatically.
+Der Tresor wurde automatisch gesperrt. Deine angefangene Bearbeitung liegt dort in einer eigenen Tresorschublade mit dem Zusatz „nicht gespeicherter Entwurf“.	The vault was locked automatically. Your unfinished edits are stored there in a separate drawer with the suffix “unsaved draft”.
+Der Tresor wurde automatisch gesperrt. Die letzten Änderungen konnten nicht gespeichert werden.	The vault was locked automatically. The latest changes could not be saved.
+Der Tresorinhalt ist leer.	The vault content is empty.
+Der Tresorinhalt konnte nicht gelesen werden.	The vault content could not be read.
+Der Tresorinhalt wurde verändert. Bitte ein Backup verwenden.	The vault content has been altered. Please use a backup.
+Der Verzeichnisbaum kann durch die beiden Doppelpfeile über dem Verzeichnisbaum oder der Strg+Pfeil ab und Strg+Pfeil auf auf- und zugeklappt werden.	The folder tree can be expanded and collapsed with the two double arrows above it or with Ctrl+Down and Ctrl+Up.
+Der kopierte Inhalt wird in {0} Sekunden gelöscht.	The copied content will be deleted in {0} seconds.
+Deutsch	German
+Deutsche und englische Wörter gemischt, beide Sprachen kommen vor.	German and English words mixed, both languages are used.
+Die Anmeldung per Fingerabdruck ist auf diesem Gerät gerade nicht möglich.	Fingerprint sign-in is not possible on this device right now.
+Die CSV-Datei enthält nur Überschriften und keine Einträge.	The CSV file contains only headings and no entries.
+Die Datei ist keine CSV-Datei.	The file is not a CSV file.
+Die Datei ist keine Tresordatei.	The file is not a vault file.
+Die Datei ist leer oder keine gültige CSV-Datei.	The file is empty or not a valid CSV file.
+Die Datei ist unverschlüsselt.	The file is not encrypted.
+Die Datei ist zu groß für eine Tresordatei.	The file is too large for a vault file.
+Die Datei ist zu groß für einen Import.	The file is too large for an import.
+Die Datei stammt aus einer neueren Version von YLKM.	The file comes from a newer version of YLKM.
+Die Datei wurde nicht gefunden.	The file was not found.
+Die Datei wurde nicht vollständig geschrieben.	The file was not written completely.
+Die Einstellungen der Schlüsselableitung sind zu schwach.	The key derivation settings are too weak.
+Die Fingerabdrücke dieses Geräts wurden geändert. Bitte das Master-Passwort eingeben und die Anmeldung per Fingerabdruck unter „Mehr“ neu einschalten.	The fingerprints on this device have changed. Please enter the master password and turn on fingerprint sign-in again under “More”.
+Die KeePass-Datei ist beschädigt oder hat ein unbekanntes Format.	The KeePass file is damaged or has an unknown format.
+Die Kopie „{0}“ wird in den Favoriten und zusätzlich {1} angelegt.	The copy “{0}” will be created in the favorites and also {1}.
+Die Passwörter stimmen nicht überein.	The passwords do not match.
+Die Prüfziffer passt nicht. Vermutlich ist eine Stelle vertippt.	The check digit does not match. There is probably a typo.
+Die Prüfziffer stimmt, aber die erste Ziffer ist für Zahlungskarten ungewöhnlich. Sie beginnen mit 2 bis 6.	The check digit is correct, but the first digit is unusual for payment cards. They start with 2 to 6.
+Die Schlüsselableitung dieser KeePass-Datei ist für einen Import zu aufwendig eingestellt. Bitte in KeePassXC geringere Werte wählen.	The key derivation of this KeePass file is set too high for an import. Please choose lower values in KeePassXC.
+Die Textdatei enthält keine Einträge.	The text file contains no entries.
+Die Tresordatei (.ylkm) auf das Mobilgerät kopieren und über Mehr > Anderen Tresor öffnen auswählen. Der Inhalt ist derselbe wie unter Windows. Vorsicht beim Bearbeiten von Inhalten auf zwei oder mehreren Geräten gleichzeitig (Überschreibkonflikte beim Übertragen der Tresor-Datei)!	Copy the vault file (.ylkm) to the mobile device and select it via More > Open another vault. The content is the same as on Windows. Be careful when editing content on two or more devices at the same time (overwrite conflicts when transferring the vault file)!
+Die Tresordatei enthält ungültige Angaben.	The vault file contains invalid information.
+Die Tresordatei ist beschädigt. Bitte ein Backup verwenden.	The vault file is damaged. Please use a backup.
+Die Tresordatei ist unvollständig.	The vault file is incomplete.
+Die Tresordatei wurde mit einer neueren Programmversion erstellt. Bitte das Programm aktualisieren.	The vault file was created with a newer version of the program. Please update the program.
+Die Tresordatei wurde nicht gefunden.	The vault file was not found.
+Die Tresordatei wurde seit dem Öffnen von einem anderen Gerät oder Programm geändert. 	The vault file has been changed by another device or program since it was opened. 
+Die Tresordatei wurde seit dem Öffnen von einem anderen Programm oder Gerät geändert.	The vault file has been changed by another program or device since it was opened.
+Die Tresorschublade wird auch {0} umbenannt.	The drawer will also be renamed {0}.
+Die Verzeichnisse in der Datei sind zu tief verschachtelt.	The folders in the file are nested too deeply.
+Die Vorlage steht danach beim Anlegen einer Tresorschublade zur Auswahl.	The template can then be selected when creating a drawer.
+Die Vorlage „{0}“ löschen? Vorhandene Tresorschubladen bleiben unverändert, werden aber nicht mehr automatisch angepasst.	Delete the template “{0}”? Existing drawers remain unchanged but will no longer be adapted automatically.
+Die Zwischenablage ist nicht erreichbar.	The clipboard is not accessible.
+Die letzten Änderungen konnten nicht gespeichert werden und gehen verloren.	The latest changes could not be saved and will be lost.
+Die neuen Felder {0} gehören	The new fields {0} belong
+Die oberste Ebene kann nicht gelöscht werden.	The top level cannot be deleted.
+Die oberste Ebene kann nicht umbenannt werden.	The top level cannot be renamed.
+Die Änderungen an der Vorlage gehen verloren.	The changes to the template will be lost.
+Diese CSV-Datei hat nur eine Spalte. Nötig ist eine Tabelle mit Überschriften, zum Beispiel Name, Benutzername und Passwort.	This CSV file has only one column. A table with headings is required, for example name, username and password.
+Diese Hilfe	This help
+Diese KeePass-Datei ist mit einem unbekannten Verfahren verschlüsselt.	This KeePass file is encrypted with an unknown method.
+Diese KeePass-Datei verwendet ein unbekanntes Verfahren zur Schlüsselableitung.	This KeePass file uses an unknown key derivation method.
+Diese Tresorschublade hat noch keine Felder. Mit dem Stift legst du welche an.	This drawer has no fields yet. Use the pencil to add some.
+Diese Tresorschublade hat noch keine Felder. Mit „Bearbeiten“ legst du welche an.	This drawer has no fields yet. Use “Edit” to add some.
+Diese Tresorschubladen kommen in den Papierkorb und lassen sich dort wiederherstellen.	These drawers are moved to the trash and can be restored there.
+Diese Vorlage gibt es bereits.	This template already exists.
+Diese Zeichen kommen nie vor	These characters never appear
+Diese Zeichen weglassen	Exclude these characters
+Dieses Datum gibt es nicht oder es ist nicht eindeutig. Bitte als TT.MM.JJJJ eingeben.	This date does not exist or is ambiguous. Please enter it as DD.MM.YYYY.
+Dieses Datum gibt es nicht. Bitte Tag und Monat prüfen.	This date does not exist. Please check day and month.
+Dieses Feld ist mehrfach belegt. Bitte ein anderes wählen.	This field is assigned more than once. Please choose another one.
+Dieses KeePass-Format wird nicht unterstützt. Lesen lassen sich .kdbx-Dateien der Versionen 3.1 und 4.	This KeePass format is not supported. Only .kdbx files of versions 3.1 and 4 can be read.
+Dieses Verzeichnis anzeigen	Show this folder
+Dieses Verzeichnis ist leer.	This folder is empty.
+Doppelklick zeigt den Inhalt dieses Verzeichnisses	Double-click shows the content of this folder
+Doppelklick zum Öffnen, Rechtsklick für weitere Funktionen	Double-click to open, right-click for more functions
+Dort räumt YLKM ältere Stände automatisch weg, sobald mehr als 10 vorhanden sind.	YLKM automatically removes older versions there as soon as there are more than 10.
+Dunkel	Dark
+Durch die zwei Buttons links unten „+ Verzeichnis“ oder „+ Schublade“ kann man ein neues Verzeichnis oder eine neue Tresorschublade an der Position anlegen, wo man zuletzt hingeklickt hatte. Durch einen Rechtsklick auf ein Verzeichnis oder Tresorschublade öffnet sich ein Bearbeitungsmenü. Verschieben lassen sich Verzeichnisse und Tresorschubladen mit Anklicken und gedrückter linker Maustaste. Wird dabei noch die Strg-Taste gedrückt, wird das Verzeichnis oder die Tresorschublade kopiert. Es können auch mehrere Verzeichnisse oder Tresorschubladen gleichzeitig verschoben oder kopiert werden. Innerhalb eines Verzeichnisses dürfen keine doppelten Namen (Verzeichnis/Tresorschublade) vorkommen.	With the two buttons at the bottom left, “+ Folder” and “+ Drawer”, you can create a new folder or a new drawer at the position you last clicked. Right-clicking a folder or drawer opens an edit menu. Folders and drawers can be moved by clicking and holding the left mouse button. If you also hold the Ctrl key, the folder or drawer is copied. Several folders or drawers can also be moved or copied at the same time. Within a folder, there must be no duplicate names (folder/drawer).
+E-Mail	Email
+Eigene Einstellung	Custom setting
+Ein BIC besteht nur aus Buchstaben und Ziffern.	A BIC consists of letters and digits only.
+Ein BIC hat 8 oder 11 Stellen, eingegeben sind {0}. Beispiel: {1}.	A BIC has 8 or 11 characters, you entered {0}. Example: {1}.
+Ein Feld der neuen Vorlage ist mehrfach belegt.	A field of the new template is assigned more than once.
+Ein Klick auf ein Verzeichnis im linken Verzeichnisbaum zeigt im rechten Fenster dessen Inhalt an. Ein Doppelklick klappt zusätzlich das Verzeichnis auf. Durch einen Doppelklick auf ein Verzeichnis oder eine Tresorschublade im rechten Fenster wird das nächste Verzeichnis oder die Tresorschublade angezeigt/geöffnet. In der Überschriftenzeile sieht man, in welcher Verzeichniseebene man sich befindet. Durch einen Mausklick auf einen Überschriften-Abschnitt gelangt man an die entsprechende Verzeichnisebene zurück. Innerhalb eines Verzeichnisses kann es Verzeichnis-Namen oder Tresorschubladen-Namen nur einmal geben.	Clicking a folder in the folder tree on the left shows its content in the window on the right. A double-click also expands the folder. Double-clicking a folder or drawer in the window on the right shows the next folder or opens the drawer. The heading shows which folder level you are in. Clicking a section of the heading takes you back to that folder level. Within a folder, each folder name or drawer name can only exist once.
+Ein Verzeichnis kann nicht in sich selbst verschoben oder kopiert werden.	A folder cannot be moved or copied into itself.
+Eine IBAN beginnt mit zwei Buchstaben für das Land und zwei Ziffern, zum Beispiel {0}.	An IBAN starts with two letters for the country and two digits, for example {0}.
+Eine IBAN besteht nur aus Buchstaben und Ziffern.	An IBAN consists of letters and digits only.
+Eine IBAN hat 15 bis 34 Stellen, {0}.	An IBAN has 15 to 34 characters, {0}.
+Eine IBAN mit {0} hat {1} Stellen, {2}.	An IBAN with {0} has {1} characters, {2}.
+Eine Kartennummer besteht nur aus Ziffern.	A card number consists of digits only.
+Eine Kartennummer hat 13 bis 19 Stellen, eingegeben sind {0}.	A card number has 13 to 19 digits, you entered {0}.
+Eine MAC-Adresse hat 12 Stellen (EUI-48) oder 16 Stellen (EUI-64), eingegeben sind {0}.	A MAC address has 12 characters (EUI-48) or 16 characters (EUI-64), you entered {0}.
+Eine PIN besteht normalerweise nur aus Ziffern.	A PIN usually consists of digits only.
+Eine Vorlage braucht mindestens ein Feld.	A template needs at least one field.
+Eine Vorlage mit dem Namen „{0}“ gibt es bereits.	A template named “{0}” already exists.
+Eine Ziffer einfügen, falls ein Dienst das verlangt	Insert a digit if a service requires it
+Eine Änderung an dieser Stelle kann bei einem Vorlagenwechsel zu Anomalien führen. Für alle Tresorschubladen änderst du beides unter 	A change here can lead to anomalies when the template is switched. To change both for all drawers, go to 
+Einen Eintrag gedrückt halten: bearbeiten, umbenennen, kopieren, verschieben, löschen, als Favorit markieren oder mehrere auswählen. Die drei Punkte oben enthalten nur die Funktionen, die für die gerade angezeigte Seite gültig sind.	Press and hold an entry: edit, rename, copy, move, delete, mark as favorite or select multiple. The three dots at the top contain only the functions that apply to the page currently shown.
+Einen Stand auswählen und als eigene Datei speichern.	Select a version and save it as a separate file.
+Eingabe löschen	Clear input
+Eingetragene Inhalte bleiben erhalten, vorher wird ein Backup angelegt.	Entered content is kept, a backup is created beforehand.
+Einstellungen	Settings
+Einstellungen > Vorlagen	Settings > Templates
+Eintrag zusätzlich markieren oder herausnehmen	Add an entry to the selection or remove it
+Eintrag {0}	Entry {0}
+Eintrag {0} der CSV-Datei hat {1} statt {2} Spalten. Der Aufbau passt nicht für einen Import.	Entry {0} of the CSV file has {1} columns instead of {2}. The structure is not suitable for an import.
+Endgültig löschen	Delete permanently
+Englisch	English
+Entf	Del
+Entfernen	Remove
+Erneut	Again
+Erneut speichern	Save again
+Erscheinung	Appearance
+Erstellt durch	Created by
+Erweitert	Advanced
+Erzeugen	Generate
+Erzeugen …	Generate …
+Es erscheint	It will
+Es gibt noch keine Backups.	There are no backups yet.
+Es sind noch keine Inhalte eingetragen, die zugeordnet werden müssten.	No content has been entered yet that would need to be assigned.
+Es werden nur Namen, nicht sensible Inhalte und Notizen durchsucht. Die Titel von Feldern und Felder mit sensiblen Inhalten werden nicht durchsucht.	Only names, non-sensitive content and notes are searched. The titles of fields and fields with sensitive content are not searched.
+Export abgeschlossen	Export completed
+Export bestätigen	Confirm export
+Export nicht möglich	Export not possible
+Exportieren	Export
+Exportieren und importieren	Export and import
+Exportiert mit {0} am {1:dd.MM.yyyy, HH:mm} Uhr. Diese Datei ist nicht verschlüsselt und zeigt alle Passwörter offen.	Exported with {0} on {1:yyyy-MM-dd, HH:mm}. This file is not encrypted and shows all passwords openly.
+Favorit	Favorite
+Favoriten	Favorites
+Feld	Field
+Feld aus der Vorlage entfernen	Remove field from the template
+Feld ausfüllen	Fill in field
+Feld entfernen	Remove field
+Feld hinzufügen	Add field
+Feld {0} von {1}	Field {0} of {1}
+Felder ausfüllen	Fill in fields
+Feldtitel	Field title
+Feldtyp	Field type
+Fertig	Done
+Fingerabdruck	Fingerprint
+Fingerabdruck bestätigen	Confirm fingerprint
+Freie Software unter der GNU General Public License, Version 3 oder neuer: Du darfst YLKM nutzen, weitergeben und verändern. 	Free software under the GNU General Public License, version 3 or later: You may use, share and modify YLKM. 
+Freitext	Free text
+Fremde Bestandteile	Third-party components
+Funktionen	Functions
+Funktionen für dieses Feld	Functions for this field
+Funktionen für dieses Verzeichnis	Functions for this folder
+Funktionen schließen	Close functions
+Für alles, was in kein Feld passt. Wird offen angezeigt und durchsucht, daher keine Passwörter eintragen.	For everything that does not fit into a field. Shown openly and searched, so do not enter passwords.
+Für den Import in einen vorhandenen Tresor diesen vorher öffnen.	To import into an existing vault, open it first.
+Für ein Zeichen aus jeder Gruppe sind mindestens {0} Stellen nötig.	One character from each group requires a length of at least {0}.
+Gefunden in: {0}	Found in: {0}
+Gilt für diesen Tresor auf diesem Gerät	Applies to this vault on this device
+Gilt nur bis zum Beenden	Only applies until you quit
+Gilt nur bis zum Beenden. Nach dem nächsten Start ist der Schutz wieder aktiv.	Only applies until you quit. Protection is active again after the next start.
+Großbuchstaben	Uppercase letters
+Gut	Good
+Gängige Sonderzeichen	Common special characters
+Gültig bis (MM/JJ)	Valid until (MM/YY)
+HTML, zum Lesen und Drucken	HTML, for reading and printing
+Hell	Light
+Hexadezimal	Hexadecimal
+Hierher	Move here
+Hilfe	Help
+Hilfreich für eine Fehlermeldung. Enthalten sind keine Namen, Dateipfade oder Tresorinhalte.	Helpful for a bug report. Contains no names, file paths or vault content.
+IP-Adresse (v4/v6)	IP address (v4/v6)
+Ich habe das verstanden	I understand this
+Im Browser öffnen	Open in browser
+Im Tresor suchen	Search the vault
+Im Verzeichnis zeigen	Show in folder
+Im geschützten Bereich von YLKM auf diesem Gerät, je Tresor die letzten 10 Stände. Sie sind genauso verschlüsselt wie der Tresor. Andere Apps kommen dort nicht hin.	In the protected area of YLKM on this device, the last 10 versions of each vault. They are encrypted just like the vault. Other apps cannot access them.
+Import abgeschlossen	Import completed
+Import nicht möglich	Import not possible
+Importieren	Import
+Importieren …	Import …
+In Vorlage übernehmen	Add to template
+In den Notizen lassen	Leave in the notes
+In den Papierkorb	Move to trash
+In den Papierkorb …	Move to trash …
+In den Papierkorb, auch mehrere markierte Tresorschubladen	Move to trash, also several marked drawers
+In den geöffneten Tresor „{0}“, in das neue Verzeichnis „{1}“	Into the open vault “{0}”, into the new folder “{1}”
+In der Tresorschublade auf den Stift tippen, Felder ausfüllen, dann „Speichern“. Die drei Punkte neben einem Feld ändern Titel, Typ und Reihenfolge. Längeres Antippen der drei Punkte ermöglicht das rauf-/runterschieben eines Feldes. Datum, IBAN, BIC, MAC-Adressen und Kartennummern werden von YLKM automatisch in die ISO-genormte Schreibweise formatiert, zum Beispiel wird ein eingetipptes Datum 110226 zu 11.02.2026. Bei ungewöhnlichen Eingaben oder Phantasie-Nummern erscheint ein Hinweis. Das Speichern der Tresorschublade ist jedoch immer möglich.	In the drawer, tap the pencil, fill in the fields, then “Save”. The three dots next to a field change its title, type and order. Pressing the three dots longer lets you move a field up or down. YLKM automatically formats dates, IBANs, BICs, MAC addresses and card numbers in the ISO standard notation, for example a date typed as 110226 becomes 11.02.2026. A hint appears for unusual entries or made-up numbers. However, the drawer can always be saved.
+In der Tresorschubladenansicht den Button Bearbeiten wählen oder mit Rechtsklick auf einen Tresorschubladennamen Bearbeiten aus dem Auswahlmenü wählen. Durch Anklicken und Halten des Punkte-Symbols links vom Feld kann das Feld mit der Maus nach oben und unten verschoben werden. Datum, IBAN, BIC, MAC-Adressen und Kartennummern werden von YLKM automatisch in die ISO-genormte Schreibweise formatiert, zum Beispiel wird 110226 zu 11.02.2026. Bei ungewöhnlichen Eingaben oder Phantasie-Nummern erscheint ein Hinweis. Das Speichern der Tresorschublade ist jedoch immer möglich.	In the drawer view, choose the Edit button, or right-click a drawer name and choose Edit from the menu. By clicking and holding the dots symbol to the left of a field, you can move the field up and down with the mouse. YLKM automatically formats dates, IBANs, BICs, MAC addresses and card numbers in the ISO standard notation, for example 110226 becomes 11.02.2026. A hint appears for unusual entries or made-up numbers. However, the drawer can always be saved.
+In die Notizen	To the notes
+In die Zwischenablage kopieren	Copy to clipboard
+In dieser Tresorschublade gibt es ein Feld ohne Bezeichnung. Es ist rot umrandet.	This drawer has a field without a title. It is outlined in red.
+In dieser Tresorschublade gibt es {0} Felder ohne Bezeichnung. Sie sind rot umrandet.	This drawer has {0} fields without a title. They are outlined in red.
+In einen neuen Tresor	Into a new vault
+In {0} Feldern ist das Datum nicht eindeutig oder ungültig: {1}. Bitte korrigiere es	The date in {0} fields is ambiguous or invalid: {1}. Please correct it
+In {0} verwendet	Used in {0}
+In „{0}“	In “{0}”
+Inhalt	Content
+Inhalt beim Bearbeiten im Klartext zeigen	Show content in plain text while editing
+Inhalt passt vielleicht nicht zum Feldtyp „{0}“.	The content may not fit the field type “{0}”.
+Inhalte bearbeiten	Edit content
+Interner Speicher	Internal storage
+Ja	Yes
+Karteninhaber	Cardholder
+Kartennummer	Card number
+Kartennummern mit diesem Anfang haben {0} Stellen, eingegeben sind {1}.	Card numbers starting like this have {0} digits, you entered {1}.
+KeePass-Datei öffnen	Open KeePass file
+Kein Zugriff auf die Datei oder den Ordner.	No access to the file or folder.
+Kein passendes Feld gefunden.	No matching field found.
+Kein passendes Feld. Bleibt als eigenes, verdecktes Feld erhalten.	No matching field. Is kept as a separate, hidden field.
+Keine Vorlage	No template
+Keine Vorlagen vorhanden. Lege hier eine an oder speichere eine vorhandene Tresorschublade als Vorlage.	No templates yet. Create one here or save an existing drawer as a template.
+Keine Vorlagen vorhanden. Lege mit „+“ eine an oder speichere eine vorhandene Tresorschublade als Vorlage.	No templates yet. Create one with “+” or save an existing drawer as a template.
+Keine andere Vorlage	No other template
+Klammern	Brackets
+Kleinbuchstaben	Lowercase letters
+Kleine, meist unsinnige Sätze. Sie lassen sich leicht merken, brauchen für die gleiche Stärke aber mehr Wörter.	Short, mostly nonsensical sentences in German. They are easy to remember but need more words for the same strength.
+Klicken zum Anzeigen	Click to show
+Klicken zum Verdecken	Click to hide
+Kommt nach	Goes to
+Kontakt	Contact
+Kontoinhaber	Account holder
+Kopie des Gewählten oder Markierten erstellen	Create a copy of the selected or marked entries
+Kopie erstellen	Create copy
+Kopien erstellen	Create copies
+Kopiere die Tresordatei regelmäßig auf ein anderes Gerät. Geht das Handy verloren, sind sonst Tresor und Backups weg.	Copy the vault file to another device regularly. If the phone is lost, the vault and the backups are gone otherwise.
+Kopiere die Tresordatei regelmäßig auf einen anderen Datenträger. Ist die Festplatte defekt, sind sonst Tresor und Backups weg.	Copy the vault file to another storage device regularly. If the hard drive fails, the vault and the backups are gone otherwise.
+Kopieren	Copy
+Kopieren nach	Copy to
+Kopieren nach …	Copy to …
+Kopieren nicht möglich. Ein anderes Programm blockiert die Zwischenablage.	Copying is not possible. Another program is blocking the clipboard.
+Kopieren statt verschieben	Copy instead of move
+Kopieren …	Copy …
+Kopieren: {0}	Copy: {0}
+Kopiert.	Copied.
+Kopiert. Wird in {0:0} Sekunden aus der Zwischenablage gelöscht.	Copied. Will be deleted from the clipboard in {0:0} seconds.
+Korrigieren	Correct
+Kreditkarte	Credit card
+Kreditkartennummer	Credit card number
+Kurzanleitung	Quick guide
+Land und Stellenzahl stimmen, aber die Prüfziffer passt nicht. Vermutlich ist eine Stelle vertippt.	Country and length are correct, but the check digits do not match. There is probably a typo.
+Leer	Empty
+Leere Felder	Empty fields
+Lege einen neuen Tresor an oder öffne eine vorhandene Tresordatei.	Create a new vault or open an existing vault file.
+Lege zuerst unter {0} eine weitere Vorlage an.	First create another template under {0}.
+Lizenz	License
+Länge	Length
+Läuft ab am	Expires on
+Löschen	Delete
+Löschen …	Delete …
+Markierung aufheben	Clear selection
+Master-Passwort	Master password
+Master-Passwort (mind. 12 Zeichen)	Master password (min. 12 characters)
+Master-Passwort geändert	Master password changed
+Master-Passwort wiederholen	Repeat master password
+Master-Passwort ändern	Change master password
+Master-Passwort ändern …	Change master password …
+Master-Passwort. Bitte beide merken und den Speicherort prüfen. Der bisherige Stand liegt bei den Backups.	may already apply. Please remember both and check the storage location. The previous state is among the backups.
+Mehr	More
+Mehr > Anderen Tresor öffnen	More > Open another vault
+Mehr > Backups anzeigen, den gewünschten Stand wählen und unter neuem Namen speichern. Danach über Mehr > Anderen Tresor öffnen auswählen. Es gilt das Master-Passwort von damals.	More > Show backups, choose the desired version and save it under a new name. Then select it via More > Open another vault. The master password from that time applies.
+Mehr > Exportieren. Beim Exportieren des Inhaltes einer Tresor-Datei werden die Daten unverschlüsselt in eine XML-, HTML- oder CSV-Datei geschrieben. Daher ist ein vorsichtiger Umgang mit solchen Dateien oberstes Gebot. Wird eine exportierte Datei nicht mehr benötigt, ist diese umgehend sicher zu löschen!	More > Export. When the content of a vault file is exported, the data is written unencrypted to an XML, HTML or CSV file. Handling such files with care is therefore essential. If an exported file is no longer needed, delete it securely right away!
+Mehr > Neuer Tresor, Speicherort und Master-Passwort wählen. Die Tresor-Datei lässt sich nur mit dem Master-Passwort öffnen. Geht das Master-Passwort verloren, besteht keine Möglichkeit mehr auf den Inhalt der Tresor-Datei zuzugreifen. Daher das Master-Passwort nicht vergessen und nicht verlieren!	More > New vault, choose a location and a master password. The vault file can only be opened with the master password. If the master password is lost, there is no way to access the content of the vault file. So do not forget or lose the master password!
+Mehr > Vorlagen	More > Templates
+Mehr > Vorlagen. Durch Antippen einer Vorlage oder dem Dreipunkte-Symbol öffnet sich zuerst das Tool-Fenster, um die nächste Aktion auszuwählen. Längeres Antippen einer Vorlage oder des Dreipunkte-Symbols ermöglicht das Verschieben der Vorlage. Wird eine Vorlage geändert, passen sich alle zugeordneten Tresorschubladen automatisch mit an. Ausgefülltes bleibt immer erhalten.	More > Templates. Tapping a template or the three dots first opens the tool window to choose the next action. Pressing a template or the three dots longer lets you move the template. If a template is changed, all assigned drawers adapt automatically. Filled-in content is always kept.
+Mehr als {0} Ebenen sind nicht möglich.	More than {0} levels are not possible.
+Mehr als {0} Einträge lassen sich nicht auf einmal importieren.	More than {0} entries cannot be imported at once.
+Mehrere auswählen	Select multiple
+Mein Tresor	My vault
+Mindestens eine Spalte muss ein Feld werden.	At least one column must become a field.
+Mit Fingerabdruck anmelden	Sign in with fingerprint
+Mit Fingerabdruck öffnen	Open with fingerprint
+Mit dem Finger nach oben oder unten ziehen	Drag up or down with your finger
+Mit dem Finger ziehen oder ein Ziel wählen	Drag with your finger or choose a target
+Mit der App werden auch ihre Backups gelöscht. Die Tresordatei selbst bleibt dort, wo du sie gespeichert hast.	The app’s backups are deleted together with the app. The vault file itself stays where you saved it.
+Mit der Such-Lupe können Namen, nicht sensible Inhalte und Notizen durchsucht werden. Die Titel von Feldern und Felder mit sensiblen Inhalten werden nicht durchsucht.	The magnifying glass searches names, non-sensitive content and notes. The titles of fields and fields with sensitive content are not searched.
+Mit der obersten Ebene selbst geht das nicht.	This is not possible with the top level itself.
+Mit gedrückter linker Maustaste verschieben	Drag with the left mouse button to move
+Mittel	Medium
+Mittel: besser länger wählen	Medium: better choose a longer one
+Möchten Sie sich zukünftig schneller per Fingerabdruck anmelden? Das Master-Passwort gilt weiterhin und wird nicht gespeichert. Unter „Mehr“ lässt sich das jederzeit ändern.	Would you like to sign in faster with your fingerprint in the future? The master password remains valid and is not stored. You can change this at any time under “More”.
+Nach 1 Minute	After 1 minute
+Nach 15 Minuten	After 15 minutes
+Nach 30 Minuten	After 30 minutes
+Nach 5 Minuten	After 5 minutes
+Nach oben	Move up
+Nach unten	Move down
+Nach {0} Minuten	After {0} minutes
+Name bereits vergeben	Name already in use
+Name der Tresorschublade	Name of the drawer
+Name der Vorlage	Name of the template
+Neben der Tresordatei, im Ordner mit dem Namen des Tresors und dem Zusatz „-Backups“. Dort liegen die letzten 10 Stände. Sie sind genauso verschlüsselt wie der Tresor. Datum und Uhrzeit stehen im Dateinamen.	Next to the vault file, in the folder with the name of the vault and the suffix “-Backups”. It holds the last 10 versions. They are encrypted just like the vault. Date and time are part of the file name.
+Nein	No
+Nein danke	No thanks
+Neu anlegen	Create new
+Neu erzeugen	Generate again
+Neue Tresorschublade	New drawer
+Neue Tresorschublade …	New drawer …
+Neue Vorlage	New template
+Neuen Tresor anlegen	Create new vault
+Neuer Tresor	New vault
+Neuer Tresor …	New vault …
+Neues Master-Passwort (mind. 12 Zeichen)	New master password (min. 12 characters)
+Neues Master-Passwort wiederholen	Repeat new master password
+Neues Passwort (ab 12 Zeichen)	New password (at least 12 characters)
+Neues Passwort wiederholen	Repeat new password
+Neues Verzeichnis	New folder
+Neues Verzeichnis …	New folder …
+Nicht gespeichert. 	Not saved. 
+Nicht gespeicherte Änderungen	Unsaved changes
+Nicht im Backup-Ordner weiterarbeiten	Do not keep working in the backup folder
+Nichts gefunden	Nothing found
+Noch keine Favoriten. In einer Tresorschublade auf den Stern tippen, dann erscheint sie hier.	No favorites yet. Tap the star in a drawer and it will appear here.
+Noch nicht verwendet	Not used yet
+Noch nichts angelegt. Beginne mit einem Verzeichnis, zum Beispiel „Privat“ oder „Banken“.	Nothing here yet. Start with a folder, for example “Private” or “Banks”.
+Noch nichts angelegt. Beginne unten mit „+“, zum Beispiel mit einem Verzeichnis „Privat“ oder „Banken“.	Nothing here yet. Start below with “+”, for example with a folder named “Private” or “Banks”.
+Noch zu kurz: {0} von mindestens {1} Zeichen	Too short: {0} of at least {1} characters
+Notizen	Notes
+Notizen kopieren	Copy notes
+Notizen sind offen lesbar und werden von der Such-Funktion mit durchsucht. Somit gehören sensible Informationen nicht in das Notizen-Feld! Sensible Angaben gehören immer in ein Feld mit eingeschalteter Sensible-Funktion.	Notes are openly readable and are included in the search. Sensitive information therefore does not belong in the notes field! Sensitive details always belong in a field with the sensitive option turned on.
+Notizen sind offen lesbar und werden von der Such-Lupe durchsucht. Somit gehören sensible Informationen nicht in das Notizen-Feld! Sensible Angaben gehören immer in ein Feld mit eingeschalteter Sensible-Funktion.	Notes are openly readable and are searched by the magnifying glass. Sensitive information therefore does not belong in the notes field! Sensitive details always belong in a field with the sensitive option turned on.
+Nur für PINs geeignet, bei denen Fehlversuche begrenzt sind.	Only suitable for PINs where failed attempts are limited.
+Nur in dieser Schublade	Only in this drawer
+Nur nötig, wenn die Datei zusätzlich damit geschützt ist.	Only needed if the file is additionally protected with one.
+Oberste Ebene	Top level
+Offen lesbar und durchsuchbar, daher keine Passwörter eintragen.	Openly readable and searchable, so do not enter passwords.
+Ohne Bezeichnung	Untitled
+Ohne Eingabe	Without input
+Ohne Namen	Unnamed
+Ohne Speichern schließen	Close without saving
+Ohne Titel	Untitled
+Ohne das Master-Passwort sind alle Daten im Tresor verloren. Es gibt keine Möglichkeit, es zurückzusetzen.	Without the master password, all data in the vault is lost. There is no way to reset it.
+Ohne leere Felder speichern	Save without empty fields
+Ohne leeres Feld speichern	Save without empty field
+Online-Banking	Online banking
+PIN erzeugen	Generate PIN
+Papierkorb	Trash
+Papierkorb ({0})	Trash ({0})
+Papierkorb leeren	Empty trash
+Papierkorb …	Trash …
+Passwort	Password
+Passwort der KeePass-Datei	Password of the KeePass file
+Passwort erzeugen	Generate password
+Passwortgenerator	Password generator
+Passwortgenerator …	Password generator …
+Passwörter erzeugen	Generate passwords
+Postleitzahl	Postal code
+Prüfnummer	Security code
+Quellcode	Source code
+Rechenzeichen	Math symbols
+Satzzeichen	Punctuation
+Schließen	Close
+Schlüsseldatei wählen	Choose key file
+Schlüsseldatei …	Key file …
+Schlüsseldatei: {0}	Key file: {0}
+Schreibweise	Capitalization
+Schwach	Weak
+Schwach: leicht zu erraten	Weak: easy to guess
+Sehr gut	Very good
+Sensibel	Sensitive
+Sensibel, Inhalt verdecken	Sensitive, hide content
+Sensible Felder sind verdeckt, das Auge zeigt den Inhalt für 20 Sekunden lang an. Das Doppel-Quadrat-Symbol rechts daneben kopiert den Inhalt. Sensible Daten werden nach 30 Sekunden aus der Zwischenablage wieder entfernt. Ebenso das Antippen von Mehr > Beenden löscht die gesamte Zwischenablage.	Sensitive fields are hidden, the eye shows the content for 20 seconds. The double square symbol to the right of it copies the content. Sensitive data is removed from the clipboard after 30 seconds. Tapping More > Quit also clears the entire clipboard.
+Sensible Inhalte können nicht in die Notizen übernommen werden.	Sensitive content cannot be moved to the notes.
+Sie erscheinen	They will
+Spalte und erster Inhalt	Column and first content
+Spalte {0}	Column {0}
+Spalten der Datei	Columns of the file
+Speicherkarte	Memory card
+Speichern	Save
+Speichern unter …	Save as …
+Speicherort für den neuen Tresor	Location for the new vault
+Sperren	Lock
+Sperrt den Tresor und leert die Zwischenablage	Locks the vault and clears the clipboard
+Sprach-Mix DE/EN	Language mix DE/EN
+Sprache (Language)	Language (Sprache)
+Steht bisher in den Notizen. Bitte prüfen, ob es hierher gehört.	Currently in the notes. Please check whether it belongs here.
+Strg+D	Ctrl+D
+Strg+F	Ctrl+F
+Strg+Klick	Ctrl+click
+Strg+Klick nimmt einen Eintrag dazu oder heraus, Umschalt+Klick markiert bis dorthin. Markiertes lässt sich mit der Maus verschieben, 	Ctrl+click adds or removes an entry, Shift+click marks up to that point. Marked entries can be moved with the mouse, 
+Strg+L	Ctrl+L
+Strg+N	Ctrl+N
+Strg+O	Ctrl+O
+Strg+Pfeil ab / auf	Ctrl+Down / Up
+Strg+S	Ctrl+S
+Strg+Umschalt+N	Ctrl+Shift+N
+Strg+Ziehen	Ctrl+drag
+Striche	Dashes
+Suche beenden	End search
+Suche und Ansicht zurücksetzen (Esc)	Reset search and view (Esc)
+Suchen	Search
+Suchen (Strg+F)	Search (Ctrl+F)
+Suchen, Esc beendet die Suche	Search, Esc ends the search
+Sucht in Namen und nicht sensiblen Inhalten	Searches names and non-sensitive content
+Symbole	Symbols
+Tastenkürzel	Keyboard shortcuts
+Telefon Sperrung	Blocking hotline
+Telefonnummer	Phone number
+Text (mehrzeilig)	Text (multi-line)
+Titel	Title
+Titel und Typ dieses Feldes stammen aus {0}. 	The title and type of this field come from {0}. 
+Trennzeichen	Separator
+Tresor	Vault
+Tresor anlegen	Create a vault
+Tresor sperren	Lock vault
+Tresor vom Desktop verwenden	Use a vault from your desktop
+Tresor wurde woanders geändert	Vault was changed elsewhere
+Tresor öffnen	Open vault
+Tresor öffnen …	Open vault …
+Tresor-Daten können über das Menü Datei > Exportieren und Importieren exportiert und importiert werden. Beim Exportieren des Inhaltes einer Tresor-Datei werden die Daten unverschlüsselt in eine XML-, HTML- oder CSV-Datei geschrieben. Daher ist ein vorsichtiger Umgang mit solchen Dateien oberstes Gebot. Wird eine exportierte Datei nicht mehr benötigt, ist diese umgehend sicher zu löschen!	Vault data can be exported and imported via the menu File > Export and Import. When the content of a vault file is exported, the data is written unencrypted to an XML, HTML or CSV file. Handling such files with care is therefore essential. If an exported file is no longer needed, delete it securely right away!
+Tresordaten exportieren	Export vault data
+Tresordaten importieren	Import vault data
+Tresordaten unverschlüsselt exportieren	Export vault data unencrypted
+Tresorschublade	Drawer
+Tresorschubladen anpassen?	Adapt drawers?
+Tresorschubladen können durch Setzen des Häkchens als Favorit markiert werden. Diese Favoriten-Tresorschubladen sind dann zusätzlich in einem Favoriten-Verzeichnis sichtbar. Favoriten können in dem Favoriten-Verzeichnis wie gewohnt bearbeitet werden. Änderungen werden auch an der Tresorschublade im Ursprungsverzeichnis vorgenommen. Ebenso beim Umbenennen und Kopieren.	Drawers can be marked as favorites by ticking the box. These favorite drawers are then also visible in a favorites folder. Favorites can be edited in the favorites folder as usual. Changes are also made to the drawer in its original folder. The same goes for renaming and copying.
+Tresorschubladen können durch den Stern als Favorit markiert werden. Diese Favoriten-Tresorschubladen sind dann zusätzlich im gleichnamigen Bereich sichtbar. Favoriten können über Antippen des Favoriten-Icons in der unteren Funktionsleiste angezeigt werden. Änderungen an Favoriten-Tresorschubladen können vorgenommen werden und gelten an beiden Speicherstellen.	Drawers can be marked as favorites with the star. These favorite drawers are then also visible in the area of the same name. Favorites can be shown by tapping the favorites icon in the bar at the bottom. Favorite drawers can be edited, and changes apply in both places.
+Trotzdem speichern	Save anyway
+Typ	Type
+Um Passwörter oder Passphrasen zu generieren, kann der Passwort-Generator über das Menü Tools aufgerufen werden. Im Bearbeitungsfeld eines Passwortes können Passwörter oder Passphrasen direkt über den Button Erzeugen in das Passwortfeld übernommen werden.	To generate passwords or passphrases, open the password generator via the Tools menu. While editing a password, passwords or passphrases can be put directly into the password field with the Generate button.
+Um Passwörter oder Passphrasen zu generieren, kann der Passwort-Generator über das Schlüssel-Icon in der unteren Menü-Leiste aufgerufen werden. Im Bearbeitungsfeld eines Passwortes können Passwörter oder Passphrasen direkt über das Schlüsselsymbol in das Passwortfeld übernommen werden.	To generate passwords or passphrases, open the password generator with the key icon in the menu bar at the bottom. While editing a password, passwords or passphrases can be put directly into the password field with the key symbol.
+Um den anderen Stand zu übernehmen, brich ab und sperre den Tresor ohne Speichern.	To use the other version, cancel and lock the vault without saving.
+Umbenennen	Rename
+Umbenennen …	Rename …
+Umbenennen, auch mit einem weiteren Klick auf den Namen	Rename, also by clicking the name again
+Umlaute und andere Zeichen, die auf fremden Tastaturen fehlen	Umlauts and other characters missing on foreign keyboards
+Umschalt+Klick	Shift+click
+Unter neuem Namen wiederhergestellt	Restored under a new name
+Verdecken	Hide
+Verschieben	Move
+Verschieben beenden	End moving
+Verschieben nach	Move to
+Verschieben nach …	Move to …
+Verschieben …	Move …
+Verwechselbare Zeichen vermeiden (0 O, 1 l I)	Avoid similar characters (0 O, 1 l I)
+Verwerfen	Discard
+Verzeichnis	Folder
+Verzeichnis mit {0}{1}	Folder with {0}{1}
+Verzeichnisinhalt anzeigen	Show folder content
+Verzeichnisse einzeln löschen	Delete folders one at a time
+Verzeichnisse und Tresorschubladen	Folders and drawers
+Vorlage	Template
+Vorlage bearbeiten	Edit template
+Vorlage erweitern?	Extend template?
+Vorlage für Einträge ohne eigene	Template for entries without one
+Vorlage löschen	Delete template
+Vorlage umbenennen	Rename template
+Vorlage wechseln	Change template
+Vorlage wechseln …	Change template …
+Vorlage „{0}“ übernommen. Bitte prüfen und speichern, „Abbrechen“ stellt den alten Stand wieder her.	Template “{0}” applied. Please check and save, “Cancel” restores the previous state.
+Vorlage …	Template …
+Vorlagen	Templates
+Vorlagen können über das Menü Einstellungen > Vorlagen angesehen und bearbeitet werden. Wird eine Vorlage geändert, passen sich alle zugehörigen Tresorschubladen automatisch mit an. Ausgefülltes bleibt immer erhalten. Vorlagen gelten für alle Tresore des aktuellen Benutzerkontos.	Templates can be viewed and edited via the menu Settings > Templates. If a template is changed, all associated drawers adapt automatically. Filled-in content is always kept. Templates apply to all vaults of the current user account.
+Vorlagen …	Templates …
+Webadresse	Website
+Webseite	Website
+Weglassen	Omit
+Weiter	Continue
+Weiter bearbeiten	Keep editing
+Weitere Angaben	Other details
+Weitere Einträge antippen, um sie dazu- oder herauszunehmen.	Tap more entries to add or remove them.
+Weitere Funktionen	More functions
+Weitergegebene Änderungen müssen unter derselben Lizenz stehen, samt Quellcode. Es gibt keine Gewährleistung.	Modified versions that you share must be under the same license, including the source code. There is no warranty.
+Wie Windows	Same as Windows
+Wie das System	Same as system
+Wiederherstellen	Restore
+Wiederherstellen nicht möglich	Restoring not possible
+Willkommen	Welcome
+Windows verhindert Bildschirmaufnahmen hier nicht	Windows does not block screenshots here
+Wird zu	Becomes
+Wo die Backups liegen	Where the backups are
+Wortanfang Groß	Capitalize Words
+Wortschatz	Word list
+Wähle links eine Tresorschublade aus.	Select a drawer on the left.
+Wörter	Words
+XML, enthält alles	XML, contains everything
+YLKM beenden. Im Explorer die Backup-Datei aus dem Ordner herauskopieren, neben die bisherige Tresordatei. Der Kopie einen eigenen Namen geben, zum Beispiel „Mein Tresor wiederhergestellt.ylkm“. Danach über Datei > Tresor öffnen auswählen.	Quit YLKM. In File Explorer, copy the backup file out of the folder, next to the current vault file. Give the copy its own name, for example “My vault restored.ylkm”. Then select it via File > Open vault.
+YLKM kann durch die Tastenkombination Strg+L, durch Anklicken des Buttons Sperren oder das Sperren des Desktops gesperrt werden. YLKM wird automatisch gesperrt, wenn eine Zeitlang keine Eingabe erfolgt. Die Zeitspanne der Inaktivität bis zum Sperren kann im Menü Einstellungen > Automatisch sperren eingestellt werden.	YLKM can be locked with the keyboard shortcut Ctrl+L, by clicking the Lock button or by locking the desktop. YLKM locks automatically when there is no input for a while. The period of inactivity before locking can be set in the menu Settings > Lock automatically.
+YLKM selbst greift nie auf das Internet zu. Verweise öffnen sich nach dem Anklicken in deinem Browser oder Mailprogramm.	YLKM itself never accesses the internet. Links open in your browser or mail program after you click them.
+YLKM selbst greift nie auf das Internet zu. Verweise öffnen sich nach dem Antippen in deinem Browser oder Mailprogramm.	YLKM itself never accesses the internet. Links open in your browser or mail app after you tap them.
+YLKM wird gesperrt durch das Antippen des Schloss-Symbols, das Ausschalten des Bildschirms oder wenn eine Zeitlang keine Eingabe erfolgt. Die Zeitspanne der Inaktivität bis zum Sperren kann im Menü Mehr eingestellt werden.	YLKM is locked by tapping the lock symbol, turning off the screen or when there is no input for a while. The period of inactivity before locking can be set in the More menu.
+Zahl	Number
+Zielverzeichnis aus einer Liste wählen	Choose target folder from a list
+Ziffern	Digits
+Zu dieser Vorlage gehört noch keine Tresorschublade.	No drawer uses this template yet.
+Zu dieser Vorlage {0} beim Speichern automatisch angepasst.	{0} adapted automatically when you save.
+Zu viele Versuche. Bitte das Master-Passwort eingeben.	Too many attempts. Please enter the master password.
+Zufällige Wörter aus einer Liste mit 7.772 englischen Wörtern.	Random words from a list of 7,772 English words.
+Zufällige Wörter aus einer Liste mit 7.776 deutschen Wörtern, ohne Umlaute.	Random words from a list of 7,776 German words, without umlauts.
+Zugangsnummer	Access number
+Zuletzt geändert am {0:dd.MM.yyyy, HH:mm} Uhr	Last changed on {0:yyyy-MM-dd, HH:mm}
+Zum Abtippen	Easy to type
+Zuordnung aufheben	Detach from template
+Zuordnung zur Vorlage aufheben	Detach from template
+Zur Sicherheit die Anzahl eintippen ({0})	To be safe, type the number ({0})
+Zur Sicherheit lassen sich mehrere Einträge nur gemeinsam löschen, wenn kein Verzeichnis markiert ist.	To be safe, several entries can only be deleted together if no folder is marked.
+Zurück	Back
+Zusätzlich ganz oben unter „Favoriten“ anzeigen	Also show at the very top under “Favorites”
+Zusätzlich sichern	Additional backups
+Zusätzliche Zeichen	Additional characters
+Zweck	Purpose
+Zwischenablage	Clipboard
+_Datei	_File
+_Einstellungen	_Settings
+_Hilfe	_Help
+alles klein	all lowercase
+auf der obersten Ebene	at the top level
+aus den Notizen	from the notes
+der Vorlage „{0}“	the template “{0}”
+ein Verzeichnis	a folder
+eine Tresorschublade	a drawer
+einer Vorlage	a template
+eingegeben sind {0}	you entered {0}
+gehören {0} Tresorschubladen. Sie werden	{0} drawers use this template. They will be
+gehört 1 Tresorschublade. Sie wird	1 drawer uses this template. It will be
+im Verzeichnis „{0}“	in the folder “{0}”
+insgesamt 	a total of 
+kopieren nach	– copy to
+leer	empty
+mit gedrückter Strg-Taste kopieren.	or copied while holding the Ctrl key.
+ohne	without
+ungeschützt sichtbar und anfällig für unbefugten Zugriff. Möchten Sie dennoch den Export der Tresordaten fortsetzen?	will be visible without protection and vulnerable to unauthorized access. Do you still want to continue exporting the vault data?
+verschieben nach	– move to
+wie das System	same as system
+zum Beispiel 11.02.2026 oder 110226	for example 11.02.2026 or 110226
+{0:dd.MM.yyyy, HH:mm} Uhr	{0:yyyy-MM-dd, HH:mm}
+{0} Einträge	{0} entries
+{0} Einträge werden	{0} entries will be
+{0} Export	{0} export
+{0} Inhalte solltest du prüfen. Sie sind farbig markiert.	You should check {0} items. They are highlighted.
+{0} Schubladen	{0} drawers
+{0} Treffer	{0} results
+{0} Tresorschubladen	{0} drawers
+{0} Tresorschubladen löschen …	Delete {0} drawers …
+{0} Tresorschubladen löschen?	Delete {0} drawers?
+{0} Unterverzeichnissen	{0} subfolders
+{0} Verzeichnisse	{0} folders
+{0} Vorlagen	{0} templates
+{0} Ziffern lassen sich nicht eindeutig als Datum deuten. Bitte Tag und Monat zweistellig eingeben, {1}.	{0} digits cannot be read clearly as a date. Please enter day and month with two digits each, {1}.
+{0} als Favorit markiert. Sie liegen weiterhin in ihrem eigenen Verzeichnis.	{0} marked as favorites. They remain in their own folder.
+{0} ausgewählt	{0} selected
+{0} endgültig aus dem Tresor gelöscht. In vorhandenen Backups bleiben die Inhalte erhalten.	{0} permanently deleted from the vault. The content remains in existing backups.
+{0} exportiert nach „{1}“. 	{0} exported to “{1}”. 
+{0} importiert	{0} imported
+{0} in „{1}“	{0} in “{1}”
+{0} kommt in MAC-Adressen nicht vor. Möglich sind die Ziffern 0 bis 9 und die Buchstaben A bis F.	{0} does not occur in MAC addresses. Allowed are the digits 0 to 9 and the letters A to F.
+{0} löschen	Delete {0}
+{0} markiert	{0} marked
+{0} umbenennen	Rename {0}
+{0} weiteren Tresorschubladen	{0} other drawers
+{0} wiederhergestellt	{0} restored
+{0} {1} an die geänderte Vorlage angepasst. 	{0} will be adapted to the changed template. 
+{0}, gelöscht am {1:dd.MM.yyyy, HH:mm} Uhr	{0}, deleted on {1:yyyy-MM-dd, HH:mm}
+{0}, rund {1:0} Bit bei {2} Zeichen	{0}, about {1:0} bits with {2} characters
+{0}: {1} mit {2} Spalten. Bitte die Zuordnung prüfen.	{0}: {1} with {2} columns. Please check the assignment.
+{0}: {1}, {2} und 	{0}: {1}, {2} and 
+Ändern	Change
+Änderungen speichern?	Save changes?
+Änderungen verwerfen?	Discard changes?
+Öffnen	Open
+Über	About
+Über YLKM	About YLKM
+Übernehmen	Apply
+Überschreiben	Overwrite
+„{0}“ an Stelle 5 und 6 ist kein Ländercode nach ISO 3166-1. Vermutlich ist eine Stelle vertippt.	“{0}” at characters 5 and 6 is not a country code according to ISO 3166-1. There is probably a typo.
+„{0}“ in den Papierkorb verschieben?	Move “{0}” to the trash?
+„{0}“ ist mehreren Spalten zugeordnet.	“{0}” is assigned to more than one column.
+„{0}“ ist verschlüsselt. Bitte das Passwort eingeben, mit dem sich die Datei in KeePassXC öffnen lässt. Die Datei selbst bleibt unverändert.	“{0}” is encrypted. Please enter the password that opens the file in KeePassXC. The file itself remains unchanged.
+„{0}“ kopiert.	“{0}” copied.
+„{0}“ kopiert. Wird in {1:0} Sekunden gelöscht.	“{0}” copied. Will be deleted in {1:0} seconds.
+„{0}“ mit {1} in den Papierkorb verschieben?	Move “{0}” with {1} to the trash?
+„{0}“ verschieben	Move “{0}”
+„{0}“ wird endgültig aus dem Tresor gelöscht. In vorhandenen Backups bleibt der Inhalt erhalten.	“{0}” will be permanently deleted from the vault. The content remains in existing backups.
+„{0}“ wurde geändert, aber noch nicht gespeichert.	“{0}” has been changed but not saved yet.

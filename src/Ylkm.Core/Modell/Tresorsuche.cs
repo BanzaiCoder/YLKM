@@ -1,13 +1,17 @@
 using System.Globalization;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Core.Modell;
 
 /// <param name="Pfad">Übergeordnete Verzeichnisse, leer auf der obersten Ebene.</param>
 /// <param name="Fundstelle">Feld, in dem der Treffer liegt, oder null, wenn der Name passt.</param>
-public sealed record Suchtreffer(Guid Id, string Name, bool IstVerzeichnis, string Pfad, string? Fundstelle);
+public sealed record Suchtreffer(Guid Id, string Name, bool IstVerzeichnis, string Pfad, string? Fundstelle)
+{
+    public string? Fundstellentext => Fundstelle is null ? null : F($"Gefunden in: {Fundstelle}");
+}
 
 /// <summary>
-/// Sucht in Namen, Feldbezeichnungen und nicht sensiblen Inhalten. Sensible Inhalte bleiben außen vor,
+/// Sucht in Namen und nicht sensiblen Inhalten. Feldbezeichnungen zählen nicht: „IBAN“ fände sonst jede Bankverbindung. Sensible Inhalte bleiben außen vor,
 /// sonst ließe sich ein verdeckter Wert durch Ausprobieren in der Suche herausfinden.
 /// </summary>
 public static class Tresorsuche
@@ -43,9 +47,9 @@ public static class Tresorsuche
             foreach (string wort in woerter)
             {
                 if (Enthaelt(schublade.Name, wort)) continue;
-                var feld = schublade.Felder.FirstOrDefault(f => Enthaelt(f.Bezeichnung, wort) || (!f.Sensibel && Enthaelt(f.Wert, wort)));
+                var feld = schublade.Felder.FirstOrDefault(f => !f.Sensibel && Enthaelt(f.Wert, wort));
                 if (feld is null && !Enthaelt(schublade.Notizen, wort)) return null;
-                fundstelle ??= feld?.Bezeichnung ?? "Notizen";
+                fundstelle ??= feld?.Bezeichnung ?? T("Notizen");
             }
             return new Suchtreffer(schublade.Id, schublade.Name, false, pfad, fundstelle);
         }

@@ -1,3 +1,5 @@
+using static Ylkm.Core.Sprache;
+
 namespace Ylkm.Core.Modell;
 
 /// <summary>Alle Änderungen am Tresorschubladenverzeichnis. Arbeitet nur im Speicher.</summary>
@@ -9,6 +11,9 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     /// </summary>
     public const int MaxTiefe = 100;
 
+    /// <summary>Weit mehr, als jemand braucht. Bremst nur präparierte Dateien.</summary>
+    public const int MaxImport = 50_000;
+
     public const int MaxNamenslaenge = 200;
 
     public TresorDokument Dokument => dokument;
@@ -19,7 +24,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     {
         var eltern = VerzeichnisHolen(elternId);
         TiefePruefen(eltern, 1);
-        var neu = new Verzeichnis { Name = NamePruefen(name) };
+        var neu = new Verzeichnis { Name = FreierName(eltern, true, name) };
         eltern.Unterverzeichnisse.Add(neu);
         return neu;
     }
@@ -30,7 +35,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         bool eigene = vorlage is not null && dokument.Vorlagen.Any(v => v.Id == vorlage.Id);
         var neu = new Tresorschublade
         {
-            Name = NamePruefen(name),
+            Name = FreierName(verzeichnis, false, name),
             Felder = vorlage?.FelderErzeugen(verknuepfen: eigene) ?? [],
             VorlageId = eigene ? vorlage!.Id : null,
         };
@@ -107,15 +112,14 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
 
     public void Umbenennen(Guid id, string name)
     {
-        name = NamePruefen(name);
-        if (id == dokument.Wurzel.Id) throw new TresorException("Die oberste Ebene kann nicht umbenannt werden.");
+        if (id == dokument.Wurzel.Id) throw new TresorException(T("Die oberste Ebene kann nicht umbenannt werden."));
         if (VerzeichnisSuchen(id) is { } verzeichnis)
         {
-            verzeichnis.Name = name;
+            verzeichnis.Name = FreierName(ElternVon(verzeichnis), true, name, id);
             return;
         }
         var schublade = SchubladeHolen(id);
-        schublade.Name = name;
+        schublade.Name = FreierName(VerzeichnisVon(schublade), false, name, id);
         schublade.GeaendertAm = DateTimeOffset.UtcNow;
     }
 
@@ -125,6 +129,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         var ziel = VerzeichnisHolen(zielId);
         var (verzeichnisse, schubladen) = Oberste([id]);
         ZielPruefen(ziel, verzeichnisse);
+        NamenImZielPruefen(ziel, verzeichnisse, schubladen);
         foreach (var v in verzeichnisse)
         {
             ElternVon(v).Unterverzeichnisse.Remove(v);
@@ -147,6 +152,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         var ziel = VerzeichnisHolen(zielId);
         var (verzeichnisse, schubladen) = Oberste(ids);
         ZielPruefen(ziel, verzeichnisse);
+        NamenImZielPruefen(ziel, verzeichnisse, schubladen);
         foreach (var v in verzeichnisse) ElternVon(v).Unterverzeichnisse.Remove(v);
         foreach (var s in schubladen) VerzeichnisVon(s).Schubladen.Remove(s);
         // Erst jetzt, die Stelle gilt für die Liste ohne die verschobenen Einträge
@@ -157,7 +163,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     /// <summary>Ohne Einträge, die in einem ebenfalls genannten Verzeichnis liegen.</summary>
     private (List<Verzeichnis> Verzeichnisse, List<Tresorschublade> Schubladen) Oberste(IReadOnlyList<Guid> ids)
     {
-        if (ids.Contains(dokument.Wurzel.Id)) throw new TresorException("Mit der obersten Ebene selbst geht das nicht.");
+        if (ids.Contains(dokument.Wurzel.Id)) throw new TresorException(T("Mit der obersten Ebene selbst geht das nicht."));
         var alle = ids.Distinct().Select(id => (V: VerzeichnisSuchen(id), Id: id)).ToList();
         var genannt = alle.Where(x => x.V is not null).Select(x => x.V!).ToList();
         var schubladen = alle.Where(x => x.V is null).Select(x => SchubladeHolen(x.Id)).ToList();
@@ -169,7 +175,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     {
         foreach (var v in verzeichnisse)
         {
-            if (Alle(v).Contains(ziel)) throw new TresorException("Ein Verzeichnis kann nicht in sich selbst verschoben oder kopiert werden.");
+            if (Alle(v).Contains(ziel)) throw new TresorException(T("Ein Verzeichnis kann nicht in sich selbst verschoben oder kopiert werden."));
             TiefePruefen(ziel, Hoehe(v));
         }
     }
@@ -180,8 +186,43 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     /// <summary>Die Tresorschublade bleibt, wo sie ist. Gilt nicht als Änderung ihres Inhalts.</summary>
     public void FavoritSetzen(Guid schubladenId, bool favorit) => SchubladeHolen(schubladenId).IstFavorit = favorit;
 
-    /// <summary>In der Reihenfolge des Baums, ohne Papierkorb.</summary>
-    public IEnumerable<Tresorschublade> Favoriten => ImBaum(dokument.Wurzel).Where(s => s.IstFavorit);
+    /// <summary>In selbst gewählter Reihenfolge, sonst in der des Baums. Ohne Papierkorb.</summary>
+    public IEnumerable<Tresorschublade> Favoriten
+    {
+        get
+        {
+            var stellen = (dokument.FavoritenReihenfolge ?? []).Distinct().Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
+            return ImBaum(dokument.Wurzel).Where(s => s.IstFavorit).OrderBy(s => stellen.GetValueOrDefault(s.Id, int.MaxValue));
+        }
+    }
+
+    /// <summary>Ordnet nur die Favoriten um. An ihrem eigentlichen Ort bleibt die Tresorschublade, wo sie ist.</summary>
+    /// <param name="nachbarId">Favorit, neben den sie kommen soll.</param>
+    public void FavoritVerschieben(Guid schubladenId, Guid nachbarId, bool danach)
+    {
+        var liste = Favoriten.Select(s => s.Id).ToList();
+        if (schubladenId == nachbarId || !liste.Contains(nachbarId) || !liste.Remove(schubladenId)) return;
+        liste.Insert(Stelle(liste, nachbarId, danach), schubladenId);
+        dokument.FavoritenReihenfolge = liste;
+    }
+
+    /// <summary>Kopie direkt hinter dem Original, in dessen Verzeichnis und ebenso in den Favoriten.</summary>
+    public Tresorschublade FavoritKopieren(Guid schubladenId)
+    {
+        var liste = Favoriten.Select(s => s.Id).ToList();
+        var kopie = SchubladeKopieren(schubladenId);
+        kopie.IstFavorit = true;
+        liste.Insert(Stelle(liste, schubladenId, danach: true), kopie.Id);
+        dokument.FavoritenReihenfolge = liste;
+        return kopie;
+    }
+
+    /// <summary>Name, den eine Kopie an Ort und Stelle bekäme.</summary>
+    public string NaechsterKopiername(Guid schubladenId)
+    {
+        var schublade = SchubladeHolen(schubladenId);
+        return Kopiername.Naechster(schublade.Name, VerzeichnisVon(schublade).Schubladen.Select(s => s.Name));
+    }
 
     private static IEnumerable<Tresorschublade> ImBaum(Verzeichnis v) => v.Unterverzeichnisse.SelectMany(ImBaum).Concat(v.Schubladen);
 
@@ -212,6 +253,16 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
             for (int i = 0; i < felder.Count; i++) schublade.Felder[i].VorlagenFeldId = felder[i].Id;
         }
         return vorlage;
+    }
+
+    /// <param name="stelle">Vor diesem Eintrag der bisherigen Reihenfolge, die Anzahl für ans Ende.</param>
+    public void VorlageVerschieben(Guid vorlageId, int stelle)
+    {
+        int von = dokument.Vorlagen.FindIndex(v => v.Id == vorlageId);
+        if (von < 0) throw NichtGefunden();
+        var vorlage = dokument.Vorlagen[von];
+        dokument.Vorlagen.RemoveAt(von);
+        Einfuegen(dokument.Vorlagen, vorlage, stelle > von ? stelle - 1 : stelle);
     }
 
     public Vorlage? VorlageSuchen(Guid? id) => dokument.Vorlagen.FirstOrDefault(v => v.Id == id);
@@ -254,7 +305,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     /// <summary>Nimmt eine Vorlage aus einem anderen Tresor mit ihrer Kennung auf.</summary>
     public void VorlageHinzufuegen(Vorlage fremde)
     {
-        if (VorlageSuchen(fremde.Id) is not null) throw new TresorException("Diese Vorlage gibt es bereits.");
+        if (VorlageSuchen(fremde.Id) is not null) throw new TresorException(T("Diese Vorlage gibt es bereits."));
         VorlagennamePruefen(fremde.Name, null);
         dokument.Vorlagen.Add(fremde);
     }
@@ -381,7 +432,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     {
         name = NamePruefen(name);
         if (AlleVorlagen.Any(v => v.Id != eigeneId && string.Equals(v.Name, name, StringComparison.CurrentCultureIgnoreCase)))
-            throw new TresorException($"Eine Vorlage mit dem Namen „{name}“ gibt es bereits.");
+            throw new TresorException(F($"Eine Vorlage mit dem Namen „{name}“ gibt es bereits."));
         return name;
     }
 
@@ -394,7 +445,8 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     /// <param name="inVerzeichnis">Name eines neuen Verzeichnisses für alles, null für die oberste Ebene.</param>
     public void Importieren(Verzeichnis quelle, IReadOnlyList<Vorlage> vorlagen, string? inVerzeichnis)
     {
-        if (Hoehe(quelle) + 1 > MaxTiefe) throw new TresorException("Die Verzeichnisse in der Datei sind zu tief verschachtelt.");
+        if (Hoehe(quelle) + 1 > MaxTiefe) throw new TresorException(T("Die Verzeichnisse in der Datei sind zu tief verschachtelt."));
+        if (Alle(quelle).Sum(v => 1L + v.Schubladen.Count) > MaxImport) throw new TresorException(F($"Mehr als {MaxImport} Einträge lassen sich nicht auf einmal importieren."));
 
         var neueVorlagen = new List<Vorlage>();
         var zuordnung = new Dictionary<Guid, (Guid Vorlage, Dictionary<Guid, Guid> Felder)>();
@@ -420,19 +472,35 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         var ort = dokument.Wurzel;
         if (inVerzeichnis is not null)
         {
-            ort = new Verzeichnis { Name = NameFuerImport(inVerzeichnis) };
+            ort = new Verzeichnis { Name = Unvergeben(dokument.Wurzel, true, NameFuerImport(inVerzeichnis)) };
             dokument.Wurzel.Unterverzeichnisse.Add(ort);
         }
-        ort.Unterverzeichnisse.AddRange(kopie.Unterverzeichnisse);
-        ort.Schubladen.AddRange(kopie.Schubladen);
+        Einsortieren(ort, kopie.Unterverzeichnisse, kopie.Schubladen);
         dokument.Vorlagen.AddRange(neueVorlagen);
 
-        Verzeichnis Kopieren(Verzeichnis v) => new()
+        Verzeichnis Kopieren(Verzeichnis v)
         {
-            Name = NameFuerImport(v.Name),
-            Unterverzeichnisse = [.. v.Unterverzeichnisse.Select(Kopieren)],
-            Schubladen = [.. v.Schubladen.Select(SchubladeAusImport)],
-        };
+            var neu = new Verzeichnis { Name = NameFuerImport(v.Name) };
+            Einsortieren(neu, v.Unterverzeichnisse.Select(Kopieren), v.Schubladen.Select(SchubladeAusImport));
+            return neu;
+        }
+
+        // Andere Programme erlauben gleiche Namen, hier bekommen sie eine Nummer
+        static void Einsortieren(Verzeichnis ziel, IEnumerable<Verzeichnis> verzeichnisse, IEnumerable<Tresorschublade> schubladen)
+        {
+            var namen = new Kopiername.Vergabe(ziel.Unterverzeichnisse.Select(v => v.Name));
+            foreach (var v in verzeichnisse)
+            {
+                v.Name = namen.Frei(v.Name);
+                ziel.Unterverzeichnisse.Add(v);
+            }
+            namen = new Kopiername.Vergabe(ziel.Schubladen.Select(s => s.Name));
+            foreach (var s in schubladen)
+            {
+                s.Name = namen.Frei(s.Name);
+                ziel.Schubladen.Add(s);
+            }
+        }
 
         Tresorschublade SchubladeAusImport(Tresorschublade s)
         {
@@ -458,7 +526,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     private static string NameFuerImport(string name)
     {
         name = name.Trim();
-        return name.Length == 0 ? "Ohne Namen" : name.Length > MaxNamenslaenge ? name[..MaxNamenslaenge].TrimEnd() : name;
+        return name.Length == 0 ? T("Ohne Namen") : name.Length > MaxNamenslaenge ? name[..MaxNamenslaenge].TrimEnd() : name;
     }
 
     // ---- Papierkorb ----
@@ -466,7 +534,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     /// <summary>Verschiebt ein Verzeichnis samt Inhalt oder eine Tresorschublade in den Papierkorb.</summary>
     public PapierkorbEintrag Loeschen(Guid id)
     {
-        if (id == dokument.Wurzel.Id) throw new TresorException("Die oberste Ebene kann nicht gelöscht werden.");
+        if (id == dokument.Wurzel.Id) throw new TresorException(T("Die oberste Ebene kann nicht gelöscht werden."));
 
         PapierkorbEintrag eintrag;
         if (VerzeichnisSuchen(id) is { } verzeichnis)
@@ -486,18 +554,31 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         return eintrag;
     }
 
-    /// <summary>Stellt am alten Ort wieder her, oder auf der obersten Ebene, falls es ihn nicht mehr gibt.</summary>
-    public void Wiederherstellen(Guid eintragId)
+    /// <summary>
+    /// Stellt am alten Ort wieder her, oder auf der obersten Ebene, falls es ihn nicht mehr gibt.
+    /// Ist der Name dort inzwischen vergeben, bekommt das Wiederhergestellte eine Nummer.
+    /// </summary>
+    /// <returns>Der neue Name, falls einer nötig war, sonst null.</returns>
+    public string? Wiederherstellen(Guid eintragId)
     {
+        string? neuerName = null;
         var eintrag = PapierkorbHolen(eintragId);
         var ziel = VerzeichnisSuchen(eintrag.HerkunftId) ?? dokument.Wurzel;
         if (eintrag.Verzeichnis is { } verzeichnis)
         {
             if (Tiefe(ziel) + Hoehe(verzeichnis) > MaxTiefe) ziel = dokument.Wurzel;
+            string name = Unvergeben(ziel, true, verzeichnis.Name);
+            if (name != verzeichnis.Name) verzeichnis.Name = neuerName = name;
             ziel.Unterverzeichnisse.Add(verzeichnis);
         }
-        if (eintrag.Schublade is { } schublade) ziel.Schubladen.Add(schublade);
+        if (eintrag.Schublade is { } schublade)
+        {
+            string name = Unvergeben(ziel, false, schublade.Name);
+            if (name != schublade.Name) schublade.Name = neuerName = name;
+            ziel.Schubladen.Add(schublade);
+        }
         dokument.Papierkorb.Remove(eintrag);
+        return neuerName;
     }
 
     public void EndgueltigLoeschen(Guid eintragId) => dokument.Papierkorb.Remove(PapierkorbHolen(eintragId));
@@ -511,7 +592,8 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         IReadOnlyList<Notizherkunft>? herkunft = null)
     {
         var schublade = SchubladeHolen(schubladenId);
-        name = NamePruefen(name);
+        // Unverändert geht immer: Ältere Tresore können gleiche Namen enthalten
+        name = NamePruefen(name) == schublade.Name ? schublade.Name : FreierName(VerzeichnisVon(schublade), false, name, schubladenId);
         foreach (var feld in felder) feld.Bezeichnung = NamePruefen(feld.Bezeichnung);
 
         schublade.Name = name;
@@ -561,14 +643,66 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
         schublade.GeaendertAm = DateTimeOffset.UtcNow;
     }
 
+    // ---- Namen ----
+
+    /// <summary>Warum dieser Name hier nicht geht, oder null. Derselbe Name in einem anderen Verzeichnis stört nicht.</summary>
+    /// <param name="ausser">Der Eintrag, der den Namen bekommen soll.</param>
+    public string? Namenshindernis(Guid verzeichnisId, bool istVerzeichnis, string name, Guid? ausser = null)
+    {
+        var ort = VerzeichnisHolen(verzeichnisId);
+        return NameVergeben(ort, istVerzeichnis, name.Trim(), ausser) ? Vergeben(ort, istVerzeichnis, name.Trim()) : null;
+    }
+
+    /// <summary>Verzeichnis, in dem der Eintrag liegt.</summary>
+    public Guid OrtVon(Guid id) => (VerzeichnisSuchen(id) is { } v ? ElternVon(v) : VerzeichnisVon(SchubladeHolen(id))).Id;
+
+    /// <summary>Der Name selbst oder, wenn es ihn hier schon gibt, der nächste mit Nummer.</summary>
+    public string UnvergebenerName(Guid verzeichnisId, bool istVerzeichnis, string name) => Unvergeben(VerzeichnisHolen(verzeichnisId), istVerzeichnis, name);
+
+    private static string Unvergeben(Verzeichnis ort, bool istVerzeichnis, string name) =>
+        NameVergeben(ort, istVerzeichnis, name) ? Kopiername.Naechster(name, istVerzeichnis ? ort.Unterverzeichnisse.Select(v => v.Name) : ort.Schubladen.Select(s => s.Name)) : name;
+
+    private string FreierName(Verzeichnis ort, bool istVerzeichnis, string name, Guid? ausser = null)
+    {
+        name = NamePruefen(name);
+        return NameVergeben(ort, istVerzeichnis, name, ausser) ? throw new TresorException(Vergeben(ort, istVerzeichnis, name)) : name;
+    }
+
+    private static bool NameVergeben(Verzeichnis ort, bool istVerzeichnis, string name, Guid? ausser = null) => istVerzeichnis
+        ? ort.Unterverzeichnisse.Any(v => v.Id != ausser && GleicherName(v.Name, name))
+        : ort.Schubladen.Any(s => s.Id != ausser && GleicherName(s.Name, name));
+
+    private static bool GleicherName(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.CurrentCultureIgnoreCase);
+
+    private string Vergeben(Verzeichnis ort, bool istVerzeichnis, string name) =>
+        (ort == dokument.Wurzel ? T("Auf der obersten Ebene") : F($"In „{ort.Name}“"))
+        + F($" gibt es bereits {(istVerzeichnis ? T("ein Verzeichnis") : T("eine Tresorschublade"))} mit dem Namen „{name}“.");
+
+    /// <summary>Nur was neu in das Ziel kommt. Umsortieren geht auch dort, wo es aus älteren Tresoren schon gleiche Namen gibt.</summary>
+    private void NamenImZielPruefen(Verzeichnis ziel, List<Verzeichnis> verzeichnisse, List<Tresorschublade> schubladen)
+    {
+        Pruefen(true, ziel.Unterverzeichnisse.ConvertAll(v => v.Name), verzeichnisse.Where(v => !ziel.Unterverzeichnisse.Contains(v)).Select(v => v.Name));
+        Pruefen(false, ziel.Schubladen.ConvertAll(s => s.Name), schubladen.Where(s => !ziel.Schubladen.Contains(s)).Select(s => s.Name));
+
+        void Pruefen(bool istVerzeichnis, List<string> vorhanden, IEnumerable<string> neue)
+        {
+            foreach (string name in neue)
+            {
+                if (vorhanden.Any(v => GleicherName(v, name)))
+                    throw new TresorException(Vergeben(ziel, istVerzeichnis, name) + T(" Bitte vorher eines von beiden umbenennen."));
+                vorhanden.Add(name);
+            }
+        }
+    }
+
     // ---- Hilfen ----
 
     private static string NamePruefen(string name)
     {
         name = name.Trim();
-        if (name.Length == 0) throw new TresorException("Der Name darf nicht leer sein.");
+        if (name.Length == 0) throw new TresorException(T("Der Name darf nicht leer sein."));
         if (name.Length > MaxNamenslaenge)
-            throw new TresorException($"Der Name darf höchstens {MaxNamenslaenge} Zeichen lang sein.");
+            throw new TresorException(F($"Der Name darf höchstens {MaxNamenslaenge} Zeichen lang sein."));
         return name;
     }
 
@@ -602,7 +736,7 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     private void TiefePruefen(Verzeichnis ziel, int hoehe)
     {
         if (Tiefe(ziel) + hoehe > MaxTiefe)
-            throw new TresorException($"Mehr als {MaxTiefe} Ebenen sind nicht möglich.");
+            throw new TresorException(F($"Mehr als {MaxTiefe} Ebenen sind nicht möglich."));
     }
 
     private Verzeichnis ElternVon(Verzeichnis kind) =>
@@ -621,5 +755,5 @@ public sealed class Tresorverwaltung(TresorDokument dokument)
     private PapierkorbEintrag PapierkorbHolen(Guid id) =>
         dokument.Papierkorb.FirstOrDefault(e => e.Id == id) ?? throw NichtGefunden();
 
-    private static TresorException NichtGefunden() => new("Das Element wurde nicht gefunden.");
+    private static TresorException NichtGefunden() => new(T("Das Element wurde nicht gefunden."));
 }

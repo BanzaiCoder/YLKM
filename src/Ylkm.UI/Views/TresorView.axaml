@@ -1,11 +1,64 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
              xmlns:v="using:Ylkm.UI.Views"
              xmlns:vm="using:Ylkm.UI.ViewModels"
              xmlns:m="using:Ylkm.Core.Modell"
              x:Class="Ylkm.UI.Views.TresorView"
              x:DataType="vm:TresorViewModel"
              Focusable="True" FocusAdorner="{x:Null}">
+  <UserControl.Resources>
+    <!-- Für den Baum links und den Verzeichnisinhalt rechts -->
+      <ContextMenu x:Key="Eintragsmenue">
+        <MenuItem Command="{Binding NeuesVerzeichnisCommand}" IsVisible="{Binding !IstVirtuellGewaehlt}">
+          <MenuItem.Header>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+              <TextBlock Text="{s:T 'Neues Verzeichnis …'}" />
+              <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="{s:T 'Strg+Umschalt+N'}" />
+            </Grid>
+          </MenuItem.Header>
+        </MenuItem>
+        <MenuItem Command="{Binding NeueSchubladeCommand}" IsVisible="{Binding !IstVirtuellGewaehlt}">
+          <MenuItem.Header>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+              <TextBlock Text="{s:T 'Neue Tresorschublade …'}" />
+              <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="{s:T 'Strg+N'}" />
+            </Grid>
+          </MenuItem.Header>
+        </MenuItem>
+        <Separator IsVisible="{Binding HatGewaehlte}" />
+        <MenuItem Header="{s:T 'Bearbeiten'}" Command="{Binding BearbeitenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}" />
+        <MenuItem Command="{Binding UmbenennenCommand}" IsVisible="{Binding KannUmbenennen}">
+          <MenuItem.Header>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+              <TextBlock Text="{s:T 'Umbenennen …'}" />
+              <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="F2" />
+            </Grid>
+          </MenuItem.Header>
+        </MenuItem>
+        <MenuItem Header="{Binding FavoritText}" Command="{Binding FavoritUmschaltenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}" />
+        <MenuItem Command="{Binding KopierenCommand}" IsVisible="{Binding KannKopieren}">
+          <MenuItem.Header>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+              <TextBlock Text="{s:T 'Kopie erstellen'}" />
+              <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="{s:T 'Strg+D'}" />
+            </Grid>
+          </MenuItem.Header>
+        </MenuItem>
+        <MenuItem Header="{s:T 'Kopieren nach …'}" Command="{Binding KopierenNachCommand}" IsVisible="{Binding HatGewaehlte}" />
+        <MenuItem Header="{s:T 'Verschieben nach …'}" Command="{Binding VerschiebenNachCommand}" IsVisible="{Binding HatGewaehlte}" />
+        <MenuItem Header="{Binding LoeschenText}" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
+        <MenuItem Header="{s:T 'Mehrere auswählen'}" Command="{Binding AuswahlBeginnenCommand}" IsVisible="{Binding KannAuswahlBeginnen}" />
+        <MenuItem Header="{s:T 'Markierung aufheben'}" Command="{Binding MarkierungAufhebenCommand}" IsVisible="{Binding HatMarkierung}" />
+        <MenuItem Command="{Binding LoeschenCommand}" IsVisible="{Binding HatAuswahl}">
+          <MenuItem.Header>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+              <TextBlock Text="{s:T 'Löschen …'}" />
+              <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="{s:T 'Entf'}" />
+            </Grid>
+          </MenuItem.Header>
+        </MenuItem>
+      </ContextMenu>
+  </UserControl.Resources>
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NeueSchubladeCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NeuesVerzeichnisCommand}" />
@@ -18,33 +71,60 @@
       <Setter Property="Stretch" Value="Uniform" />
       <Setter Property="Fill" Value="{DynamicResource TreeViewItemForeground}" />
     </Style>
+    <!-- Baum und Verzeichnisinhalt zeigen dieselben Einträge. Die Einfügestelle erscheint nur dort, wo die Maus ist. -->
+    <Style Selector="Border.linie">
+      <Setter Property="Height" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource Ziellinie}" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector=":is(Control).zielt Border.linie"><Setter Property="Opacity" Value="1" /></Style>
+    <Style Selector="Border.zeile.weicht, Border.eintrag.weicht"><Setter Property="RenderTransform" Value="translateY(0px)" /></Style>
+    <Style Selector=":is(Control).zielt Border.zeile.weicht.hoch, :is(Control).zielt Border.eintrag.weicht.hoch"><Setter Property="RenderTransform" Value="translateY(-8px)" /></Style>
+    <Style Selector=":is(Control).zielt Border.zeile.weicht.runter, :is(Control).zielt Border.eintrag.weicht.runter"><Setter Property="RenderTransform" Value="translateY(8px)" /></Style>
+    <Style Selector="Border.gezogen"><Setter Property="Opacity" Value="0.5" /></Style>
+    <Style Selector="Border.klappleiste"><Setter Property="Padding" Value="12,3" /></Style>
+    <Style Selector="v|HauptView.mobil Border.klappleiste"><Setter Property="Padding" Value="12,0" /></Style>
+    <Style Selector="Border.kopf"><Setter Property="Padding" Value="16,10" /></Style>
+    <Style Selector="TextBox#Suchfeld"><Setter Property="Width" Value="300" /></Style>
+    <Style Selector=":is(Panel).rand"><Setter Property="Margin" Value="32,28" /></Style>
+    <Style Selector="Border.schmalleiste"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Border#Zurueckleiste"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- Handy: entweder Verzeichnis oder Tresorschublade -->
+    <Style Selector="v|HauptView.schmal Border.kopf"><Setter Property="Padding" Value="12,8" /></Style>
+    <Style Selector="v|HauptView.schmal TextBox#Suchfeld"><Setter Property="Width" Value="NaN" /></Style>
+    <Style Selector="v|HauptView.schmal v|TresorView.inhalt Border.kopf"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|HauptView.schmal v|TresorView.inhalt Border#Zurueckleiste"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="v|HauptView.schmal.niedrig Border.fussleiste"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|HauptView.schmal.niedrig Border.klappleiste"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|HauptView.schmal Border.schmalleiste"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="v|HauptView.schmal Panel#Inhaltsflaeche > :is(Panel).rand"><Setter Property="Margin" Value="16" /></Style>
   </UserControl.Styles>
 
   <DockPanel>
     <!-- Kopfzeile -->
-    <Border DockPanel.Dock="Top" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}"
-            BorderThickness="0,0,0,1" Padding="16,10">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" Content="Sperren" Command="{Binding SperrenCommand}" ToolTip.Tip="Strg+L" Margin="12,0,0,0" />
-        <TextBox Name="Suchfeld" DockPanel.Dock="Right" Width="300" Text="{Binding Suchtext}" PlaceholderText="Suchen (Strg+F)"
-                 MaxLength="100" ToolTip.Tip="Sucht in Namen, Bezeichnungen und nicht sensiblen Inhalten">
+    <Border DockPanel.Dock="Top" Classes="kopf" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1">
+      <v:Raster ColumnDefinitions="*,Auto,Auto,Auto" Schmal="*,Auto">
+        <TextBlock v:Raster.Ort="0,0" Name="Tresortitel" Classes="tresorname" Text="{Binding Tresorname}" FontSize="16" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <!-- Links vom Suchfeld, damit beim Erscheinen nichts verrutscht -->
+        <Button Grid.Column="1" v:Raster.Ort="2,0,2" Name="SucheBeenden" Content="{s:T 'Suche beenden'}" Classes="hervorgehoben" Click="SucheBeendenGeklickt"
+                IsVisible="{Binding HatSuche}" ToolTip.Tip="{s:T 'Suche und Ansicht zurücksetzen (Esc)'}" Margin="12,0,12,0" />
+        <TextBox Grid.Column="2" v:Raster.Ort="1,0,2" Name="Suchfeld" Text="{Binding Suchtext}" PlaceholderText="{Binding Suchhinweis}"
+                 MaxLength="100" ToolTip.Tip="{s:T 'Sucht in Namen und nicht sensiblen Inhalten'}">
           <TextBox.InnerRightContent>
             <Button Content="×" Classes="flach" Command="{Binding SucheLeerenCommand}" IsVisible="{Binding HatSuche}"
-                    Padding="8,2" Margin="2" Focusable="False" ToolTip.Tip="Suche und Ansicht zurücksetzen (Esc)" />
+                    Padding="8,2" Margin="2" Focusable="False" ToolTip.Tip="{s:T 'Suche und Ansicht zurücksetzen (Esc)'}" />
           </TextBox.InnerRightContent>
         </TextBox>
-        <!-- Links vom Suchfeld, damit beim Erscheinen nichts verrutscht -->
-        <Button Name="SucheBeenden" DockPanel.Dock="Right" Content="Suche beenden" Classes="hervorgehoben" Click="SucheBeendenGeklickt"
-                IsVisible="{Binding HatSuche}" ToolTip.Tip="Suche und Ansicht zurücksetzen (Esc)" Margin="12,0,12,0" />
-        <TextBlock Name="Tresortitel" Classes="tresorname" Text="{Binding Tresorname}" FontSize="16" VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" />
-      </DockPanel>
+        <Button Grid.Column="3" v:Raster.Ort="0,1" Content="{s:T 'Sperren'}" Command="{Binding SperrenCommand}" ToolTip.Tip="{s:T 'Strg+L'}" Margin="12,0,0,0" />
+      </v:Raster>
     </Border>
 
     <!-- Speicherfehler -->
     <Border DockPanel.Dock="Top" IsVisible="{Binding HatSpeicherfehler}" Background="{DynamicResource Warnflaeche}" Padding="16,8">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Content="Erneut speichern" Command="{Binding ErneutSpeichernCommand}" Margin="12,0,0,0" />
+        <Button DockPanel.Dock="Right" Content="{s:T 'Erneut speichern'}" Command="{Binding ErneutSpeichernCommand}" Margin="12,0,0,0" />
         <TextBlock Classes="warnung" Text="{Binding Speicherfehler}" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
@@ -57,91 +137,55 @@
       </Grid.ColumnDefinitions>
 
       <!-- Links: Tresorschubladenverzeichnis -->
-      <DockPanel Background="{DynamicResource Flaeche}">
-        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="8">
+      <DockPanel Name="Verzeichnisseite" Background="{DynamicResource Flaeche}">
+        <Border Classes="fussleiste" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="8">
           <Button Name="PapierkorbKnopf" Content="{Binding PapierkorbText}" Command="{Binding PapierkorbOeffnenCommand}"
                   Classes="flach" HorizontalAlignment="Stretch" />
         </Border>
         <!-- Unten fest, damit die Knöpfe auch bei langem Verzeichnis sichtbar bleiben -->
-        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border Classes="fussleiste" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="16,10">
           <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Content="+ Verzeichnis" Command="{Binding NeuesVerzeichnisCommand}" ToolTip.Tip="Strg+Umschalt+N"
+            <Button Content="{s:T '+ Verzeichnis'}" Command="{Binding NeuesVerzeichnisCommand}" ToolTip.Tip="{s:T 'Strg+Umschalt+N'}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-            <Button Grid.Column="1" Content="+ Schublade" Command="{Binding NeueSchubladeCommand}" ToolTip.Tip="Strg+N"
+            <Button Grid.Column="1" Content="{s:T '+ Schublade'}" Command="{Binding NeueSchubladeCommand}" ToolTip.Tip="{s:T 'Strg+N'}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
           </Grid>
         </Border>
 
         <!-- Oben fest, gilt für den ganzen Baum -->
-        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" Padding="12,3">
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" Classes="klappleiste">
           <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" IsEnabled="{Binding !HatSuche}">
             <Button Name="AufklappKnopf" Classes="flach" Padding="8,7" Command="{Binding AllesAufklappenCommand}" Focusable="False"
-                    ToolTip.Tip="Alles aufklappen (Strg+↓)" AutomationProperties.Name="Alles aufklappen">
+                    ToolTip.Tip="{s:T 'Alles aufklappen (Strg+↓)'}" AutomationProperties.Name="{s:T 'Alles aufklappen'}">
               <Path Classes="chevrons" Data="M0,1 L10,10 20,1 19,0 10,8 1,0 Z M0,11 L10,20 20,11 19,10 10,18 1,10 Z" />
             </Button>
             <Button Name="ZuklappKnopf" Classes="flach" Padding="8,7" Command="{Binding AllesZuklappenCommand}" Focusable="False"
-                    ToolTip.Tip="Alles zuklappen (Strg+↑)" AutomationProperties.Name="Alles zuklappen">
+                    ToolTip.Tip="{s:T 'Alles zuklappen (Strg+↑)'}" AutomationProperties.Name="{s:T 'Alles zuklappen'}">
               <Path Classes="chevrons" Data="M0,9 L10,0 20,9 19,10 10,2 1,10 Z M0,19 L10,10 20,19 19,20 10,12 1,20 Z" />
             </Button>
           </StackPanel>
         </Border>
 
+        <!-- Handy: ersetzt den Bereich, der sonst rechts erscheint -->
+        <Border DockPanel.Dock="Top" Classes="schmalleiste">
+          <Border IsVisible="{Binding HatMarkierung}" BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" Padding="12,8">
+            <StackPanel Spacing="8">
+              <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Markierungstext}" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Content="{s:T 'Verschieben …'}" Command="{Binding VerschiebenNachCommand}" />
+                <Button Content="{s:T 'Kopieren …'}" Command="{Binding KopierenNachCommand}" />
+                <Button Content="{s:T 'Papierkorb …'}" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
+                <Button Content="{s:T 'Fertig'}" Command="{Binding MarkierungAufhebenCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+        </Border>
+
         <Panel Name="Baumflaeche" Background="Transparent" ClipToBounds="True" Margin="0,8,0,0">
           <TextBlock Classes="neben" Margin="16" TextAlignment="Center" IsVisible="{Binding IstLeer}" IsHitTestVisible="False"
-                     Text="Noch nichts angelegt. Beginne mit einem Verzeichnis, zum Beispiel „Privat“ oder „Banken“." />
-          <TreeView Name="Baum" ItemsSource="{Binding Baum}" SelectedItem="{Binding Auswahl}" Background="Transparent" Padding="8,0"
+                     Text="{s:T 'Noch nichts angelegt. Beginne mit einem Verzeichnis, zum Beispiel „Privat“ oder „Banken“.'}" />
+          <TreeView Name="Baum" ItemsSource="{Binding Baum}" SelectedItem="{Binding Auswahl}" Background="Transparent" Padding="8,0" ContextMenu="{StaticResource Eintragsmenue}"
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <TreeView.ContextMenu>
-              <ContextMenu>
-                <MenuItem Command="{Binding NeuesVerzeichnisCommand}" IsVisible="{Binding !IstVirtuellGewaehlt}">
-                  <MenuItem.Header>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                      <TextBlock Text="Neues Verzeichnis …" />
-                      <TextBlock Grid.Column="1" Classes="neben" Text="Strg+Umschalt+N" />
-                    </Grid>
-                  </MenuItem.Header>
-                </MenuItem>
-                <MenuItem Command="{Binding NeueSchubladeCommand}" IsVisible="{Binding !IstVirtuellGewaehlt}">
-                  <MenuItem.Header>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                      <TextBlock Text="Neue Tresorschublade …" />
-                      <TextBlock Grid.Column="1" Classes="neben" Text="Strg+N" />
-                    </Grid>
-                  </MenuItem.Header>
-                </MenuItem>
-                <Separator IsVisible="{Binding HatGewaehlte}" />
-                <MenuItem Header="Bearbeiten" Command="{Binding BearbeitenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}" />
-                <MenuItem Command="{Binding UmbenennenCommand}" IsVisible="{Binding HatAuswahl}">
-                  <MenuItem.Header>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                      <TextBlock Text="Umbenennen …" />
-                      <TextBlock Grid.Column="1" Classes="neben" Text="F2" />
-                    </Grid>
-                  </MenuItem.Header>
-                </MenuItem>
-                <MenuItem Header="{Binding FavoritText}" Command="{Binding FavoritUmschaltenCommand}" IsVisible="{Binding IstSchubladeGewaehlt}" />
-                <MenuItem Command="{Binding KopierenCommand}" IsVisible="{Binding HatGewaehlte}">
-                  <MenuItem.Header>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                      <TextBlock Text="Kopie erstellen" />
-                      <TextBlock Grid.Column="1" Classes="neben" Text="Strg+D" />
-                    </Grid>
-                  </MenuItem.Header>
-                </MenuItem>
-                <MenuItem Header="Kopieren nach …" Command="{Binding KopierenNachCommand}" IsVisible="{Binding HatGewaehlte}" />
-                <MenuItem Header="Verschieben nach …" Command="{Binding VerschiebenNachCommand}" IsVisible="{Binding HatGewaehlte}" />
-                <MenuItem Header="{Binding LoeschenText}" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
-                <MenuItem Header="Markierung aufheben" Command="{Binding MarkierungAufhebenCommand}" IsVisible="{Binding HatMarkierung}" />
-                <MenuItem Command="{Binding LoeschenCommand}" IsVisible="{Binding HatAuswahl}">
-                  <MenuItem.Header>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                      <TextBlock Text="Löschen …" />
-                      <TextBlock Grid.Column="1" Classes="neben" Text="Entf" />
-                    </Grid>
-                  </MenuItem.Header>
-                </MenuItem>
-              </ContextMenu>
-            </TreeView.ContextMenu>
             <TreeView.KeyBindings>
               <KeyBinding Gesture="Ctrl+D" Command="{Binding KopierenCommand}" />
               <KeyBinding Gesture="F2" Command="{Binding UmbenennenCommand}" />
@@ -159,10 +203,11 @@
                 <Setter Property="Padding" Value="4,4" />
                 <Setter Property="CornerRadius" Value="3" />
               </Style>
+              <Style Selector="v|HauptView.mobil Border.zeile"><Setter Property="Padding" Value="4,11" /></Style>
               <Style Selector="TreeViewItem[(v|TresorView.Markiert)=True] /template/ Border#PART_LayoutRoot">
                 <Setter Property="Background" Value="{DynamicResource Auswahlflaeche}" />
               </Style>
-              <Style Selector="Border.zeile.hinein"><Setter Property="Background" Value="{DynamicResource Zielflaeche}" /></Style>
+              <Style Selector="TreeView.zielt Border.zeile.hinein"><Setter Property="Background" Value="{DynamicResource Zielflaeche}" /></Style>
               <!-- Beginnt links am Pfeil der eigenen Ebene, die Einrückung zeigt also die Zugehörigkeit -->
               <Style Selector="Border.trennlinie">
                 <Setter Property="Height" Value="1" />
@@ -174,17 +219,12 @@
               <Style Selector="Border.trennlinie.haupt"><Setter Property="Height" Value="2" /></Style>
               <!-- Eine Stufe (TreeViewItemIndent) nach links -->
               <Style Selector="Border.zeile.ausgerueckt"><Setter Property="Margin" Value="-16,0,0,0" /></Style>
-              <Style Selector="Border.linie">
-                <Setter Property="Height" Value="2" />
-                <Setter Property="Background" Value="{DynamicResource Ziellinie}" />
-                <Setter Property="IsHitTestVisible" Value="False" />
-              </Style>
             </TreeView.Styles>
             <TreeView.ItemTemplate>
               <TreeDataTemplate DataType="vm:KnotenViewModel" ItemsSource="{Binding Kinder}">
                 <Panel>
                   <Border Classes="trennlinie" Classes.haupt="{Binding IstHauptebene}" IsVisible="{Binding HatTrennlinie}" />
-                  <Border Classes="zeile" Classes.hinein="{Binding ZielHinein}" Classes.ausgerueckt="{Binding IstAusgerueckt}">
+                  <Border Classes="zeile weicht" Classes.hoch="{Binding WeichtHoch}" Classes.runter="{Binding WeichtRunter}" Classes.gezogen="{Binding IstGezogen}" Classes.hinein="{Binding ZielHinein}" Classes.ausgerueckt="{Binding IstAusgerueckt}">
                     <TextBlock Text="{Binding Name}" Classes.verzeichnis="{Binding IstVerzeichnis}" Classes.favoriten="{Binding IstFavoritenliste}" TextTrimming="CharacterEllipsis" />
                   </Border>
                   <Border Classes="linie" VerticalAlignment="Top" IsVisible="{Binding ZielDavor}" />
@@ -216,55 +256,116 @@
                     <TextBlock Text="{Binding Name}" Classes.verzeichnis="{Binding IstVerzeichnis}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="neben" FontSize="12" Text="{Binding Pfad}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                IsVisible="{Binding Pfad, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <TextBlock Classes="neben" FontSize="12" Text="{Binding Fundstelle, StringFormat='Gefunden in: {0}'}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                    <TextBlock Classes="neben" FontSize="12" Text="{Binding Fundstellentext}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                IsVisible="{Binding Fundstelle, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
           </DockPanel>
-          <!-- Name des gezogenen Elements neben dem Mauszeiger -->
-          <Canvas IsHitTestVisible="False">
-            <Border Name="Ziehschild" IsVisible="False" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Ziellinie}"
-                    BorderThickness="1" CornerRadius="4" Padding="8,4" MaxWidth="220">
-              <TextBlock Name="Ziehtext" TextTrimming="CharacterEllipsis" />
-            </Border>
-          </Canvas>
         </Panel>
       </DockPanel>
 
       <GridSplitter Name="Trennlinie" Grid.Column="1" Width="5" MinWidth="5" ResizeDirection="Columns" Background="{DynamicResource Linie}" />
 
       <!-- Rechts: Inhalt der Tresorschublade -->
-      <Panel Grid.Column="2">
-        <StackPanel IsVisible="{Binding ZeigtPlatzhalter}" Spacing="16" Margin="32" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <TextBlock Classes="neben" Text="Wähle links eine Tresorschublade aus." HorizontalAlignment="Center" />
+      <DockPanel Name="Inhaltsseite" Grid.Column="2">
+      <Border Name="Zurueckleiste" DockPanel.Dock="Top" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" Padding="4,4">
+        <Button Classes="flach" Click="ZurueckGeklickt" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Data="M8,0 L0,8 L8,16" Stroke="{DynamicResource TreeViewItemForeground}" StrokeThickness="1.5" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Tresorname}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Border>
+      <Panel Name="Inhaltsflaeche">
+        <StackPanel IsVisible="{Binding ZeigtPlatzhalter}" Spacing="16" Classes="rand" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="neben" Text="{s:T 'Wähle links eine Tresorschublade aus.'}" HorizontalAlignment="Center" />
           <TextBlock Name="Uebernahmehinweis" Classes="neben" FontSize="12" Text="{Binding Uebernahmetext}" TextAlignment="Center"
                      IsVisible="{Binding Uebernahmetext, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
-        <StackPanel Name="Markierungsbereich" IsVisible="{Binding HatMarkierung}" Margin="32,28" Spacing="16">
+        <StackPanel Name="Markierungsbereich" IsVisible="{Binding HatMarkierung}" Classes="rand" Spacing="16">
           <StackPanel Spacing="8">
             <TextBlock Classes="titel" Text="{Binding Markierungstext}" />
             <TextBlock Classes="neben" TextWrapping="Wrap" Text="{Binding Markierungshinweis}" />
           </StackPanel>
           <WrapPanel ItemSpacing="8" LineSpacing="8">
-            <Button Content="Verschieben nach …" Command="{Binding VerschiebenNachCommand}" />
-            <Button Content="Kopieren nach …" Command="{Binding KopierenNachCommand}" />
-            <Button Content="Kopien erstellen" Command="{Binding KopierenCommand}" ToolTip.Tip="Strg+D" />
-            <Button Content="In den Papierkorb …" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
-            <Button Content="Markierung aufheben" Command="{Binding MarkierungAufhebenCommand}" ToolTip.Tip="Esc" />
+            <Button Content="{s:T 'Verschieben nach …'}" Command="{Binding VerschiebenNachCommand}" />
+            <Button Content="{s:T 'Kopieren nach …'}" Command="{Binding KopierenNachCommand}" />
+            <Button Content="{s:T 'Kopien erstellen'}" Command="{Binding KopierenCommand}" ToolTip.Tip="{s:T 'Strg+D'}" />
+            <Button Content="{s:T 'In den Papierkorb …'}" Command="{Binding LoeschenCommand}" IsVisible="{Binding KannMarkierteLoeschen}" />
+            <Button Content="{s:T 'Markierung aufheben'}" Command="{Binding MarkierungAufhebenCommand}" ToolTip.Tip="{s:T 'Esc'}" />
           </WrapPanel>
         </StackPanel>
-        <StackPanel IsVisible="{Binding HatVerzeichnis}" Margin="32,28" Spacing="8">
-          <TextBlock Classes="titel verzeichnis" Classes.favoriten="{Binding IstVirtuellGewaehlt}" FontSize="20" Text="{Binding Auswahl.Name, FallbackValue=''}" />
-          <TextBlock Classes="neben" Text="{Binding AuswahlAngaben}" />
-        </StackPanel>
+        <DockPanel Name="Verzeichnisinhalt" IsVisible="{Binding HatVerzeichnis}" Classes="rand" MaxWidth="760" Background="Transparent" ContextMenu="{StaticResource Eintragsmenue}">
+          <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,16">
+            <ItemsControl Name="Pfadzeile" ItemsSource="{Binding Verzeichnispfad}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Pfadteil">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="verweis pfad" IsVisible="{Binding HatNachfolger}" ToolTip.Tip="{s:T 'Dieses Verzeichnis anzeigen'}"
+                            Command="{Binding $parent[ItemsControl].((vm:TresorViewModel)DataContext).OeffnenCommand}" CommandParameter="{Binding Knoten}">
+                      <TextBlock Classes="titel verzeichnis" Text="{Binding Knoten.Name}" />
+                    </Button>
+                    <TextBlock Classes="titel neben" FontWeight="Normal" Text=" › " IsVisible="{Binding HatNachfolger}" />
+                    <TextBlock Classes="titel verzeichnis" Classes.favoriten="{Binding Knoten.IstVirtuell}" Text="{Binding Knoten.Name}" IsVisible="{Binding IstLetzter}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Name="Verzeichnisangaben" Classes="neben" Text="{Binding AuswahlAngaben}" />
+          </StackPanel>
+          <Border Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="8" Padding="6" VerticalAlignment="Top">
+            <Panel>
+              <TextBlock Classes="neben" Margin="10,8" Text="{s:T 'Dieses Verzeichnis ist leer.'}" IsVisible="{Binding IstVerzeichnisLeer}" />
+              <ListBox Name="Inhaltsliste" ItemsSource="{Binding Auswahl.Kinder}" IsVisible="{Binding !IstVerzeichnisLeer}"
+                       Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="2,0" />
+                    <Setter Property="CornerRadius" Value="6" />
+                    <Setter Property="ToolTip.Tip" Value="{s:T 'Doppelklick zum Öffnen, Rechtsklick für weitere Funktionen'}" />
+                  </Style>
+                  <Style Selector="Border.eintrag"><Setter Property="Padding" Value="8,7" /><Setter Property="CornerRadius" Value="4" /></Style>
+                  <Style Selector="ListBox.zielt Border.eintrag.hinein"><Setter Property="Background" Value="{DynamicResource Zielflaeche}" /></Style>
+                  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+                  </Style>
+                  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource Auswahlflaeche}" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="vm:KnotenViewModel">
+                    <Panel>
+                      <Border Classes="eintrag weicht" Classes.hoch="{Binding WeichtHoch}" Classes.runter="{Binding WeichtRunter}" Classes.gezogen="{Binding IstGezogen}"
+                              Classes.hinein="{Binding ZielHinein}">
+                        <TextBlock Text="{Binding Name}" Classes.verzeichnis="{Binding IstVerzeichnis}" TextTrimming="CharacterEllipsis" />
+                      </Border>
+                      <Border Classes="linie" VerticalAlignment="Top" IsVisible="{Binding ZielDavor}" />
+                      <Border Classes="linie" VerticalAlignment="Bottom" IsVisible="{Binding ZielDanach}" />
+                    </Panel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Panel>
+          </Border>
+        </DockPanel>
         <ContentControl Content="{Binding Schublade}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
           <ContentControl.DataTemplates>
             <DataTemplate DataType="vm:SchubladeViewModel"><v:SchubladeView /></DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
       </Panel>
+      </DockPanel>
+      <!-- Name des gezogenen Elements neben dem Mauszeiger -->
+      <Canvas Grid.ColumnSpan="3" IsHitTestVisible="False" ClipToBounds="True">
+        <Border Name="Ziehschild" IsVisible="False" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Ziellinie}"
+                BorderThickness="1" CornerRadius="4" Padding="8,4" MaxWidth="220">
+          <TextBlock Name="Ziehtext" TextTrimming="CharacterEllipsis" />
+        </Border>
+      </Canvas>
     </Grid>
   </DockPanel>
 </UserControl>

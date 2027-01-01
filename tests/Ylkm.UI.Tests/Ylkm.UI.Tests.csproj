@@ -13,4 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ylkm.UI\Ylkm.UI.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\Ylkm.Austausch.Tests\Daten\argon2d.kdbx" Link="Daten\argon2d.kdbx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

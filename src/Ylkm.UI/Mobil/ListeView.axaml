@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
+             xmlns:m="using:Ylkm.UI.Mobil" xmlns:vm="using:Ylkm.UI.ViewModels" xmlns:k="using:Ylkm.Core.Modell"
+             x:Class="Ylkm.UI.Mobil.ListeView" x:DataType="m:MobilViewModel">
+  <Panel>
+  <DockPanel>
+    <Panel DockPanel.Dock="Top">
+      <!-- Verzeichnis oder Favoriten -->
+      <Border Classes="kopf" IsVisible="{Binding IstNormaleListe}" Padding="4,0">
+        <DockPanel>
+          <Button DockPanel.Dock="Left" Classes="m-symbol" Command="{Binding ZurueckGehenCommand}" IsVisible="{Binding KannZurueck}" AutomationProperties.Name="{s:T 'Zurück'}"><m:Symbol Art="zurueck" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding SeitenfunktionenCommand}" IsVisible="{Binding KannZurueck}" AutomationProperties.Name="{s:T 'Funktionen für dieses Verzeichnis'}"><m:Symbol Art="punkte" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding Haupt.SperrenCommand}" AutomationProperties.Name="{s:T 'Tresor sperren'}"><m:Symbol Art="schloss" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding SucheBeginnenCommand}" AutomationProperties.Name="{s:T 'Suchen'}"><m:Symbol Art="lupe" /></Button>
+          <StackPanel VerticalAlignment="Center" Margin="12,0,4,0">
+            <TextBlock Name="Pfadtext" Classes="m-pfad" Text="{Binding Pfad}" IsVisible="{Binding HatPfad}" TextTrimming="LeadingCharacterEllipsis" />
+            <TextBlock Name="Listentitel" Classes="m-titel" Text="{Binding Listentitel}" Foreground="{DynamicResource Verzeichnisfarbe}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <!-- Suche -->
+      <Border Classes="kopf" IsVisible="{Binding IstSuche}" Padding="4,8">
+        <Border Background="{DynamicResource Leiste}" CornerRadius="28" Margin="8,0">
+          <DockPanel>
+            <Button DockPanel.Dock="Left" Classes="m-symbol" Command="{Binding ZurueckGehenCommand}" AutomationProperties.Name="{s:T 'Suche beenden'}"><m:Symbol Art="zurueck" /></Button>
+            <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding Tresor.SucheLeerenCommand}" IsVisible="{Binding Tresor.HatSuche, FallbackValue=False}" AutomationProperties.Name="{s:T 'Eingabe löschen'}"><m:Symbol Art="schliessen" /></Button>
+            <TextBox Name="Suchfeld" Classes="m-suche" Text="{Binding Tresor.Suchtext, Mode=TwoWay, FallbackValue=''}" PlaceholderText="{s:T 'Im Tresor suchen'}" MaxLength="100" />
+          </DockPanel>
+        </Border>
+      </Border>
+      <!-- Ein Eintrag wartet darauf, verschoben zu werden -->
+      <Border Name="Verschiebeleiste" Classes="kopf" IsVisible="{Binding HatVerschiebung}" Background="{DynamicResource Behaelter}" Padding="4,0" TextElement.Foreground="{DynamicResource AufBehaelter}">
+        <DockPanel>
+          <Button DockPanel.Dock="Left" Classes="m-symbol" Command="{Binding VerschiebungBeendenCommand}" AutomationProperties.Name="{s:T 'Verschieben beenden'}"><m:Symbol Art="schliessen" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding ZielWaehlenCommand}" IsVisible="{Binding KannZielWaehlen}" AutomationProperties.Name="{s:T 'Zielverzeichnis aus einer Liste wählen'}"><m:Symbol Art="verschieben" /></Button>
+          <Button DockPanel.Dock="Right" Classes="accent" Content="{s:T 'Hierher'}" Command="{Binding HierherCommand}" IsVisible="{Binding KannHierher}" VerticalAlignment="Center" Margin="0,0,4,0" />
+          <StackPanel VerticalAlignment="Center" Margin="8,0">
+            <TextBlock FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" Text="{Binding Verschiebetitel}" />
+            <TextBlock FontSize="12" TextTrimming="CharacterEllipsis" Text="{Binding Verschiebehinweis}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <!-- Mehrere ausgewählt -->
+      <Border Classes="kopf" IsVisible="{Binding HatMarkierung}" Background="{DynamicResource Behaelter}" Padding="4,0" TextElement.Foreground="{DynamicResource AufBehaelter}">
+        <DockPanel>
+          <Button DockPanel.Dock="Left" Classes="m-symbol" Command="{Binding MarkierungBeendenCommand}" AutomationProperties.Name="{s:T 'Auswahl beenden'}"><m:Symbol Art="schliessen" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding MarkierteLoeschenCommand}" IsVisible="{Binding Tresor.KannMarkierteLoeschen, FallbackValue=False}" AutomationProperties.Name="{s:T 'In den Papierkorb'}"><m:Symbol Art="papierkorb" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding MarkierteKopierenCommand}" AutomationProperties.Name="{s:T 'Kopieren nach'}"><m:Symbol Art="kopieren" /></Button>
+          <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding MarkierteVerschiebenCommand}" AutomationProperties.Name="{s:T 'Verschieben nach'}"><m:Symbol Art="verschieben" /></Button>
+          <TextBlock Name="Auswahltext" Classes="m-titel" FontSize="20" VerticalAlignment="Center" Margin="8,0" Text="{Binding Tresor.Auswahltext, FallbackValue=''}" />
+        </DockPanel>
+      </Border>
+    </Panel>
+
+    <Panel>
+      <ScrollViewer Name="Bildlauf" IsVisible="{Binding !IstSuche}">
+        <StackPanel Margin="0,8,0,88">
+          <ItemsControl Name="Ordnerliste" ItemsSource="{Binding Verzeichnisse}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><m:Spaltenraster /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:KnotenViewModel">
+                <m:Listenknopf Classes="m-zeile eintrag" Classes.gewaehlt="{Binding IstMarkiert}" Classes.schwebt="{Binding IstGezogen}" Classes.ziel="{Binding ZielHinein}" Classes.hoch="{Binding WeichtHoch}" Classes.runter="{Binding WeichtRunter}" MinHeight="72" CommandParameter="{Binding}"
+                               Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).OeffnenCommand}"
+                               Lang="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).FunktionenCommand}">
+                  <DockPanel>
+                    <Panel DockPanel.Dock="Left" Margin="0,0,16,0">
+                      <Border Classes="m-bild ordner" IsVisible="{Binding !IstMarkiert}"><m:Symbol Art="ordner" /></Border>
+                      <Border Classes="m-bild haken" IsVisible="{Binding IstMarkiert}"><m:Symbol Art="haken" /></Border>
+                    </Panel>
+                    <m:Symbol DockPanel.Dock="Right" Art="rechts" Width="20" Height="20" Foreground="{DynamicResource Kontur}" Margin="8,0,0,0" IsVisible="{Binding !$parent[m:MobilView].((m:MobilViewModel)DataContext).HatMarkierung}" />
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Classes="m-gross verzeichnis" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="m-klein" Text="{Binding Inhaltsangabe}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DockPanel>
+                </m:Listenknopf>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Classes="m-linie" IsVisible="{Binding HatBeides}" />
+          <ItemsControl Name="Schubladenliste" ItemsSource="{Binding Schubladen}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><m:Spaltenraster /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:KnotenViewModel">
+                <m:Listenknopf Classes="m-zeile eintrag" Classes.schwebt="{Binding IstGezogen}" Classes.hoch="{Binding WeichtHoch}" Classes.runter="{Binding WeichtRunter}" CommandParameter="{Binding}"
+                               Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).OeffnenCommand}"
+                               Lang="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).FunktionenCommand}">
+                  <Classes.gewaehlt>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="IstMarkiert" /><Binding Path="IstGeoeffnet" /></MultiBinding>
+                  </Classes.gewaehlt>
+                  <DockPanel>
+                    <Panel DockPanel.Dock="Left" Margin="0,0,16,0">
+                      <Border Classes="m-bild" IsVisible="{Binding !IstMarkiert}"><m:Symbol Art="schublade" /></Border>
+                      <Border Classes="m-bild haken" IsVisible="{Binding IstMarkiert}"><m:Symbol Art="haken" /></Border>
+                    </Panel>
+                    <TextBlock Classes="m-gross" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </m:Listenknopf>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="m-klein" Margin="24,40" TextAlignment="Center" LineHeight="21" TextWrapping="Wrap" MaxWidth="420" Text="{Binding Leertext}" IsVisible="{Binding IstLeer}" />
+          <TextBlock Classes="m-klein" FontSize="12" Margin="24,20" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Uebernahmetext}"
+                     IsVisible="{Binding Uebernahmetext, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <DockPanel IsVisible="{Binding IstSuche}">
+        <TextBlock DockPanel.Dock="Top" Classes="m-klein" Margin="24,8,16,8" Text="{Binding Tresor.Suchergebnis, FallbackValue=''}" IsVisible="{Binding Tresor.HatSuche, FallbackValue=False}" />
+        <ScrollViewer>
+          <ItemsControl Name="Trefferliste" ItemsSource="{Binding Tresor.Treffer}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="k:Suchtreffer">
+                <Button Classes="m-zeile" MinHeight="64" CommandParameter="{Binding}" Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).TrefferOeffnenCommand}">
+                  <StackPanel VerticalAlignment="Center" Spacing="2" Margin="8,0">
+                    <TextBlock Classes="m-gross" Classes.verzeichnis="{Binding IstVerzeichnis}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="m-klein" Text="{Binding Pfad}" TextTrimming="CharacterEllipsis" IsVisible="{Binding Pfad, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="m-klein" Text="{Binding Fundstellentext}" TextTrimming="CharacterEllipsis" IsVisible="{Binding Fundstelle, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+  <!-- Was gerade am Finger hängt -->
+  <Canvas IsHitTestVisible="False" ClipToBounds="True">
+    <Border Name="Schwebend" IsVisible="False" Background="{DynamicResource Schwebeflaeche}" BorderBrush="{DynamicResource Ziellinie}" BorderThickness="1" CornerRadius="12" Padding="12,10" MaxWidth="300">
+      <StackPanel Orientation="Horizontal" Spacing="12"><m:Symbol Name="Schwebesymbol" Art="ordner" /><TextBlock Name="Schwebetext" Classes="m-gross" MaxWidth="230" TextTrimming="CharacterEllipsis" /></StackPanel>
+    </Border>
+  </Canvas>
+  </Panel>
+</UserControl>

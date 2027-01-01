@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Core.Modell;
 
@@ -32,20 +33,20 @@ public static class Iban
     {
         string iban = Kompakt(wert);
         if (iban.Length < 4 || !HatAnfang(iban))
-            return $"Eine IBAN beginnt mit zwei Buchstaben für das Land und zwei Ziffern, zum Beispiel {Beispiel}.";
-        if (!iban.All(char.IsAsciiLetterOrDigit)) return "Eine IBAN besteht nur aus Buchstaben und Ziffern.";
+            return F($"Eine IBAN beginnt mit zwei Buchstaben für das Land und zwei Ziffern, zum Beispiel {Beispiel}.");
+        if (!iban.All(char.IsAsciiLetterOrDigit)) return T("Eine IBAN besteht nur aus Buchstaben und Ziffern.");
 
         string land = iban[..2];
-        string eingegeben = $"eingegeben sind {iban.Length}";
+        string eingegeben = F($"eingegeben sind {iban.Length}");
         if (Stellen.TryGetValue(land, out int stellen))
         {
             if (iban.Length != stellen)
-                return $"Eine IBAN mit {land} hat {stellen} Stellen, {eingegeben}." + (land == "DE" ? $" Beispiel: {Beispiel}." : "");
+                return F($"Eine IBAN mit {land} hat {stellen} Stellen, {eingegeben}.") + (land == "DE" ? F($" Beispiel: {Beispiel}.") : "");
         }
-        else if (iban.Length is < 15 or > 34) return $"Eine IBAN hat 15 bis 34 Stellen, {eingegeben}.";
+        else if (iban.Length is < 15 or > 34) return F($"Eine IBAN hat 15 bis 34 Stellen, {eingegeben}.");
 
         // Die Prüfziffer wird in allen Ländern gleich berechnet
-        return PruefzifferStimmt(iban) ? null : "Land und Stellenzahl stimmen, aber die Prüfziffer passt nicht. Vermutlich ist eine Stelle vertippt.";
+        return PruefzifferStimmt(iban) ? null : T("Land und Stellenzahl stimmen, aber die Prüfziffer passt nicht. Vermutlich ist eine Stelle vertippt.");
     }
 
     private static bool HatAnfang(string iban) =>

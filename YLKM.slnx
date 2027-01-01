@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ylkm.Austausch/Ylkm.Austausch.csproj" />
+    <Project Path="src/Ylkm.Core/Ylkm.Core.csproj" />
+    <Project Path="src/Ylkm.Desktop/Ylkm.Desktop.csproj" />
+    <Project Path="src/Ylkm.UI/Ylkm.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ylkm.Austausch.Tests/Ylkm.Austausch.Tests.csproj" />
+    <Project Path="tests/Ylkm.Core.Tests/Ylkm.Core.Tests.csproj" />
+    <Project Path="tests/Ylkm.UI.Tests/Ylkm.UI.Tests.csproj" />
+  </Folder>
+</Solution>

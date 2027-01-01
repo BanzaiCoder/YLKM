@@ -11,10 +11,18 @@ internal sealed class GeheimerPuffer(int startgroesse = 16 * 1024) : IBufferWrit
 {
     private byte[] _daten = NeuesFeld(startgroesse);
     private int _laenge;
+    private bool _freigegeben;
 
     public static byte[] NeuesFeld(int groesse) => GC.AllocateArray<byte>(groesse, pinned: true);
 
-    public ReadOnlySpan<byte> Inhalt => _daten.AsSpan(0, _laenge);
+    public ReadOnlySpan<byte> Inhalt
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_freigegeben, this);
+            return _daten.AsSpan(0, _laenge);
+        }
+    }
 
     public void Advance(int count)
     {
@@ -48,6 +56,7 @@ internal sealed class GeheimerPuffer(int startgroesse = 16 * 1024) : IBufferWrit
 
     private void Reservieren(int zusaetzlich)
     {
+        ObjectDisposedException.ThrowIf(_freigegeben, this);
         zusaetzlich = Math.Max(zusaetzlich, 1);
         if (_daten.Length - _laenge >= zusaetzlich) return;
 
@@ -61,5 +70,6 @@ internal sealed class GeheimerPuffer(int startgroesse = 16 * 1024) : IBufferWrit
     {
         CryptographicOperations.ZeroMemory(_daten);
         _laenge = 0;
+        _freigegeben = true;
     }
 }

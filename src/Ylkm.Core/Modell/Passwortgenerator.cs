@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Core.Modell;
 
@@ -70,8 +71,8 @@ public static class Passwortgenerator
     public static string? Pruefen(Generatorvorgaben v)
     {
         var auswahl = Auswahl(v);
-        return auswahl.Count == 0 ? "Bitte mindestens eine Zeichenart auswählen."
-            : v.AusJederGruppe && v.Laenge < auswahl.Count ? $"Für ein Zeichen aus jeder Gruppe sind mindestens {auswahl.Count} Stellen nötig."
+        return auswahl.Count == 0 ? T("Bitte mindestens eine Zeichenart auswählen.")
+            : v.AusJederGruppe && v.Laenge < auswahl.Count ? F($"Für ein Zeichen aus jeder Gruppe sind mindestens {auswahl.Count} Stellen nötig.")
             : null;
     }
 

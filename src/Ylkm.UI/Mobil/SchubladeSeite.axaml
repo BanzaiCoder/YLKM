@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
+             xmlns:m="using:Ylkm.UI.Mobil" xmlns:vm="using:Ylkm.UI.ViewModels" xmlns:v="using:Ylkm.UI.Views"
+             x:Class="Ylkm.UI.Mobil.SchubladeSeite" x:DataType="m:MobilViewModel">
+  <Panel>
+    <TextBlock Classes="m-klein" Text="{s:T 'Wähle links eine Tresorschublade aus.'}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ZeigtPlatzhalter}" />
+    <ContentControl Name="Offen" Content="{Binding Offen}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:SchubladeViewModel">
+          <Panel>
+            <!-- Ansicht -->
+            <Panel IsVisible="{Binding IstAnsicht}">
+              <DockPanel>
+                <Border DockPanel.Dock="Top" Classes="kopf" Padding="4,0">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Left" Classes="m-symbol" AutomationProperties.Name="{s:T 'Zurück'}"
+                            Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).ZurueckGehenCommand}"
+                            IsVisible="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).DetailKannZurueck}"><m:Symbol Art="zurueck" /></Button>
+                    <Button DockPanel.Dock="Right" Classes="m-symbol" AutomationProperties.Name="{s:T 'Weitere Funktionen'}"
+                            Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).SchubladenfunktionenCommand}"><m:Symbol Art="punkte" /></Button>
+                    <Button DockPanel.Dock="Right" Name="Favoritenstern" Classes="m-symbol" Classes.betont="{Binding IstFavorit}" Command="{Binding FavoritUmschaltenCommand}"
+                            AutomationProperties.Name="{s:T 'Favorit'}"><m:Symbol Art="stern" Gefuellt="{Binding IstFavorit}" /></Button>
+                    <Button DockPanel.Dock="Right" Name="Sperrknopf" Classes="m-symbol" AutomationProperties.Name="{s:T 'Tresor sperren'}"
+                            Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).Haupt.SperrenCommand}"><m:Symbol Art="schloss" /></Button>
+                    <StackPanel VerticalAlignment="Center" Margin="12,0,4,0">
+                      <TextBlock Classes="m-pfad" Text="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).Schubladenpfad}" TextTrimming="LeadingCharacterEllipsis" />
+                      <TextBlock Name="Schubladenname" Classes="m-titel" FontSize="20" Text="{Binding Name}" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <ScrollViewer>
+                  <StackPanel Margin="16,8,16,96" Spacing="12" MaxWidth="900">
+                    <TextBlock Classes="m-klein" TextWrapping="Wrap" Margin="8,24" TextAlignment="Center" Text="{s:T 'Diese Tresorschublade hat noch keine Felder. Mit dem Stift legst du welche an.'}" IsVisible="{Binding IstLeer}" />
+                    <Border Classes="m-karte" Padding="0,4" IsVisible="{Binding HatFelder}">
+                      <ItemsControl ItemsSource="{Binding Felder}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><m:Spaltenraster Mindestbreite="320" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="vm:FeldViewModel">
+                            <DockPanel MinHeight="68" Margin="16,4,4,4">
+                              <Button DockPanel.Dock="Right" Classes="m-symbol betont" Command="{Binding KopierenCommand}" IsVisible="{Binding HatWert}" AutomationProperties.Name="{s:T 'Kopieren'}"><m:Symbol Art="kopieren" /></Button>
+                              <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding UmschaltenCommand}" IsVisible="{Binding KannAufdecken}" AutomationProperties.Name="{Binding Tipp}">
+                                <Panel><m:Symbol Art="auge" IsVisible="{Binding !IstAufgedeckt}" /><m:Symbol Art="augezu" IsVisible="{Binding IstAufgedeckt}" /></Panel>
+                              </Button>
+                              <Button DockPanel.Dock="Right" Classes="m-symbol" Command="{Binding OeffnenCommand}" IsVisible="{Binding KannOeffnen}" AutomationProperties.Name="{s:T 'Im Browser öffnen'}"><m:Symbol Art="oeffnen" /></Button>
+                              <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Classes="m-feldname" Text="{Binding Bezeichnung}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="m-gross wert" Text="{Binding Anzeige}" TextWrapping="Wrap" />
+                              </StackPanel>
+                            </DockPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                    <Border Classes="m-karte" Padding="16,8,4,8" IsVisible="{Binding HatNotizen}">
+                      <DockPanel MinHeight="60">
+                        <Button DockPanel.Dock="Right" Classes="m-symbol betont" Command="{Binding NotizenKopierenCommand}" AutomationProperties.Name="{s:T 'Notizen kopieren'}"><m:Symbol Art="kopieren" /></Button>
+                        <StackPanel VerticalAlignment="Center" Spacing="4">
+                          <TextBlock Classes="m-feldname" Text="{s:T 'Notizen'}" />
+                          <TextBlock Classes="m-gross" Text="{Binding Notizen}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+              <Button Name="Stift" Classes="m-fab" Command="{Binding BearbeitenCommand}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" AutomationProperties.Name="{s:T 'Bearbeiten'}"><m:Symbol Art="stift" /></Button>
+              <Border Name="Meldung" Background="{DynamicResource Meldungsflaeche}" CornerRadius="4" Padding="16,14" Margin="16,16,88,20" MaxWidth="520" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                      IsVisible="{Binding Meldung, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{Binding Meldung}" Foreground="{DynamicResource Meldungstext}" TextWrapping="Wrap" />
+              </Border>
+            </Panel>
+
+            <!-- Bearbeiten: nur die Inhalte. Titel, Typ und Reihenfolge stehen hinter den drei Punkten. -->
+            <DockPanel IsVisible="{Binding IstBearbeitung}">
+              <Border DockPanel.Dock="Top" Classes="kopf" Padding="4,0">
+                <DockPanel>
+                  <Button DockPanel.Dock="Left" Classes="m-symbol" Command="{Binding AbbrechenCommand}" AutomationProperties.Name="{s:T 'Abbrechen'}"><m:Symbol Art="schliessen" /></Button>
+                  <Button DockPanel.Dock="Right" Classes="m-symbol" AutomationProperties.Name="{s:T 'Vorlage wechseln'}"
+                          Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).SchubladenfunktionenCommand}"><m:Symbol Art="punkte" /></Button>
+                  <Button DockPanel.Dock="Right" Classes="accent" Content="{s:T 'Speichern'}" Command="{Binding SpeichernCommand}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                  <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0"><TextBlock Classes="m-titel" Text="{s:T 'Bearbeiten'}" /></Viewbox>
+                </DockPanel>
+              </Border>
+              <Border DockPanel.Dock="Top" Background="{DynamicResource Warnflaeche}" Padding="16,8" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Name="Bearbeitungsfehler" Classes="warnung" Text="{Binding Fehler}" />
+              </Border>
+              <ScrollViewer>
+                <StackPanel Margin="16,8,4,32" Spacing="16" MaxWidth="900">
+                  <StackPanel Spacing="6" Margin="0,0,12,0">
+                    <m:Umrandung Titel="{s:T 'Name der Tresorschublade'}"><TextBox Name="NameFeld" Text="{Binding NameEntwurf}" MaxLength="{Binding MaxLaenge}" /></m:Umrandung>
+                    <TextBlock Classes="m-klein" FontSize="12" Text="{Binding Angaben}" TextWrapping="Wrap" Margin="16,0" />
+                  </StackPanel>
+                  <Border Background="{DynamicResource Behaelter}" CornerRadius="12" Padding="14,12" Margin="0,0,12,0" IsVisible="{Binding Wechselhinweis, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Foreground="{DynamicResource AufBehaelter}" Text="{Binding Wechselhinweis}" TextWrapping="Wrap" />
+                  </Border>
+                  <v:Feldliste x:Name="Entwurfsliste" ItemsSource="{Binding Entwuerfe}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><m:Spaltenraster Mindestbreite="320" Abstand="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:FeldEntwurf">
+                        <Panel Classes.gezogen="{Binding IstGezogen}">
+                        <DockPanel Classes="weicht" Classes.hoch="{Binding WeichtHoch}" Classes.runter="{Binding WeichtRunter}" Background="Transparent">
+                          <!-- Antippen: Funktionen, gedrückt halten: verschieben -->
+                          <Button DockPanel.Dock="Right" Classes="m-symbol griff" VerticalAlignment="Top" Margin="0,12,0,0" AutomationProperties.Name="{s:T 'Funktionen für dieses Feld'}" CommandParameter="{Binding}"
+                                  Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).FeldfunktionenCommand}"><m:Symbol Art="punkte" /></Button>
+                          <StackPanel Spacing="4">
+                            <m:Umrandung Classes="inhalt" Titel="{Binding Bezeichnung}">
+                              <TextBox Classes="feldinhalt" IsUndoEnabled="{Binding !Sensibel}" Text="{Binding Wert}" PasswordChar="{Binding Zeichen}" AcceptsReturn="{Binding IstMehrzeilig}" TextWrapping="Wrap" MaxHeight="220">
+                                <Classes.fehlt>
+                                  <MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="IstDatumUnklar" /><Binding Path="IstBeanstandet" /></MultiBinding>
+                                </Classes.fehlt>
+                                <TextBox.InnerRightContent>
+                                  <StackPanel Orientation="Horizontal">
+                                    <Button Classes="m-symbol" Command="{Binding ErzeugenCommand}" IsVisible="{Binding KannErzeugen}" AutomationProperties.Name="{s:T 'Erzeugen'}"><m:Symbol Art="schluessel" /></Button>
+                                    <Button Classes="m-symbol" Command="{Binding SichtbarkeitUmschaltenCommand}" IsVisible="{Binding Sensibel}" AutomationProperties.Name="{s:T 'Anzeigen oder verdecken'}">
+                                      <Panel><m:Symbol Art="auge" IsVisible="{Binding !IstSichtbar}" /><m:Symbol Art="augezu" IsVisible="{Binding IstSichtbar}" /></Panel>
+                                    </Button>
+                                  </StackPanel>
+                                </TextBox.InnerRightContent>
+                              </TextBox>
+                            </m:Umrandung>
+                            <TextBlock Classes="warnung" FontSize="12" Margin="16,0" Text="{Binding Hinweis}" IsVisible="{Binding Hinweis, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </StackPanel>
+                        </DockPanel>
+                        <Border Classes="feldlinie" VerticalAlignment="Top" Margin="0,-6,0,0" IsVisible="{Binding ZielDavor}" />
+                        <Border Classes="feldlinie" VerticalAlignment="Bottom" Margin="0,0,0,-6" IsVisible="{Binding ZielDanach}" />
+                        </Panel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </v:Feldliste>
+                  <Button Classes="tonal" HorizontalAlignment="Left" Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).FeldHinzufuegenCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8"><m:Symbol Art="plus" Width="20" Height="20" /><TextBlock Text="{s:T 'Feld hinzufügen'}" VerticalAlignment="Center" /></StackPanel>
+                  </Button>
+                  <StackPanel Spacing="4" Margin="0,0,12,0">
+                    <m:Umrandung Titel="{s:T 'Notizen'}"><TextBox Name="NotizenFeld" Text="{Binding NotizenEntwurf}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="260" VerticalContentAlignment="Top" /></m:Umrandung>
+                    <TextBlock Classes="m-klein" FontSize="12" Margin="16,0" TextWrapping="Wrap" Text="{s:T 'Offen lesbar und durchsuchbar, daher keine Passwörter eintragen.'}" />
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+          </Panel>
+        </DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
+  </Panel>
+</UserControl>

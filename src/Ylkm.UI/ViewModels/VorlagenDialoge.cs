@@ -2,15 +2,17 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
 /// <summary>Übersicht aller Vorlagen.</summary>
-public sealed partial class VorlagenDialog : DialogViewModel
+public sealed partial class VorlagenDialog : DialogViewModel, IFeldsortierung
 {
+    public override bool IstSeite => true;
     private readonly TresorViewModel _tresor;
 
-    public VorlagenDialog(TresorViewModel tresor) : base("Vorlagen")
+    public VorlagenDialog(TresorViewModel tresor) : base(T("Vorlagen"))
     {
         _tresor = tresor;
         Aktualisieren();
@@ -61,6 +63,13 @@ public sealed partial class VorlagenDialog : DialogViewModel
         Aktualisieren(zeile.Vorlage.Id);
     }
 
+    public async void FeldAblegen(VerschiebbaresFeld feld, int stelle)
+    {
+        if (feld is not VorlagenZeile zeile) return;
+        await _tresor.VorlageVerschiebenAsync(zeile.Vorlage.Id, stelle);
+        Aktualisieren(zeile.Vorlage.Id);
+    }
+
     /// <param name="zuletzt">Bearbeitete Vorlage. Eine neu hinzugekommene geht vor.</param>
     private void Aktualisieren(Guid? zuletzt = null)
     {
@@ -73,12 +82,14 @@ public sealed partial class VorlagenDialog : DialogViewModel
     }
 }
 
-public sealed record VorlagenZeile(VorlagenDialog Dialog, Vorlage Vorlage, int Schubladen)
+public sealed class VorlagenZeile(VorlagenDialog dialog, Vorlage vorlage, int schubladen) : VerschiebbaresFeld
 {
+    public VorlagenDialog Dialog => dialog;
+    public Vorlage Vorlage => vorlage;
     public string Name => Vorlage.Name;
 
     public string Angaben =>
-        Schubladen == 0 ? "Noch nicht verwendet" : $"In {TresorViewModel.SchubladenText(Schubladen)} verwendet";
+        schubladen == 0 ? T("Noch nicht verwendet") : F($"In {TresorViewModel.SchubladenText(schubladen)} verwendet");
 }
 
 /// <summary>Feld einer Vorlage in Bearbeitung.</summary>
@@ -125,13 +136,14 @@ public sealed partial class VorlagenFeldEntwurf(VorlagenFeld feld, VorlageBearbe
 }
 
 /// <summary>Vorlage anlegen oder ändern.</summary>
-public sealed partial class VorlageBearbeitenDialog : DialogViewModel
+public sealed partial class VorlageBearbeitenDialog : DialogViewModel, IFeldsortierung
 {
+    public override bool IstSeite => true;
     private readonly TresorViewModel _tresor;
     private readonly Vorlage? _vorlage;
 
     /// <param name="vorlage">null für eine neue Vorlage.</param>
-    public VorlageBearbeitenDialog(TresorViewModel tresor, Vorlage? vorlage) : base(vorlage is null ? "Neue Vorlage" : "Vorlage bearbeiten")
+    public VorlageBearbeitenDialog(TresorViewModel tresor, Vorlage? vorlage) : base(vorlage is null ? T("Neue Vorlage") : T("Vorlage bearbeiten"))
     {
         _tresor = tresor;
         _vorlage = vorlage;
@@ -150,10 +162,10 @@ public sealed partial class VorlageBearbeitenDialog : DialogViewModel
     public ObservableCollection<VorlagenFeldEntwurf> Felder { get; } = [];
 
     public string Hinweis => _vorlage is null
-        ? "Die Vorlage steht danach beim Anlegen einer Tresorschublade zur Auswahl."
+        ? T("Die Vorlage steht danach beim Anlegen einer Tresorschublade zur Auswahl.")
         : _tresor.AnzahlSchubladen(_vorlage.Id) is var n && n == 0
-            ? "Zu dieser Vorlage gehört noch keine Tresorschublade."
-            : $"Zu dieser Vorlage {(n == 1 ? "gehört 1 Tresorschublade. Sie wird" : $"gehören {n} Tresorschubladen. Sie werden")} beim Speichern automatisch angepasst.";
+            ? T("Zu dieser Vorlage gehört noch keine Tresorschublade.")
+            : F($"Zu dieser Vorlage {(n == 1 ? T("gehört 1 Tresorschublade. Sie wird") : F($"gehören {n} Tresorschubladen. Sie werden"))} beim Speichern automatisch angepasst.");
 
     [ObservableProperty]
     public partial string Name { get; set; }
@@ -173,6 +185,8 @@ public sealed partial class VorlageBearbeitenDialog : DialogViewModel
         FeldZeigen?.Invoke(neu);
     }
 
+    public void FeldAblegen(VerschiebbaresFeld feld, int stelle) => VerschiebbaresFeld.Ablegen(Felder, feld, stelle);
+
     public void FeldVerschieben(VorlagenFeldEntwurf feld, int richtung)
     {
         int von = Felder.IndexOf(feld), nach = von + richtung;
@@ -184,9 +198,9 @@ public sealed partial class VorlageBearbeitenDialog : DialogViewModel
     private async Task Speichern()
     {
         foreach (var feld in Felder) feld.IstBeanstandet = feld.OhneBezeichnung;
-        Fehler = string.IsNullOrWhiteSpace(Name) ? "Bitte einen Namen für die Vorlage eingeben."
-            : Felder.Any(f => f.IstBeanstandet) ? "Bitte jedem Feld eine Bezeichnung geben oder es entfernen."
-            : Felder.Count == 0 ? "Eine Vorlage braucht mindestens ein Feld."
+        Fehler = string.IsNullOrWhiteSpace(Name) ? T("Bitte einen Namen für die Vorlage eingeben.")
+            : Felder.Any(f => f.IstBeanstandet) ? T("Bitte jedem Feld eine Bezeichnung geben oder es entfernen.")
+            : Felder.Count == 0 ? T("Eine Vorlage braucht mindestens ein Feld.")
             : null;
         if (Fehler is not null)
         {
@@ -200,6 +214,6 @@ public sealed partial class VorlageBearbeitenDialog : DialogViewModel
     [RelayCommand]
     private async Task Abbrechen()
     {
-        if (!HatAenderungen || await _tresor.VerwerfenBestaetigenAsync("Die Änderungen an der Vorlage gehen verloren.")) Schliessen();
+        if (!HatAenderungen || await _tresor.VerwerfenBestaetigenAsync(T("Die Änderungen an der Vorlage gehen verloren."))) Schliessen();
     }
 }

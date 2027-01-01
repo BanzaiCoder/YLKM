@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
+             xmlns:m="using:Ylkm.UI.Mobil" xmlns:vm="using:Ylkm.UI.ViewModels" xmlns:ui="using:Ylkm.UI"
+             x:Class="Ylkm.UI.Mobil.StartSeite" x:DataType="vm:StartViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="480" Margin="24,24" Spacing="20" VerticalAlignment="Center">
+      <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+        <Image Source="/Assets/Symbol.png" Width="40" Height="40" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <TextBlock Text="{x:Static ui:Programminfo.Name}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <TextBlock Classes="m-titel" FontSize="24" LineHeight="32" TextWrapping="Wrap" Text="{Binding Titel}" />
+        <TextBlock Classes="m-klein" FontSize="16" LineHeight="24" TextWrapping="Wrap" IsVisible="{Binding !HatPfad}" Text="{s:T 'Lege einen neuen Tresor an oder öffne eine vorhandene Tresordatei.'}" />
+        <StackPanel IsVisible="{Binding HatPfad}" Spacing="2">
+          <TextBlock Name="Tresortitel" Classes="tresorname" FontSize="18" TextWrapping="Wrap" Text="{Binding Dateiname}" />
+          <TextBlock Classes="m-klein" TextWrapping="Wrap" Text="{Binding Anzeigeort}" />
+        </StackPanel>
+      </StackPanel>
+      <Border Background="{DynamicResource Behaelter}" TextElement.Foreground="{DynamicResource AufBehaelter}" CornerRadius="12" Padding="16,12"
+              IsVisible="{Binding Hinweis, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Name="Hinweistext" Text="{Binding Hinweis}" TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Öffnen -->
+      <StackPanel IsVisible="{Binding KannOeffnen}" IsEnabled="{Binding IstBereit}" Spacing="16">
+        <m:Umrandung Titel="{s:T 'Master-Passwort'}"><TextBox Name="OeffnenPasswort" Text="{Binding Passwort}" PasswordChar="•" IsUndoEnabled="False">
+          <TextBox.InnerRightContent>
+            <StackPanel Orientation="Horizontal">
+              <ToggleButton Name="Auge" Classes="m-auge" IsChecked="{Binding #OeffnenPasswort.RevealPassword}" IsVisible="{Binding Passwort, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.Name="{s:T 'Anzeigen oder verdecken'}">
+                <Panel><m:Symbol Art="auge" IsVisible="{Binding !#OeffnenPasswort.RevealPassword}" /><m:Symbol Art="augezu" IsVisible="{Binding #OeffnenPasswort.RevealPassword}" /></Panel>
+              </ToggleButton>
+              <Button Name="Finger" Classes="m-symbol betont" Command="{Binding FingerabdruckCommand}" IsVisible="{Binding ZeigtFingerabdruck}" Focusable="False" AutomationProperties.Name="{s:T 'Mit Fingerabdruck öffnen'}"><m:Symbol Art="finger" /></Button>
+            </StackPanel>
+          </TextBox.InnerRightContent>
+        </TextBox></m:Umrandung>
+        <Button Content="{s:T 'Öffnen'}" Command="{Binding OeffnenCommand}" Classes="accent" IsDefault="{Binding KannOeffnen}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+      </StackPanel>
+
+      <!-- Anlegen -->
+      <StackPanel IsVisible="{Binding IstNeu}" IsEnabled="{Binding IstBereit}" Spacing="16">
+        <StackPanel Spacing="6">
+          <m:Umrandung Titel="{s:T 'Master-Passwort (mind. 12 Zeichen)'}"><TextBox Name="NeuPasswort" Text="{Binding Passwort}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung>
+          <ProgressBar Minimum="0" Maximum="4" Value="{Binding Stufe}" MinWidth="0" />
+          <TextBlock Name="Staerke" Classes="m-klein" MinHeight="20" TextWrapping="Wrap" Text="{Binding Staerketext}" />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <m:Umrandung Titel="{s:T 'Master-Passwort wiederholen'}"><TextBox Name="Wiederholung" Text="{Binding Wiederholung}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung>
+          <TextBlock Classes="warnung" Text="{s:T 'Die Passwörter stimmen nicht überein.'}" IsVisible="{Binding WiederholungWeichtAb}" />
+        </StackPanel>
+        <Border Background="{DynamicResource Warnflaeche}" CornerRadius="12" Padding="16,12,16,4">
+          <StackPanel Spacing="4">
+            <TextBlock TextWrapping="Wrap" LineHeight="20" Text="{s:T 'Ohne das Master-Passwort sind alle Daten im Tresor verloren. Es gibt keine Möglichkeit, es zurückzusetzen.'}" />
+            <CheckBox Content="{s:T 'Ich habe das verstanden'}" IsChecked="{Binding HinweisVerstanden}" />
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="{s:T 'Abbrechen'}" Command="{Binding AbbrechenCommand}" />
+          <Button Content="{s:T 'Tresor anlegen'}" Command="{Binding AnlegenCommand}" Classes="accent" IsDefault="{Binding IstNeu}" />
+        </StackPanel>
+      </StackPanel>
+
+      <TextBlock Name="Fehlermeldung" Classes="warnung" TextWrapping="Wrap" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
+
+      <StackPanel IsVisible="{Binding !IstNeu}" IsEnabled="{Binding IstBereit}" Spacing="12">
+        <Button Classes="tonal" Content="{s:T 'Neuer Tresor …'}" Command="{Binding NeuerTresorCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        <Button Classes="tonal" Content="{s:T 'Andere Datei öffnen …'}" Command="{Binding AndererTresorCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

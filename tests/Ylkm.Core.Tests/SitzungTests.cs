@@ -69,13 +69,21 @@ public class SitzungTests : TresorTest
     {
         NeuerTresor().Dispose();
         byte[] original = File.ReadAllBytes(Speicher.Pfad);
-        // Salt, Nonce, Inhalt, GCM-Prüfwert
-        foreach (int stelle in new[] { 24, 56, 68, 500, original.Length - 33 })
+        // Salt, verpackter Datenschlüssel und dessen Prüfwert
+        foreach (int stelle in new[] { 24, 56, 68, 100, 115 })
         {
             byte[] kaputt = [.. original];
             kaputt[stelle] ^= 1;
             File.WriteAllBytes(Speicher.Pfad, MitPruefsumme(kaputt));
             Assert.Throws<FalschesMasterpasswortException>(() => TresorSitzung.Oeffnen(Speicher, Passwort), $"Stelle {stelle}");
+        }
+        // Salt und Nonce des Speichervorgangs, Inhalt, Prüfwert: Hier stimmt das Passwort nachweislich
+        foreach (int stelle in new[] { 116, 148, 160, 500, original.Length - 33 })
+        {
+            byte[] kaputt = [.. original];
+            kaputt[stelle] ^= 1;
+            File.WriteAllBytes(Speicher.Pfad, MitPruefsumme(kaputt));
+            Assert.Throws<TresorBeschaedigtException>(() => TresorSitzung.Oeffnen(Speicher, Passwort), $"Stelle {stelle}");
         }
     }
 
@@ -84,10 +92,13 @@ public class SitzungTests : TresorTest
     {
         NeuerTresor().Dispose();
         byte[] datei = File.ReadAllBytes(Speicher.Pfad);
-        byte[] schluessel = Schluesselableitung.Ableiten(Passwort, datei[24..56], Schnell);
+        byte[] abgeleitet = Schluesselableitung.Ableiten(Passwort, datei[24..56], Schnell);
+        var kopf = Tresorformat.KopfLesen(datei);
+        byte[] schluessel = Tresorformat.Auspacken(kopf, abgeleitet);
         Assert.That(() => Tresorformat.Entschluesseln(datei, schluessel), Throws.Nothing);
         datei[16] ^= 4; // Iterationen: Der richtige Schlüssel allein reicht dann nicht mehr
-        Assert.Throws<FalschesMasterpasswortException>(() => Tresorformat.Entschluesseln(datei, schluessel));
+        Assert.Throws<System.Security.Cryptography.AuthenticationTagMismatchException>(() => Tresorformat.Entschluesseln(datei, schluessel));
+        Assert.Throws<FalschesMasterpasswortException>(() => Tresorformat.Auspacken(kopf with { Kdf = kopf.Kdf with { Iterationen = 5 } }, abgeleitet));
     }
 
     [Test]
@@ -118,7 +129,7 @@ public class SitzungTests : TresorTest
     {
         NeuerTresor().Dispose();
         byte[] datei = File.ReadAllBytes(Speicher.Pfad);
-        datei[8] = 2;
+        datei[8] = 3;
         File.WriteAllBytes(Speicher.Pfad, datei);
         Assert.Throws<TresorVersionException>(() => TresorSitzung.Oeffnen(Speicher, Passwort));
     }

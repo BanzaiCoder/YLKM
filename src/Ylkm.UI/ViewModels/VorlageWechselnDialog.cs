@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -19,14 +20,14 @@ public sealed partial class WechselZeile : ObservableObject
         _vorschlag = vorschlag;
         // Sensibles nicht in die Notizen: die sind offen lesbar und werden durchsucht
         Ziele = [.. neu.Felder.Select(f => new Zielwahl(new Feldziel(Zielart.Vorlagenfeld, f), f.Bezeichnung)),
-            .. vorschlag.Bisher.Sensibel ? Array.Empty<Zielwahl>() : [new Zielwahl(new Feldziel(Zielart.Notizen), vorschlag.AusNotizen is null ? "In die Notizen" : "In den Notizen lassen")],
-            new Zielwahl(new Feldziel(Zielart.EigenesFeld), "Als eigenes Feld behalten")];
+            .. vorschlag.Bisher.Sensibel ? Array.Empty<Zielwahl>() : [new Zielwahl(new Feldziel(Zielart.Notizen), vorschlag.AusNotizen is null ? T("In die Notizen") : T("In den Notizen lassen"))],
+            new Zielwahl(new Feldziel(Zielart.EigenesFeld), T("Als eigenes Feld behalten"))];
         Ziel = Ziele.Single(z => z.Ziel == vorschlag.Ziel);
     }
 
     public Feld Bisher => _vorschlag.Bisher;
     public bool IstAusNotizen => _vorschlag.AusNotizen is not null;
-    public string Bezeichnung => string.IsNullOrWhiteSpace(Bisher.Bezeichnung) ? "(ohne Bezeichnung)" : Bisher.Bezeichnung;
+    public string Bezeichnung => string.IsNullOrWhiteSpace(Bisher.Bezeichnung) ? T("(ohne Bezeichnung)") : Bisher.Bezeichnung;
     public string Inhalt => Bisher.Sensibel ? FeldViewModel.Verdeckt : Bisher.Wert.ReplaceLineEndings(" ");
     public IReadOnlyList<Zielwahl> Ziele { get; }
 
@@ -51,15 +52,15 @@ public sealed partial class WechselZeile : ObservableObject
         bool vorschlag = Ziel.Ziel == _vorschlag.Ziel;
         string? unpassend = Ziel.Ziel.Feld is { } feld ? Feldpruefung.Pruefen(feld.Typ, Bisher.Wert) : null;
         IstDoppelt = doppelt;
-        Hinweis = doppelt ? "Dieses Feld ist mehrfach belegt. Bitte ein anderes wählen."
-            : unpassend is not null ? $"Inhalt passt vielleicht nicht zum Feldtyp „{Ziel.Ziel.Feld!.Typ.Anzeigename()}“."
+        Hinweis = doppelt ? T("Dieses Feld ist mehrfach belegt. Bitte ein anderes wählen.")
+            : unpassend is not null ? F($"Inhalt passt vielleicht nicht zum Feldtyp „{Ziel.Ziel.Feld!.Typ.Anzeigename()}“.")
             : !vorschlag ? ""
             : _vorschlag.Uebereinstimmung switch
             {
-                Uebereinstimmung.Vermutet when IstAusNotizen => "Steht bisher in den Notizen. Bitte prüfen, ob es hierher gehört.",
+                Uebereinstimmung.Vermutet when IstAusNotizen => T("Steht bisher in den Notizen. Bitte prüfen, ob es hierher gehört."),
                 Uebereinstimmung.Genau => "",
-                Uebereinstimmung.Vermutet => "Andere Bezeichnung. Bitte prüfen, ob es passt.",
-                _ => Bisher.Sensibel ? "Kein passendes Feld. Bleibt als eigenes, verdecktes Feld erhalten." : "Kein passendes Feld gefunden.",
+                Uebereinstimmung.Vermutet => T("Andere Bezeichnung. Bitte prüfen, ob es passt."),
+                _ => Bisher.Sensibel ? T("Kein passendes Feld. Bleibt als eigenes, verdecktes Feld erhalten.") : T("Kein passendes Feld gefunden."),
             };
         IstZuPruefen = !doppelt && Hinweis.Length > 0;
     }
@@ -70,13 +71,14 @@ public sealed partial class WechselZeile : ObservableObject
 /// <summary>Neue Vorlage für eine Tresorschublade wählen und die Zuordnung der Inhalte prüfen.</summary>
 public sealed partial class VorlageWechselnDialog : DialogViewModel
 {
+    public override bool IstSeite => true;
     private readonly IReadOnlyList<Feld> _felder;
     private readonly string _notizen;
     private readonly IReadOnlyList<Notizherkunft>? _herkunft;
     private bool _baut;
 
     public VorlageWechselnDialog(IReadOnlyList<Vorlage> vorlagen, IReadOnlyList<Feld> felder, string notizen = "",
-        IReadOnlyList<Notizherkunft>? herkunft = null) : base("Vorlage wechseln")
+        IReadOnlyList<Notizherkunft>? herkunft = null) : base(T("Vorlage wechseln"))
     {
         Vorlagen = vorlagen;
         _felder = felder;
@@ -121,10 +123,10 @@ public sealed partial class VorlageWechselnDialog : DialogViewModel
         IstMoeglich = !Zeilen.Any(z => z.IstDoppelt);
 
         int pruefen = Zeilen.Count(z => z.IstZuPruefen || z.IstDoppelt);
-        Zusammenfassung = Zeilen.Count == 0 ? "Es sind noch keine Inhalte eingetragen, die zugeordnet werden müssten."
-            : pruefen == 0 ? "Alle Inhalte sind zugeordnet."
-            : pruefen == 1 ? "1 Inhalt solltest du prüfen. Er ist farbig markiert."
-            : $"{pruefen} Inhalte solltest du prüfen. Sie sind farbig markiert.";
+        Zusammenfassung = Zeilen.Count == 0 ? T("Es sind noch keine Inhalte eingetragen, die zugeordnet werden müssten.")
+            : pruefen == 0 ? T("Alle Inhalte sind zugeordnet.")
+            : pruefen == 1 ? T("1 Inhalt solltest du prüfen. Er ist farbig markiert.")
+            : F($"{pruefen} Inhalte solltest du prüfen. Sie sind farbig markiert.");
     }
 
     [RelayCommand(CanExecute = nameof(IstMoeglich))]

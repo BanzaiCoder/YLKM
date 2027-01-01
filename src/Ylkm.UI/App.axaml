@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="using:Ylkm.UI.Views"
              x:Class="Ylkm.UI.App"
              Name="Your Local Key Manager"
              RequestedThemeVariant="Default">
@@ -192,6 +193,23 @@
         <ColorPaletteResources x:Key="Dark" Accent="#0F6CBD" />
       </FluentTheme.Palettes>
     </FluentTheme>
+    <!-- Tastatur unter Android: nichts aus dem Tresor lernen oder vorschlagen -->
+    <Style Selector="TextBox"><Setter Property="TextInputOptions.IsSensitive" Value="True" /></Style>
+    <Style Selector="TextBox.revealPasswordButton"><Setter Property="TextInputOptions.ContentType" Value="Password" /></Style>
+    <!-- Bedienung mit dem Finger: größere Flächen, keine Tastenkürzel -->
+    <Style Selector="v|HauptView.mobil TextBlock.kuerzel"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|HauptView.mobil Button"><Setter Property="MinHeight" Value="42" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="v|HauptView.mobil TextBox"><Setter Property="MinHeight" Value="42" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="v|HauptView.mobil TextBox[AcceptsReturn=True]"><Setter Property="VerticalContentAlignment" Value="Top" /></Style>
+    <Style Selector="v|HauptView.mobil TextBox Button"><Setter Property="MinHeight" Value="0" /></Style>
+    <Style Selector="v|HauptView.mobil Button.verweis"><Setter Property="MinHeight" Value="32" /></Style>
+    <Style Selector="v|HauptView.mobil ToggleButton.zeichen"><Setter Property="MinHeight" Value="42" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="v|HauptView.mobil DropDownButton"><Setter Property="MinHeight" Value="42" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="v|HauptView.mobil ComboBox"><Setter Property="MinHeight" Value="42" /></Style>
+    <Style Selector="v|HauptView.mobil ComboBoxItem"><Setter Property="MinHeight" Value="44" /></Style>
+    <Style Selector="v|HauptView.mobil ListBoxItem"><Setter Property="MinHeight" Value="46" /></Style>
+    <Style Selector="v|HauptView.mobil ListBox.text ListBoxItem"><Setter Property="MinHeight" Value="17" /></Style>
+    <Style Selector="v|HauptView.mobil MenuItem"><Setter Property="MinHeight" Value="44" /></Style>
     <Style Selector="TextBlock.neben">
       <Setter Property="Foreground" Value="{DynamicResource Nebentext}" />
       <Setter Property="TextWrapping" Value="Wrap" />
@@ -200,6 +218,14 @@
       <Setter Property="Foreground" Value="{DynamicResource Warnung}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style Selector="TextBlock.achtung">
+      <Setter Property="Foreground" Value="{DynamicResource Achtung}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.blau">
+      <Setter Property="Foreground" Value="{DynamicResource Ziellinie}" />
+    </Style>
+    <Style Selector="TextBlock.kraeftig"><Setter Property="FontWeight" Value="Bold" /></Style>
     <Style Selector="TextBlock.titel">
       <Setter Property="FontSize" Value="20" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -256,6 +282,40 @@
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="6,5" />
       <Setter Property="Margin" Value="0,0,12,0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <!-- Punkte am linken Rand: Hier lässt sich das Feld mit der Maus greifen -->
+    <Style Selector="Border.griff">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="SizeNorthSouth" />
+      <Setter Property="Child">
+        <Template>
+          <Path Width="8" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource Baumlinie}"
+                Data="M0,0h2v2h-2z M6,0h2v2h-2z M0,6h2v2h-2z M6,6h2v2h-2z M0,12h2v2h-2z M6,12h2v2h-2z" />
+        </Template>
+      </Setter>
+    </Style>
+    <Style Selector="v|HauptView.mobil Border.griff"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Border.feldlinie">
+      <Setter Property="Height" Value="3" />
+      <Setter Property="CornerRadius" Value="1.5" />
+      <Setter Property="Background" Value="{DynamicResource Ziellinie}" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <!-- Beim Ziehen rücken die beiden Nachbarn der Einfügestelle auseinander und danach wieder zusammen -->
+    <Style Selector=":is(Control).weicht">
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+      <Setter Property="Transitions">
+        <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector=":is(Control).weicht.hoch"><Setter Property="RenderTransform" Value="translateY(-8px)" /></Style>
+    <Style Selector=":is(Control).weicht.runter"><Setter Property="RenderTransform" Value="translateY(8px)" /></Style>
+    <Style Selector="Panel.gezogen"><Setter Property="Opacity" Value="0.5" /></Style>
+    <!-- Das eigentliche Inhaltsfeld, im Unterschied zu Titel und Typ -->
+    <Style Selector="TextBox.feldinhalt /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ziellinie}" />
     </Style>
     <!-- Zuletzt mit den Pfeilen verschobenes Feld -->
     <Style Selector="Border.verschoben">

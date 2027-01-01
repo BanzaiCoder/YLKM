@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net.Mail;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Core.Modell;
 
@@ -17,31 +18,35 @@ public static class Feldpruefung
         return typ switch
         {
             Feldtyp.Zahl when !decimal.TryParse(w, NumberStyles.Number, Deutsch, out _) =>
-                "Das ist keine gültige Zahl.",
+                T("Das ist keine gültige Zahl."),
             Feldtyp.Pin when !w.All(char.IsAsciiDigit) =>
-                "Eine PIN besteht normalerweise nur aus Ziffern.",
+                T("Eine PIN besteht normalerweise nur aus Ziffern."),
             Feldtyp.Postleitzahl when !(w.Length is >= 3 and <= 10 && w.All(z => char.IsAsciiLetterOrDigit(z) || z is ' ' or '-')) =>
-                "Das sieht nicht wie eine Postleitzahl aus.",
+                T("Das sieht nicht wie eine Postleitzahl aus."),
             Feldtyp.Webadresse when !IstWebadresse(WebadresseErgaenzen(w)) =>
-                "Das sieht nicht wie eine Webadresse aus.",
+                T("Das sieht nicht wie eine Webadresse aus."),
             Feldtyp.Email when !(MailAddress.TryCreate(w, out var adresse) && adresse.Address == w) =>
-                "Das sieht nicht wie eine E-Mail-Adresse aus.",
+                T("Das sieht nicht wie eine E-Mail-Adresse aus."),
             Feldtyp.Telefonnummer when !(w.Count(char.IsAsciiDigit) >= 3 && w.All(z => char.IsAsciiDigit(z) || " +-/().".Contains(z))) =>
-                "Das sieht nicht wie eine Telefonnummer aus.",
-            Feldtyp.Datum when !DateTime.TryParseExact(w, ["d.M.yyyy", "yyyy-MM-dd"], CultureInfo.InvariantCulture, DateTimeStyles.None, out _) =>
-                "Bitte das Datum als TT.MM.JJJJ eingeben.",
+                T("Das sieht nicht wie eine Telefonnummer aus."),
+            Feldtyp.Datum => Datumseingabe.Pruefen(w),
             Feldtyp.Iban => Iban.Pruefen(w),
-            Feldtyp.Kreditkartennummer when !IstKartennummer(w) =>
-                "Die Kartennummer ist nicht plausibel. Bitte auf Tippfehler prüfen.",
+            Feldtyp.MacAdresse => MacAdresse.Pruefen(w),
+            Feldtyp.Bic => Bic.Pruefen(w),
+            Feldtyp.Kreditkartennummer => Kartennummer.Pruefen(w),
             _ => null,
         };
     }
 
-    /// <summary>Bringt Webadressen und IBANs in die übliche Schreibweise. Alles andere bleibt, wie es ist.</summary>
+    /// <summary>Bringt Webadressen, Datum, IBAN, BIC, MAC-Adressen und Kartennummern in die übliche Schreibweise. Alles andere bleibt, wie es ist.</summary>
     public static string Vereinheitlichen(Feldtyp typ, string wert) => typ switch
     {
         Feldtyp.Webadresse => WebadresseErgaenzen(wert),
         Feldtyp.Iban => Iban.Vereinheitlichen(wert),
+        Feldtyp.MacAdresse => MacAdresse.Vereinheitlichen(wert),
+        Feldtyp.Bic => Bic.Vereinheitlichen(wert),
+        Feldtyp.Kreditkartennummer => Kartennummer.Vereinheitlichen(wert),
+        Feldtyp.Datum => Datumseingabe.Vereinheitlichen(wert),
         _ => wert,
     };
 
@@ -69,19 +74,4 @@ public static class Feldpruefung
         Uri.TryCreate(wert.Trim(), UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
         && uri.Host.Length > 0;
-
-    private static bool IstKartennummer(string wert)
-    {
-        string nummer = wert.Replace(" ", "").Replace("-", "");
-        if (nummer.Length is < 12 or > 19 || !nummer.All(char.IsAsciiDigit)) return false;
-
-        int summe = 0;
-        for (int i = 0; i < nummer.Length; i++)
-        {
-            int ziffer = nummer[^(i + 1)] - '0';
-            if (i % 2 == 1 && (ziffer *= 2) > 9) ziffer -= 9;
-            summe += ziffer;
-        }
-        return summe % 10 == 0;
-    }
 }

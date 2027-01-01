@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ylkm.Core.Tests" />
+    <InternalsVisibleTo Include="Ylkm.UI.Tests" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Daten\*.txt" LogicalName="%(Filename)%(Extension)" />

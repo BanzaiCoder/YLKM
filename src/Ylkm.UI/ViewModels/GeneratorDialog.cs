@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
 using Ylkm.UI.Dienste;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -10,47 +11,48 @@ public sealed record Generatorprofil(string Name, int Laenge, Zeichengruppen Gru
 {
     private const Zeichengruppen Buchstaben = Zeichengruppen.Kleinbuchstaben | Zeichengruppen.Grossbuchstaben;
 
-    public static readonly Generatorprofil Standard = new("Standard", 20, Zeichengruppen.Alle);
-    public static readonly Generatorprofil Pin = new("PIN", 6, Zeichengruppen.Ziffern, OhneVerwechselbare: false);
+    public static Generatorprofil Standard => new(T("Standard"), 20, Zeichengruppen.Alle);
+    public static Generatorprofil Pin => new("PIN", 6, Zeichengruppen.Ziffern, OhneVerwechselbare: false);
 
-    public static IReadOnlyList<Generatorprofil> Alle { get; } =
+    public static IReadOnlyList<Generatorprofil> Alle =>
     [
         Standard,
-        new("Besonders stark", 40, Zeichengruppen.Alle, OhneVerwechselbare: false),
-        new("Zum Abtippen", 16, Buchstaben | Zeichengruppen.Ziffern),
+        new(T("Besonders stark"), 40, Zeichengruppen.Alle, OhneVerwechselbare: false),
+        new(T("Zum Abtippen"), 16, Buchstaben | Zeichengruppen.Ziffern),
         Pin,
-        new("Hexadezimal", 64, Zeichengruppen.Keine, OhneVerwechselbare: false, "0123456789abcdef"),
+        new(T("Hexadezimal"), 64, Zeichengruppen.Keine, OhneVerwechselbare: false, "0123456789abcdef"),
     ];
 }
 
 public sealed record SchreibweiseWahl(Schreibweise Art, string Name)
 {
-    public static IReadOnlyList<SchreibweiseWahl> Alle { get; } =
+    public static IReadOnlyList<SchreibweiseWahl> Alle =>
     [
-        new(Schreibweise.Klein, "alles klein"), new(Schreibweise.GrosserAnfang, "Wortanfang Groß"), new(Schreibweise.Gross, "ALLES GROSS"),
+        new(Schreibweise.Klein, T("alles klein")), new(Schreibweise.GrosserAnfang, T("Wortanfang Groß")), new(Schreibweise.Gross, T("ALLES GROSS")),
     ];
 }
 
 public sealed record WortschatzWahl(Wortschatz Art, string Name, string Erklaerung)
 {
-    public static IReadOnlyList<WortschatzWahl> Alle { get; } =
+    public static IReadOnlyList<WortschatzWahl> Alle =>
     [
-        new(Wortschatz.Deutsch, "Deutsch", "Zufällige Wörter aus einer Liste mit 7.776 deutschen Wörtern, ohne Umlaute."),
-        new(Wortschatz.Englisch, "Englisch", "Zufällige Wörter aus einer Liste mit 7.772 englischen Wörtern."),
-        new(Wortschatz.SprachMix, "Sprach-Mix DE/EN", "Deutsche und englische Wörter gemischt, beide Sprachen kommen vor."),
-        new(Wortschatz.Aussprechbar, "Aussprechbar", "Kleine, meist unsinnige Sätze. Sie lassen sich leicht merken, brauchen für die gleiche Stärke aber mehr Wörter."),
+        new(Wortschatz.Deutsch, T("Deutsch"), T("Zufällige Wörter aus einer Liste mit 7.776 deutschen Wörtern, ohne Umlaute.")),
+        new(Wortschatz.Englisch, T("Englisch"), T("Zufällige Wörter aus einer Liste mit 7.772 englischen Wörtern.")),
+        new(Wortschatz.SprachMix, T("Sprach-Mix DE/EN"), T("Deutsche und englische Wörter gemischt, beide Sprachen kommen vor.")),
+        new(Wortschatz.Aussprechbar, T("Aussprechbar"), T("Kleine, meist unsinnige Sätze. Sie lassen sich leicht merken, brauchen für die gleiche Stärke aber mehr Wörter.")),
     ];
 }
 
 /// <summary>Erzeugt ein zufälliges Passwort, eine PIN oder eine Passphrase.</summary>
 public sealed partial class GeneratorDialog : DialogViewModel
 {
+    public override bool IstSeite => true;
     private readonly Kopierdienst _ablage;
     private bool _stellt;
 
     /// <param name="fuerFeld">Für ein Feld in Bearbeitung mit „Übernehmen“, sonst als Werkzeug mit „Kopieren“.</param>
     public GeneratorDialog(Kopierdienst ablage, bool fuerFeld = false, bool pin = false)
-        : base(!fuerFeld ? "Passwortgenerator" : pin ? "PIN erzeugen" : "Passwort erzeugen")
+        : base(!fuerFeld ? T("Passwortgenerator") : pin ? T("PIN erzeugen") : T("Passwort erzeugen"))
     {
         _ablage = ablage;
         FuerFeld = fuerFeld;
@@ -271,6 +273,12 @@ public sealed partial class GeneratorDialog : DialogViewModel
     partial void OnSchreibweiseChanged(SchreibweiseWahl value) => Erzeugen();
     partial void OnMitZahlChanged(bool value) => Erzeugen();
 
+    public override void Bereinigen()
+    {
+        Vorschau = "";
+        Ergebnis = null;
+    }
+
     // ---- Ergebnis ----
 
     [ObservableProperty]
@@ -300,6 +308,12 @@ public sealed partial class GeneratorDialog : DialogViewModel
     public partial string? Meldung { get; private set; }
 
     [RelayCommand]
+    private void VerdeckenUmschalten() => IstVerdeckt = !IstVerdeckt;
+
+    [RelayCommand]
+    private void ArtWaehlen(int reiter) => Reiter = reiter;
+
+    [RelayCommand]
     private void Erzeugen()
     {
         if (_stellt) return;
@@ -322,10 +336,10 @@ public sealed partial class GeneratorDialog : DialogViewModel
             Vorschau = Passwortgenerator.Erzeugen(vorgaben);
             Bits = Passwortgenerator.Bits(vorgaben);
         }
-        string guete = IstSchwach ? "Schwach" : IstMittel ? "Mittel" : Bits < 100 ? "Gut" : "Sehr gut";
+        string guete = IstSchwach ? T("Schwach") : IstMittel ? T("Mittel") : Bits < 100 ? T("Gut") : T("Sehr gut");
         Angaben = !IstPassphrase && Gruppen == Zeichengruppen.Ziffern && Laenge <= 8
-            ? "Nur für PINs geeignet, bei denen Fehlversuche begrenzt sind."
-            : $"{guete}, rund {Bits:0} Bit bei {Vorschau.Length} Zeichen";
+            ? T("Nur für PINs geeignet, bei denen Fehlversuche begrenzt sind.")
+            : F($"{guete}, rund {Bits:0} Bit bei {Vorschau.Length} Zeichen");
     }
 
     private bool HatVorschau => Vorschau.Length > 0;
@@ -340,6 +354,6 @@ public sealed partial class GeneratorDialog : DialogViewModel
     [RelayCommand(CanExecute = nameof(HatVorschau))]
     private async Task Kopieren() =>
         Meldung = await _ablage.KopierenAsync(Vorschau, sensibel: true)
-            ? $"Kopiert. Wird in {_ablage.LoeschenNach.TotalSeconds:0} Sekunden aus der Zwischenablage gelöscht."
-            : "Kopieren nicht möglich. Ein anderes Programm blockiert die Zwischenablage.";
+            ? F($"Kopiert. Wird in {_ablage.LoeschenNach.TotalSeconds:0} Sekunden aus der Zwischenablage gelöscht.")
+            : T("Kopieren nicht möglich. Ein anderes Programm blockiert die Zwischenablage.");
 }

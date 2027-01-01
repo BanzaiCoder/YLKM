@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core;
 using Ylkm.Core.Modell;
 using Ylkm.Core.Speicherung;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -16,7 +17,7 @@ public sealed partial class StartViewModel : ObservableObject
     {
         _haupt = haupt;
         IstNeu = neu;
-        if (neu || File.Exists(pfad)) Pfad = pfad;
+        if (neu || haupt.Dateien.Vorhanden(pfad)) Pfad = pfad;
     }
 
     public IAsyncRelayCommand NeuerTresorCommand => _haupt.NeuerTresorCommand;
@@ -53,8 +54,9 @@ public sealed partial class StartViewModel : ObservableObject
     public bool IstBereit => !Arbeitet;
     public bool HatPfad => Pfad is not null;
     public bool KannOeffnen => HatPfad && !IstNeu;
-    public string? Dateiname => Path.GetFileNameWithoutExtension(Pfad);
-    public string Titel => IstNeu ? "Neuen Tresor anlegen" : HatPfad ? "Tresor öffnen" : "Willkommen";
+    public string? Dateiname => Pfad is null ? null : _haupt.Dateien.Tresorname(Pfad);
+    public string? Anzeigeort => Pfad is null ? null : _haupt.Dateien.Anzeigeort(Pfad);
+    public string Titel => IstNeu ? T("Neuen Tresor anlegen") : HatPfad ? T("Tresor öffnen") : T("Willkommen");
 
     public int Stufe => (int)Passwortbewertung.Bewerten(Passwort);
 
@@ -62,11 +64,11 @@ public sealed partial class StartViewModel : ObservableObject
 
     public static string TextZurStaerke(string passwort) => passwort.Length == 0 ? "" : Passwortbewertung.Bewerten(passwort) switch
     {
-        Staerke.ZuKurz => $"Noch zu kurz: {passwort.Length} von mindestens {TresorSitzung.MindestlaengeMasterpasswort} Zeichen",
-        Staerke.Schwach => "Schwach: leicht zu erraten",
-        Staerke.Mittel => "Mittel: besser länger wählen",
-        Staerke.Gut => "Gut",
-        _ => "Sehr gut",
+        Staerke.ZuKurz => F($"Noch zu kurz: {passwort.Length} von mindestens {TresorSitzung.MindestlaengeMasterpasswort} Zeichen"),
+        Staerke.Schwach => T("Schwach: leicht zu erraten"),
+        Staerke.Mittel => T("Mittel: besser länger wählen"),
+        Staerke.Gut => T("Gut"),
+        _ => T("Sehr gut"),
     };
 
     public bool WiederholungWeichtAb => Wiederholung.Length > 0 && Wiederholung != Passwort;
@@ -78,12 +80,54 @@ public sealed partial class StartViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Abbrechen() => _haupt.StartAnzeigen();
+    private void Abbrechen()
+    {
+        if (IstNeu && Pfad is not null) _haupt.Dateien.NeuenVerwerfen(Pfad);
+        _haupt.StartAnzeigen();
+    }
+
+    /// <summary>Halb eingetippte Passwörter bleiben nicht stehen.</summary>
+    public void BeiSperre(bool verwerfen)
+    {
+        Passwort = Wiederholung = "";
+        if (verwerfen) Abbrechen();
+    }
 
     private bool OeffnenMoeglich => KannOeffnen && IstBereit && Passwort.Length > 0;
 
     [RelayCommand(CanExecute = nameof(OeffnenMoeglich))]
     private Task Oeffnen() => AusfuehrenAsync(TresorSitzung.Oeffnen);
+
+    /// <summary>Nur wenn für diesen Tresor eingeschaltet, sonst bleibt die Ansicht wie sie ist.</summary>
+    public bool ZeigtFingerabdruck => KannOeffnen && _haupt.Fingerabdruck is { Verfuegbar: true } finger && finger.Eingerichtet(Pfad!);
+
+    [RelayCommand]
+    private async Task Fingerabdruck()
+    {
+        if (!ZeigtFingerabdruck || !IstBereit) return;
+        Fehler = null;
+        byte[]? schluessel = null;
+        try
+        {
+            schluessel = await _haupt.Fingerabdruck!.LesenAsync(Pfad!);
+            if (schluessel is null || _haupt.Inhalt != this) return;
+            Arbeitet = true;
+            var sitzung = await _haupt.ImHintergrundAsync(() => TresorSitzung.Oeffnen(_haupt.Dateien.Speicher(Pfad!), schluessel));
+            _haupt.TresorAnzeigen(sitzung, Pfad!);
+        }
+        catch (Exception e) when (HauptViewModel.Fehlertext(e) is not null)
+        {
+            if (e is SchluesselVeraltetException) _haupt.Fingerabdruck!.Entfernen(Pfad!);
+            Fehler = HauptViewModel.Fehlertext(e);
+        }
+        finally
+        {
+            if (schluessel is not null) System.Security.Cryptography.CryptographicOperations.ZeroMemory(schluessel);
+            Arbeitet = false;
+            Passwort = "";
+            OnPropertyChanged(nameof(ZeigtFingerabdruck));
+        }
+    }
 
     private bool AnlegenMoeglich => IstNeu && HatPfad && IstBereit && HinweisVerstanden && Wiederholung == Passwort
         && Passwortbewertung.Bewerten(Passwort) != Staerke.ZuKurz;
@@ -105,7 +149,7 @@ public sealed partial class StartViewModel : ObservableObject
         try
         {
             // Die Schlüsselableitung dauert absichtlich spürbar und würde sonst das Fenster blockieren.
-            var sitzung = await _haupt.ImHintergrundAsync(() => aktion(new DateiSpeicher(pfad), passwort));
+            var sitzung = await _haupt.ImHintergrundAsync(() => aktion(_haupt.Dateien.Speicher(pfad), passwort));
             _haupt.TresorAnzeigen(sitzung, pfad);
         }
         catch (Exception e) when (HauptViewModel.Fehlertext(e) is not null)

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -11,7 +12,7 @@ public sealed partial class KnotenViewModel(Guid id, bool istVerzeichnis) : Obse
 {
     public Guid Id => id;
     public bool IstVerzeichnis => istVerzeichnis;
-    public string Art => istVerzeichnis ? "Verzeichnis" : "Tresorschublade";
+    public string Art => istVerzeichnis ? T("Verzeichnis") : T("Tresorschublade");
 
     /// <summary>Das gedachte Verzeichnis „Favoriten“. Es steht nicht im Tresor, gespeichert ist nur das Merkmal je Tresorschublade.</summary>
     public bool IstFavoritenliste { get; private init; }
@@ -19,10 +20,10 @@ public sealed partial class KnotenViewModel(Guid id, bool istVerzeichnis) : Obse
     /// <summary>Verweis in den Favoriten. Die Kennung ist die der echten Tresorschublade.</summary>
     public bool IstVerweis { get; private init; }
 
-    /// <summary>Lässt sich nicht umbenennen, verschieben, kopieren, löschen oder markieren.</summary>
+    /// <summary>Lässt sich nicht markieren, löschen oder in andere Verzeichnisse verschieben.</summary>
     public bool IstVirtuell => IstFavoritenliste || IstVerweis;
 
-    public static KnotenViewModel NeueFavoritenliste() => new(Guid.NewGuid(), true) { Name = "Favoriten", IstFavoritenliste = true, IstAufgeklappt = true };
+    public static KnotenViewModel NeueFavoritenliste() => new(Guid.NewGuid(), true) { Name = T("Favoriten"), IstFavoritenliste = true, IstAufgeklappt = true };
 
     /// <summary>null auf der obersten Ebene.</summary>
     public KnotenViewModel? Eltern { get; private set; }
@@ -31,6 +32,9 @@ public sealed partial class KnotenViewModel(Guid id, bool istVerzeichnis) : Obse
 
     [ObservableProperty]
     public partial string Name { get; private set; } = "";
+
+    /// <summary>Nur für die Favoritenliste, nach einem Wechsel der Anzeigesprache.</summary>
+    public void NameAnwenden() => Name = T("Favoriten");
 
     [ObservableProperty]
     public partial bool IstAufgeklappt { get; set; }
@@ -58,6 +62,34 @@ public sealed partial class KnotenViewModel(Guid id, bool istVerzeichnis) : Obse
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ZielHinein), nameof(ZielDavor), nameof(ZielDanach))]
     public partial Ablage? Ziel { get; set; }
+
+    /// <summary>Mobil: Ihr Inhalt steht gerade daneben.</summary>
+    [ObservableProperty]
+    public partial bool IstGeoeffnet { get; set; }
+
+    /// <summary>Mobil: „2 Verzeichnisse, 5 Schubladen“, nur die erste Ebene.</summary>
+    public string Inhaltsangabe
+    {
+        get
+        {
+            int verzeichnisse = Kinder.Count(k => k.IstVerzeichnis), schubladen = Kinder.Count - verzeichnisse;
+            string v = verzeichnisse switch { 0 => "", 1 => T("1 Verzeichnis"), _ => F($"{verzeichnisse} Verzeichnisse") };
+            string s = schubladen switch { 0 => "", 1 => T("1 Schublade"), _ => F($"{schubladen} Schubladen") };
+            return v.Length + s.Length == 0 ? T("Leer") : v.Length > 0 && s.Length > 0 ? $"{v}, {s}" : v + s;
+        }
+    }
+
+    /// <summary>Macht beim Ziehen Platz für die Einfügestelle: -1 nach oben, 1 nach unten.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WeichtHoch), nameof(WeichtRunter))]
+    public partial int Ausweichen { get; set; }
+
+    public bool WeichtHoch => Ausweichen < 0;
+    public bool WeichtRunter => Ausweichen > 0;
+
+    /// <summary>Hängt gerade an der Maus oder am Finger.</summary>
+    [ObservableProperty]
+    public partial bool IstGezogen { get; set; }
 
     public bool ZielHinein => Ziel == Ablage.Hinein;
     public bool ZielDavor => Ziel == Ablage.Davor;
@@ -90,6 +122,7 @@ public sealed partial class KnotenViewModel(Guid id, bool istVerzeichnis) : Obse
             var knoten = Holen(v.Id, v.Name, true);
             soll.Add(knoten);
             Abgleichen(knoten.Kinder, v, knoten, bekannt);
+            knoten.OnPropertyChanged(nameof(Inhaltsangabe));
         }
         foreach (var s in quelle.Schubladen) soll.Add(Holen(s.Id, s.Name, false));
 

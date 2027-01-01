@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
              xmlns:v="using:Ylkm.UI.Views"
              xmlns:vm="using:Ylkm.UI.ViewModels"
              xmlns:d="using:Ylkm.UI.Dienste"
@@ -7,105 +7,161 @@
              xmlns:ui="using:Ylkm.UI"
              x:Class="Ylkm.UI.Views.HauptView"
              x:DataType="vm:HauptViewModel"
-             Background="{DynamicResource Grund}">
+             Background="{DynamicResource Flaeche}">
   <UserControl.Resources>
     <x:Int32 x:Key="M1">1</x:Int32>
     <x:Int32 x:Key="M5">5</x:Int32>
     <x:Int32 x:Key="M15">15</x:Int32>
     <x:Int32 x:Key="M30">30</x:Int32>
   </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border.griff"><Setter Property="ToolTip.Tip" Value="{s:T 'Mit gedrückter linker Maustaste verschieben'}" /></Style>
+    <Style Selector="Border#Dialogfenster">
+      <Setter Property="Margin" Value="24" />
+      <Setter Property="MinWidth" Value="380" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="DockPanel.b460"><Setter Property="Width" Value="460" /></Style>
+    <Style Selector="DockPanel.b660"><Setter Property="Width" Value="660" /></Style>
+    <Style Selector="DockPanel.b668"><Setter Property="Width" Value="668" /></Style>
+    <Style Selector="DockPanel.b750"><Setter Property="Width" Value="750" /></Style>
+    <Style Selector="DockPanel.b790"><Setter Property="Width" Value="790" /></Style>
+    <Style Selector="StackPanel.b440"><Setter Property="Width" Value="440" /></Style>
+    <Style Selector="Panel.h380"><Setter Property="Height" Value="380" /></Style>
+    <Style Selector="Panel.h340"><Setter Property="Height" Value="340" /></Style>
+    <Style Selector="TextBlock#Aufnahmehinweis"><Setter Property="DockPanel.Dock" Value="Right" /></Style>
+    <!-- Kleines Tablet im Hochformat -->
+    <Style Selector="v|HauptView.eng DockPanel.b790"><Setter Property="Width" Value="640" /></Style>
+    <Style Selector="v|HauptView.eng Grid.nurbreit"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="UniformGrid.erzeugen"><Setter Property="Columns" Value="1" /></Style>
+    <Style Selector="v|HauptView.schmal UniformGrid.erzeugen"><Setter Property="Columns" Value="2" /></Style>
+    <Style Selector="v|HauptView.mobil NumericUpDown"><Setter Property="TextInputOptions.ContentType" Value="Digits" /></Style>
+    <!-- Bildschirmtastatur offen oder Handy im Querformat: Platz für den Inhalt schaffen -->
+    <Style Selector="v|HauptView.niedrig Border#Titelleiste"><Setter Property="MaxHeight" Value="0" /></Style>
+    <Style Selector="v|HauptView.niedrig DockPanel.dialog TextBlock.titel"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- Handy: Dialoge über die ganze Breite -->
+    <Style Selector="v|HauptView.schmal Border#Dialogfenster">
+      <Setter Property="Margin" Value="6" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="v|HauptView.schmal :is(Panel).dialog"><Setter Property="Width" Value="NaN" /></Style>
+    <Style Selector="v|HauptView.schmal TabStrip">
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="v|HauptView.schmal TextBlock.pfeil"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|HauptView.schmal TextBlock#Aufnahmehinweis"><Setter Property="DockPanel.Dock" Value="Bottom" /></Style>
+    <Style Selector="v|HauptView.mobil Panel.h380">
+      <Setter Property="Height" Value="NaN" /><Setter Property="MaxHeight" Value="560" />
+    </Style>
+    <Style Selector="v|HauptView.mobil Panel.h340">
+      <Setter Property="Height" Value="NaN" /><Setter Property="MaxHeight" Value="560" />
+    </Style>
+  </UserControl.Styles>
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Ctrl+O" Command="{Binding TresorOeffnenCommand}" />
     <KeyBinding Gesture="Ctrl+L" Command="{Binding SperrenCommand}" />
     <KeyBinding Gesture="F1" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Kurzanleitung}" />
   </UserControl.KeyBindings>
-  <Panel>
+  <InputPaneAwareDecorator Name="Tastaturplatz">
+  <Panel Name="Nutzflaeche">
     <DockPanel>
       <DockPanel DockPanel.Dock="Top" Background="{DynamicResource Flaeche}">
-      <TextBlock Name="Aufnahmehinweis" DockPanel.Dock="Right" Classes="warnung" FontSize="12" Text="Bildschirmaufnahmen sind erlaubt"
+      <TextBlock Name="Aufnahmehinweis" Classes="warnung" FontSize="12" Text="{s:T 'Bildschirmaufnahmen sind erlaubt'}"
                  IsVisible="{Binding AufnahmenErlaubt}" VerticalAlignment="Center" Margin="0,0,16,0" />
+      <TextBlock Classes="warnung" FontSize="12" Text="{s:T 'Windows verhindert Bildschirmaufnahmen hier nicht'}"
+                 IsVisible="{Binding AufnahmeschutzFehlt}" VerticalAlignment="Center" Margin="0,0,16,0" />
       <Menu Name="Hauptmenue" IsEnabled="{Binding IstMenueAktiv}" Background="Transparent">
-        <MenuItem Header="_Datei">
+        <MenuItem Header="{s:T '_Datei'}">
           <MenuItem Command="{Binding TresorOeffnenCommand}">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                <TextBlock Text="Tresor öffnen …" />
-                <TextBlock Grid.Column="1" Classes="neben" Text="Strg+O" />
+                <TextBlock Text="{s:T 'Tresor öffnen …'}" />
+                <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="{s:T 'Strg+O'}" />
               </Grid>
             </MenuItem.Header>
           </MenuItem>
-          <MenuItem Header="Neuer Tresor …" Command="{Binding NeuerTresorCommand}" />
+          <MenuItem Header="{s:T 'Neuer Tresor …'}" Command="{Binding NeuerTresorCommand}" />
           <Separator />
           <MenuItem Command="{Binding SperrenCommand}">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                <TextBlock Text="Tresor sperren" />
-                <TextBlock Grid.Column="1" Classes="neben" Text="Strg+L" />
+                <TextBlock Text="{s:T 'Tresor sperren'}" />
+                <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="{s:T 'Strg+L'}" />
               </Grid>
             </MenuItem.Header>
           </MenuItem>
-          <MenuItem Header="Master-Passwort ändern …" Command="{Binding MasterpasswortAendernCommand}" />
+          <MenuItem Header="{s:T 'Master-Passwort ändern …'}" Command="{Binding MasterpasswortAendernCommand}" />
           <Separator />
-          <MenuItem Header="Exportieren" IsEnabled="{Binding HatTresor}">
-            <MenuItem Header="Als CSV …" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Csv}" />
-            <MenuItem Header="Als XML …" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Xml}" />
-            <MenuItem Header="Als HTML …" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Html}" />
+          <MenuItem Header="{s:T 'Exportieren'}" IsEnabled="{Binding HatTresor}">
+            <MenuItem Header="{s:T 'Als CSV …'}" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Csv}" />
+            <MenuItem Header="{s:T 'Als XML …'}" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Xml}" />
+            <MenuItem Header="{s:T 'Als HTML …'}" Command="{Binding ExportierenCommand}" CommandParameter="{x:Static vm:Austauschformat.Html}" />
           </MenuItem>
-          <MenuItem Header="Importieren …" Command="{Binding ImportierenCommand}" />
+          <MenuItem Header="{s:T 'Importieren …'}" Command="{Binding ImportierenCommand}" />
           <Separator />
-          <MenuItem Name="BeendenEintrag" Header="Beenden" />
+          <MenuItem Name="BeendenEintrag" Header="{s:T 'Beenden'}" />
         </MenuItem>
-        <MenuItem Header="_Tools">
-          <MenuItem Header="Passwortgenerator …" Command="{Binding GeneratorCommand}" />
+        <MenuItem Header="{s:T '_Tools'}">
+          <MenuItem Header="{s:T 'Passwortgenerator …'}" Command="{Binding GeneratorCommand}" />
         </MenuItem>
-        <MenuItem Header="_Einstellungen">
-          <MenuItem Header="Erscheinung">
-            <MenuItem Header="Hell" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
+        <MenuItem Header="{s:T '_Einstellungen'}">
+          <MenuItem Header="{s:T 'Erscheinung'}">
+            <MenuItem Header="{s:T 'Hell'}" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
                       CommandParameter="{x:Static d:Erscheinung.Hell}"
                       IsChecked="{Binding Erscheinung, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static d:Erscheinung.Hell}}" />
-            <MenuItem Header="Dunkel" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
+            <MenuItem Header="{s:T 'Dunkel'}" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
                       CommandParameter="{x:Static d:Erscheinung.Dunkel}"
                       IsChecked="{Binding Erscheinung, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static d:Erscheinung.Dunkel}}" />
-            <MenuItem Header="Wie Windows" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
+            <MenuItem Header="{Binding SystemErscheinung}" ToggleType="Radio" GroupName="Erscheinung" Command="{Binding ErscheinungWaehlenCommand}"
                       CommandParameter="{x:Static d:Erscheinung.WieWindows}"
                       IsChecked="{Binding Erscheinung, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static d:Erscheinung.WieWindows}}" />
           </MenuItem>
-          <MenuItem Header="Automatisch sperren">
-            <MenuItem Header="Nach 1 Minute" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+          <!-- In beiden Sprachen, damit man auch zurückfindet -->
+          <MenuItem Header="{s:T 'Sprache (Language)'}">
+            <MenuItem Header="Deutsch" ToggleType="Radio" GroupName="Sprache" Command="{Binding SpracheWaehlenCommand}" CommandParameter="de"
+                      IsChecked="{Binding Sprachwahl, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=de}" />
+            <MenuItem Header="English" ToggleType="Radio" GroupName="Sprache" Command="{Binding SpracheWaehlenCommand}" CommandParameter="en"
+                      IsChecked="{Binding Sprachwahl, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=en}" />
+            <MenuItem Header="{Binding SystemErscheinung}" ToggleType="Radio" GroupName="Sprache" Command="{Binding SpracheWaehlenCommand}" CommandParameter="system"
+                      IsChecked="{Binding Sprachwahl, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=system}" />
+          </MenuItem>
+          <MenuItem Header="{s:T 'Automatisch sperren'}">
+            <MenuItem Header="{s:T 'Nach 1 Minute'}" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
                       CommandParameter="{StaticResource M1}"
                       IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M1}}" />
-            <MenuItem Header="Nach 5 Minuten" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+            <MenuItem Header="{s:T 'Nach 5 Minuten'}" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
                       CommandParameter="{StaticResource M5}"
                       IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M5}}" />
-            <MenuItem Header="Nach 15 Minuten" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+            <MenuItem Header="{s:T 'Nach 15 Minuten'}" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
                       CommandParameter="{StaticResource M15}"
                       IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M15}}" />
-            <MenuItem Header="Nach 30 Minuten" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
+            <MenuItem Header="{s:T 'Nach 30 Minuten'}" ToggleType="Radio" GroupName="Sperre" Command="{Binding SperrzeitWaehlenCommand}"
                       CommandParameter="{StaticResource M30}"
                       IsChecked="{Binding SperreNachMinuten, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={StaticResource M30}}" />
           </MenuItem>
-          <MenuItem Header="Bildschirmaufnahmen erlauben" ToggleType="CheckBox" Command="{Binding AufnahmenUmschaltenCommand}"
-                    IsChecked="{Binding AufnahmenErlaubt, Mode=OneWay}" ToolTip.Tip="Gilt nur bis zum Beenden. Nach dem nächsten Start ist der Schutz wieder aktiv." />
+          <MenuItem Header="{s:T 'Bildschirmaufnahmen erlauben'}" ToggleType="CheckBox" Command="{Binding AufnahmenUmschaltenCommand}"
+                    IsChecked="{Binding AufnahmenErlaubt, Mode=OneWay}" ToolTip.Tip="{s:T 'Gilt nur bis zum Beenden. Nach dem nächsten Start ist der Schutz wieder aktiv.'}" />
           <Separator />
-          <MenuItem Header="Vorlagen …" Command="{Binding VorlagenCommand}" />
+          <MenuItem Header="{s:T 'Vorlagen …'}" Command="{Binding VorlagenCommand}" />
         </MenuItem>
-        <MenuItem Header="_Hilfe">
+        <MenuItem Header="{s:T '_Hilfe'}">
           <MenuItem Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Kurzanleitung}">
             <MenuItem.Header>
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
-                <TextBlock Text="Kurzanleitung" />
-                <TextBlock Grid.Column="1" Classes="neben" Text="F1" />
+                <TextBlock Text="{s:T 'Kurzanleitung'}" />
+                <TextBlock Grid.Column="1" Classes="neben kuerzel" Text="F1" />
               </Grid>
             </MenuItem.Header>
           </MenuItem>
-          <MenuItem Header="Tastenkürzel" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Tastenkuerzel}" />
-          <MenuItem Header="Backup wieder nutzbar machen" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Backup}" />
+          <MenuItem Header="{s:T 'Tastenkürzel'}" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Tastenkuerzel}" />
+          <MenuItem Header="{s:T 'Backup wieder nutzbar machen'}" Command="{Binding HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Backup}" />
           <Separator />
-          <MenuItem Header="Über YLKM" Command="{Binding InfoCommand}" />
+          <MenuItem Header="{s:T 'Über YLKM'}" Command="{Binding InfoCommand}" />
         </MenuItem>
       </Menu>
       </DockPanel>
-      <ContentControl Name="Inhaltsbereich" Content="{Binding Inhalt}" IsEnabled="{Binding !HatDialog}"
+      <ContentControl Name="Inhaltsbereich" Background="{DynamicResource Grund}" Content="{Binding Inhalt}" IsEnabled="{Binding !HatDialog}"
                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="vm:StartViewModel"><v:StartView /></DataTemplate>
@@ -116,15 +172,14 @@
 
     <Border Name="Dialogebene" IsVisible="{Binding HatDialog}" Background="{DynamicResource Abdunklung}">
       <Border Name="Dialogfenster" Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="1"
-              CornerRadius="8" Margin="24" MaxWidth="{Binding Dialog.MaxBreite, FallbackValue=520}" MinWidth="380"
-              HorizontalAlignment="Center" VerticalAlignment="Center"
+              CornerRadius="8" MaxWidth="{Binding Dialog.MaxBreite, FallbackValue=520}" VerticalAlignment="Center"
               KeyboardNavigation.TabNavigation="Cycle">
         <DockPanel>
-        <Border Name="Titelleiste" DockPanel.Dock="Top" IsVisible="{Binding Dialog.HatTitelleiste, FallbackValue=False}" Background="{DynamicResource Grund}"
+        <Border Name="Titelleiste" ClipToBounds="True" DockPanel.Dock="Top" IsVisible="{Binding Dialog.HatTitelleiste, FallbackValue=False}" Background="{DynamicResource Grund}"
                 BorderBrush="{DynamicResource Linie}" BorderThickness="0,0,0,1" CornerRadius="7,7,0,0" Padding="10,0,0,0" Height="36">
           <DockPanel>
             <Button Name="Kreuz" DockPanel.Dock="Right" Command="{Binding Dialog.KreuzCommand, FallbackValue={x:Null}}" Classes="flach" Focusable="False"
-                    Width="44" Height="34" Padding="0" HorizontalContentAlignment="Center" ToolTip.Tip="Schließen">
+                    Width="44" Height="34" Padding="0" HorizontalContentAlignment="Center" ToolTip.Tip="{s:T 'Schließen'}">
               <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.2" Width="10" Height="10"
                     HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Button>
@@ -135,32 +190,36 @@
           <ContentControl.DataTemplates>
 
             <DataTemplate DataType="vm:FrageDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
                 <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right">
                   <Button Content="{Binding Abbrechen}" Command="{Binding SchliessenCommand}" IsCancel="True"
                           IsVisible="{Binding Abbrechen, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <Button Name="Erstes" Content="{Binding Ja}" Command="{Binding BestaetigenCommand}" Classes="accent"
                           Classes.gefaehrlich="{Binding Gefaehrlich}" IsDefault="{Binding !Gefaehrlich}" />
-                </StackPanel>
+                </WrapPanel>
               </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:UngespeichertDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
                 <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Weiter bearbeiten" Command="{Binding SchliessenCommand}" IsCancel="True" />
-                  <Button Content="Verwerfen" Command="{Binding VerwerfendCommand}" />
-                  <Button Content="Speichern" Command="{Binding SpeicherndCommand}" Classes="accent" />
-                </StackPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right">
+                  <Button Content="{s:T 'Weiter bearbeiten'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Verwerfen'}" Command="{Binding VerwerfendCommand}" />
+                  <Button Content="{s:T 'Speichern'}" Command="{Binding SpeicherndCommand}" Classes="accent" />
+                </WrapPanel>
               </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:VorlagenDialog">
-              <DockPanel Width="460">
+              <DockPanel Classes="dialog b460">
                 <StackPanel DockPanel.Dock="Top">
                   <TextBlock Classes="titel" Text="{Binding Titel}" Margin="0,0,0,16" />
                   <Border Classes="trennung" Margin="-24,0" />
@@ -168,12 +227,12 @@
                 <StackPanel DockPanel.Dock="Bottom">
                   <Border Classes="trennung" Margin="-24,0,-24,16" />
                   <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
-                    <Button Content="+ Neue Vorlage" Command="{Binding NeuCommand}" />
+                    <Button DockPanel.Dock="Right" Content="{s:T 'Schließen'}" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
+                    <Button Content="{s:T '+ Neue Vorlage'}" Command="{Binding NeuCommand}" />
                   </DockPanel>
                 </StackPanel>
                 <TextBlock DockPanel.Dock="Top" Classes="neben" IsVisible="{Binding IstLeer}" Margin="0,16"
-                           Text="Keine Vorlagen vorhanden. Lege hier eine an oder speichere eine vorhandene Tresorschublade als Vorlage." />
+                           Text="{s:T 'Keine Vorlagen vorhanden. Lege hier eine an oder speichere eine vorhandene Tresorschublade als Vorlage.'}" />
                 <ScrollViewer MaxHeight="360" Margin="-12,0">
                   <ItemsControl ItemsSource="{Binding Eintraege}" Margin="0,8">
                     <ItemsControl.ItemTemplate>
@@ -181,20 +240,20 @@
                         <Border Classes="vorlagenzeile">
                           <Border.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="Bearbeiten …" Command="{Binding Dialog.BearbeitenCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Umbenennen …" Command="{Binding Dialog.UmbenennenCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Kopieren" Command="{Binding Dialog.KopierenCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Löschen …" Command="{Binding Dialog.LoeschenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Bearbeiten …'}" Command="{Binding Dialog.BearbeitenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Umbenennen …'}" Command="{Binding Dialog.UmbenennenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Kopieren'}" Command="{Binding Dialog.KopierenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Löschen …'}" Command="{Binding Dialog.LoeschenCommand}" CommandParameter="{Binding}" />
                             </ContextMenu>
                           </Border.ContextMenu>
                           <DockPanel>
-                            <DropDownButton DockPanel.Dock="Right" Content="Aktionen" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <DropDownButton DockPanel.Dock="Right" Content="{s:T 'Aktionen'}" Margin="16,0,0,0" VerticalAlignment="Center">
                               <DropDownButton.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                <MenuItem Header="Bearbeiten …" Command="{Binding Dialog.BearbeitenCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Umbenennen …" Command="{Binding Dialog.UmbenennenCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Kopieren" Command="{Binding Dialog.KopierenCommand}" CommandParameter="{Binding}" />
-                                <MenuItem Header="Löschen …" Command="{Binding Dialog.LoeschenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Bearbeiten …'}" Command="{Binding Dialog.BearbeitenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Umbenennen …'}" Command="{Binding Dialog.UmbenennenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Kopieren'}" Command="{Binding Dialog.KopierenCommand}" CommandParameter="{Binding}" />
+                                <MenuItem Header="{s:T 'Löschen …'}" Command="{Binding Dialog.LoeschenCommand}" CommandParameter="{Binding}" />
                                 </MenuFlyout>
                               </DropDownButton.Flyout>
                             </DropDownButton>
@@ -212,57 +271,64 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:VorlageBearbeitenDialog">
-              <DockPanel Width="668">
+              <DockPanel Classes="dialog b668">
                 <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
                   <TextBlock Classes="titel" Text="{Binding Titel}" />
                   <Border Classes="trennung" Margin="-24,4,-24,4" />
                   <TextBlock Classes="neben" Text="{Binding Hinweis}" />
-                  <TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" PlaceholderText="Name der Vorlage" />
+                  <TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" PlaceholderText="{s:T 'Name der Vorlage'}" />
                 </StackPanel>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
                   <Border DockPanel.Dock="Top" Classes="trennung" Margin="-24,0,-24,16" />
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                    <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" IsCancel="True" />
-                    <Button Content="Speichern" Command="{Binding SpeichernCommand}" Classes="accent" IsDefault="True" />
+                    <Button Content="{s:T 'Abbrechen'}" Command="{Binding AbbrechenCommand}" IsCancel="True" />
+                    <Button Content="{s:T 'Speichern'}" Command="{Binding SpeichernCommand}" Classes="accent" IsDefault="True" />
                   </StackPanel>
                   <TextBlock Classes="warnung" Text="{Binding Fehler}" VerticalAlignment="Center" />
                 </DockPanel>
-                <Button DockPanel.Dock="Bottom" Content="+ Feld hinzufügen" Command="{Binding FeldHinzufuegenCommand}" Margin="0,8,0,0" />
+                <Button DockPanel.Dock="Bottom" Content="{s:T '+ Feld hinzufügen'}" Command="{Binding FeldHinzufuegenCommand}" Margin="0,8,0,0" />
                 <ScrollViewer Name="Feldbereich" MaxHeight="400">
-                  <ItemsControl ItemsSource="{Binding Felder}">
+                  <v:Feldliste ItemsSource="{Binding Felder}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate DataType="vm:VorlagenFeldEntwurf">
-                        <Border Classes="feldzeile" Classes.verschoben="{Binding IstVerschoben}">
-                        <Grid ColumnDefinitions="*,170,Auto,Auto" ColumnSpacing="8">
-                          <TextBox Text="{Binding Bezeichnung}" PlaceholderText="Bezeichnung" MaxLength="200" Classes.fehlt="{Binding IstBeanstandet}" Classes.verschoben="{Binding IstVerschoben}" />
-                          <ComboBox Grid.Column="1" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" HorizontalAlignment="Stretch"
+                        <Panel Classes.gezogen="{Binding IstGezogen}">
+                        <Border Classes="feldzeile weicht" Classes.hoch="{Binding WeichtHoch}" Classes.runter="{Binding WeichtRunter}" Classes.verschoben="{Binding IstVerschoben}">
+                        <DockPanel>
+                        <Border DockPanel.Dock="Left" Classes="griff" Margin="-4,0,4,0" />
+                        <v:Raster ColumnDefinitions="*,170,Auto,Auto" ColumnSpacing="8" Schmal="*,Auto">
+                          <TextBox Text="{Binding Bezeichnung}" v:Raster.Ort="0,0,2" PlaceholderText="{s:T 'Bezeichnung'}" MaxLength="200" Classes.fehlt="{Binding IstBeanstandet}" Classes.verschoben="{Binding IstVerschoben}" />
+                          <ComboBox Grid.Column="1" v:Raster.Ort="1,0,2" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" HorizontalAlignment="Stretch"
                                     Classes.verschoben="{Binding IstVerschoben}">
                             <ComboBox.ItemTemplate>
                               <DataTemplate DataType="vm:FeldtypWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
                             </ComboBox.ItemTemplate>
                           </ComboBox>
-                          <CheckBox Grid.Column="2" Content="Sensibel" IsChecked="{Binding Sensibel}" />
-                          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
-                            <Button Content="↑" Command="{Binding NachObenCommand}" Classes.gedrueckt="{Binding ZuletztHoch}" Padding="9,6" ToolTip.Tip="Nach oben" />
-                            <Button Content="↓" Command="{Binding NachUntenCommand}" Classes.gedrueckt="{Binding ZuletztRunter}" Padding="9,6" ToolTip.Tip="Nach unten" />
-                            <Button Content="×" Command="{Binding EntfernenCommand}" Padding="9,6" ToolTip.Tip="Feld aus der Vorlage entfernen" />
+                          <CheckBox Grid.Column="2" v:Raster.Ort="2,0" Content="{s:T 'Sensibel'}" IsChecked="{Binding Sensibel}" />
+                          <StackPanel Grid.Column="3" v:Raster.Ort="2,1" Orientation="Horizontal" Spacing="4">
+                            <Button Content="↑" Command="{Binding NachObenCommand}" Classes.gedrueckt="{Binding ZuletztHoch}" Padding="9,6" ToolTip.Tip="{s:T 'Nach oben'}" />
+                            <Button Content="↓" Command="{Binding NachUntenCommand}" Classes.gedrueckt="{Binding ZuletztRunter}" Padding="9,6" ToolTip.Tip="{s:T 'Nach unten'}" />
+                            <Button Content="×" Command="{Binding EntfernenCommand}" Padding="9,6" ToolTip.Tip="{s:T 'Feld aus der Vorlage entfernen'}" />
                           </StackPanel>
-                        </Grid>
+                        </v:Raster>
+                        </DockPanel>
                         </Border>
+                        <Border Classes="feldlinie" VerticalAlignment="Top" Margin="0,0,12,0" IsVisible="{Binding ZielDavor}" />
+                        <Border Classes="feldlinie" VerticalAlignment="Bottom" Margin="0,0,12,0" IsVisible="{Binding ZielDanach}" />
+                        </Panel>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                  </ItemsControl>
+                  </v:Feldliste>
                 </ScrollViewer>
               </DockPanel>
             </DataTemplate>
 
             <DataTemplate DataType="vm:VorlageWechselnDialog">
-              <DockPanel Width="668">
+              <DockPanel Classes="dialog b668">
                 <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
                   <TextBlock Classes="titel" Text="{Binding Titel}" />
                   <Border Classes="trennung" Margin="-24,4,-24,4" />
                   <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Text="Neue Vorlage" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <TextBlock DockPanel.Dock="Left" Text="{s:T 'Neue Vorlage'}" VerticalAlignment="Center" Margin="0,0,16,0" />
                     <ComboBox ItemsSource="{Binding Vorlagen}" SelectedItem="{Binding Auswahl}" HorizontalAlignment="Stretch">
                       <ComboBox.ItemTemplate>
                         <DataTemplate DataType="m:Vorlage"><TextBlock Text="{Binding Name}" /></DataTemplate>
@@ -274,27 +340,27 @@
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                   <Border Classes="trennung" Margin="-24,0,-24,16" />
                   <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
-                    <Button Content="Übernehmen" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
+                    <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                    <Button Content="{s:T 'Übernehmen'}" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
                   </StackPanel>
                 </StackPanel>
-                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,280" Margin="0,0,14,4" IsVisible="{Binding Zeilen.Count}">
-                  <TextBlock Classes="neben" FontSize="12" Text="Bisheriger Inhalt" />
-                  <TextBlock Grid.Column="2" Classes="neben" FontSize="12" Text="Kommt nach" />
+                <Grid Classes="nurbreit" DockPanel.Dock="Top" ColumnDefinitions="*,Auto,280" Margin="0,0,14,4" IsVisible="{Binding Zeilen.Count}">
+                  <TextBlock Classes="neben" FontSize="12" Text="{s:T 'Bisheriger Inhalt'}" />
+                  <TextBlock Grid.Column="2" Classes="neben" FontSize="12" Text="{s:T 'Kommt nach'}" />
                 </Grid>
                 <ScrollViewer MaxHeight="400">
                   <ItemsControl ItemsSource="{Binding Zeilen}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate DataType="vm:WechselZeile">
                         <Border BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="0,8" Margin="0,0,14,0">
-                          <Grid ColumnDefinitions="*,Auto,280">
-                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <v:Raster ColumnDefinitions="*,Auto,280">
+                            <StackPanel Spacing="2" VerticalAlignment="Center" v:Raster.Ort="0,0">
                               <TextBlock Text="{Binding Bezeichnung}" TextTrimming="CharacterEllipsis" />
-                              <TextBlock Classes="neben" FontSize="12" Text="aus den Notizen" IsVisible="{Binding IstAusNotizen}" />
+                              <TextBlock Classes="neben" FontSize="12" Text="{s:T 'aus den Notizen'}" IsVisible="{Binding IstAusNotizen}" />
                               <TextBlock Classes="neben" FontSize="12" Text="{Binding Inhalt}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Classes="neben" Text="→" Margin="12,8" />
-                            <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Grid.Column="1" Classes="neben pfeil" Text="→" Margin="12,8" />
+                            <StackPanel Grid.Column="2" v:Raster.Ort="1,0" Spacing="4">
                               <ComboBox ItemsSource="{Binding Ziele}" SelectedItem="{Binding Ziel}" HorizontalAlignment="Stretch">
                                 <ComboBox.ItemTemplate>
                                   <DataTemplate DataType="vm:Zielwahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
@@ -304,7 +370,7 @@
                                          IsVisible="{Binding IstZuPruefen}" />
                               <TextBlock FontSize="12" Classes="warnung" Text="{Binding Hinweis}" IsVisible="{Binding IstDoppelt}" />
                             </StackPanel>
-                          </Grid>
+                          </v:Raster>
                         </Border>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -314,21 +380,21 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:GeneratorDialog">
-              <DockPanel Width="750">
+              <DockPanel Classes="dialog b750">
                 <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,16">
                   <TextBlock Classes="titel" Text="{Binding Titel}" />
                   <Border Classes="trennung" Margin="-24,0,-24,0" />
-                  <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0" Width="126">
-                      <Button Content="Neu erzeugen" Command="{Binding ErzeugenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-                      <ToggleButton Classes="zeichen" Content="Verdecken" IsChecked="{Binding IstVerdeckt}" HorizontalAlignment="Stretch" />
-                    </StackPanel>
-                    <Border Background="{DynamicResource TextControlBackground}" BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,8">
+                  <v:Raster ColumnDefinitions="*,126" ColumnSpacing="8">
+                    <UniformGrid Classes="erzeugen" Grid.Column="1" v:Raster.Ort="1,0" RowSpacing="6" ColumnSpacing="8">
+                      <Button Content="{s:T 'Neu erzeugen'}" Command="{Binding ErzeugenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                      <ToggleButton Classes="zeichen" Content="{s:T 'Verdecken'}" IsChecked="{Binding IstVerdeckt}" HorizontalAlignment="Stretch" />
+                    </UniformGrid>
+                    <Border v:Raster.Ort="0,0" Background="{DynamicResource TextControlBackground}" BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,8">
                       <ScrollViewer MaxHeight="64" VerticalAlignment="Center">
                         <TextBlock Name="Vorschau" Text="{Binding Anzeige}" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="16" TextWrapping="Wrap" />
                       </ScrollViewer>
                     </Border>
-                  </DockPanel>
+                  </v:Raster>
                   <StackPanel Spacing="4">
                     <ProgressBar Minimum="0" Maximum="128" Value="{Binding Bits}" MinWidth="0" Height="8" MinHeight="8" CornerRadius="4"
                                  Classes="staerke" Classes.schwach="{Binding IstSchwach}" Classes.mittel="{Binding IstMittel}" Classes.gut="{Binding IstGut}" />
@@ -340,12 +406,12 @@
                   <Border Classes="trennung" Margin="-24,0,-24,16" />
                   <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding FuerFeld}">
-                      <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="{Binding FuerFeld}" />
-                      <Button Content="Übernehmen" Command="{Binding UebernehmenCommand}" Classes="accent" IsDefault="{Binding FuerFeld}" />
+                      <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="{Binding FuerFeld}" />
+                      <Button Content="{s:T 'Übernehmen'}" Command="{Binding UebernehmenCommand}" Classes="accent" IsDefault="{Binding FuerFeld}" />
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IstWerkzeug}">
-                      <Button Content="Kopieren" Command="{Binding KopierenCommand}" Classes="accent" />
-                      <Button Content="Schließen" Command="{Binding SchliessenCommand}" IsCancel="{Binding IstWerkzeug}" />
+                      <Button Content="{s:T 'Kopieren'}" Command="{Binding KopierenCommand}" Classes="accent" />
+                      <Button Content="{s:T 'Schließen'}" Command="{Binding SchliessenCommand}" IsCancel="{Binding IstWerkzeug}" />
                     </StackPanel>
                     <TextBlock Classes="neben" FontSize="12" Text="{Binding Meldung}" VerticalAlignment="Center" Margin="0,0,12,0" />
                   </DockPanel>
@@ -355,63 +421,63 @@
                 <Border Name="Einstellbereich" Background="{DynamicResource Bereich}" BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Margin="-24,0" Padding="24,4,10,14">
                 <DockPanel>
                   <TabStrip DockPanel.Dock="Top" Margin="-12,0,0,10" SelectedIndex="{Binding Reiter}" IsVisible="{Binding HatReiter}">
-                    <TabStripItem Content="Passwort" FontSize="15" MinHeight="36" />
-                    <TabStripItem Content="Passphrase" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Passwort'}" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Passphrase'}" FontSize="15" MinHeight="36" />
                   </TabStrip>
                 <ScrollViewer MaxHeight="420">
                   <Panel Margin="0,0,14,0">
                     <StackPanel Spacing="12" IsVisible="{Binding IstPasswort}">
-                      <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="12">
-                        <TextBlock Text="Länge" VerticalAlignment="Center" />
-                        <Slider Grid.Column="1" Minimum="{Binding MinLaenge}" Maximum="{Binding MaxLaenge}" Value="{Binding Laenge}"
+                      <v:Raster ColumnDefinitions="60,*,Auto" ColumnSpacing="12" Schmal="*,Auto">
+                        <TextBlock Text="{s:T 'Länge'}" v:Raster.Ort="0,0" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" v:Raster.Ort="1,0,2" Minimum="{Binding MinLaenge}" Maximum="{Binding MaxLaenge}" Value="{Binding Laenge}"
                                 TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="4" />
-                        <NumericUpDown Grid.Column="2" Minimum="{Binding MinLaenge}" Maximum="{Binding MaxLaenge}" Value="{Binding Laenge, TargetNullValue=4}"
+                        <NumericUpDown Grid.Column="2" v:Raster.Ort="0,1" Minimum="{Binding MinLaenge}" Maximum="{Binding MaxLaenge}" Value="{Binding Laenge, TargetNullValue=4}"
                                        Increment="1" FormatString="0" Width="120" Height="32" VerticalContentAlignment="Center" />
-                      </Grid>
-                      <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="12">
-                        <TextBlock Text="Zweck" VerticalAlignment="Center" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Profile}" SelectedItem="{Binding Profil}" PlaceholderText="Eigene Einstellung" HorizontalAlignment="Stretch">
+                      </v:Raster>
+                      <v:Raster ColumnDefinitions="60,*,Auto" ColumnSpacing="12" Schmal="*,Auto">
+                        <TextBlock Text="{s:T 'Zweck'}" v:Raster.Ort="0,0" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" v:Raster.Ort="1,0,2" ItemsSource="{Binding Profile}" SelectedItem="{Binding Profil}" PlaceholderText="{s:T 'Eigene Einstellung'}" HorizontalAlignment="Stretch">
                           <ComboBox.ItemTemplate>
                             <DataTemplate DataType="vm:Generatorprofil"><TextBlock Text="{Binding Name}" /></DataTemplate>
                           </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <CheckBox Grid.Column="2" Content="Erweitert" IsChecked="{Binding Fortgeschritten}" />
-                      </Grid>
+                        <CheckBox Grid.Column="2" v:Raster.Ort="0,1" Content="{s:T 'Erweitert'}" IsChecked="{Binding Fortgeschritten}" />
+                      </v:Raster>
                       <WrapPanel ItemSpacing="8" LineSpacing="8">
-                        <ToggleButton Classes="zeichen" Content="a–z" IsChecked="{Binding Kleinbuchstaben}" ToolTip.Tip="Kleinbuchstaben" />
-                        <ToggleButton Classes="zeichen" Content="A–Z" IsChecked="{Binding Grossbuchstaben}" ToolTip.Tip="Großbuchstaben" />
-                        <ToggleButton Classes="zeichen" Content="0–9" IsChecked="{Binding Ziffern}" ToolTip.Tip="Ziffern" />
-                        <ToggleButton Classes="zeichen" Content="! # % …" IsChecked="{Binding Sonderzeichen}" IsVisible="{Binding IstEinfach}" ToolTip.Tip="Gängige Sonderzeichen" />
+                        <ToggleButton Classes="zeichen" Content="a–z" IsChecked="{Binding Kleinbuchstaben}" ToolTip.Tip="{s:T 'Kleinbuchstaben'}" />
+                        <ToggleButton Classes="zeichen" Content="A–Z" IsChecked="{Binding Grossbuchstaben}" ToolTip.Tip="{s:T 'Großbuchstaben'}" />
+                        <ToggleButton Classes="zeichen" Content="0–9" IsChecked="{Binding Ziffern}" ToolTip.Tip="{s:T 'Ziffern'}" />
+                        <ToggleButton Classes="zeichen" Content="! # % …" IsChecked="{Binding Sonderzeichen}" IsVisible="{Binding IstEinfach}" ToolTip.Tip="{s:T 'Gängige Sonderzeichen'}" />
                       </WrapPanel>
                       <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding Fortgeschritten}">
-                        <ToggleButton Classes="zeichen" Content=". , : ; ! ?" IsChecked="{Binding Satzzeichen}" ToolTip.Tip="Satzzeichen" />
-                        <ToggleButton Classes="zeichen" Content="&quot; '" IsChecked="{Binding Anfuehrungszeichen}" ToolTip.Tip="Anführungszeichen, werden nicht überall angenommen" />
-                        <ToggleButton Classes="zeichen" Content="- __ / \ |" IsChecked="{Binding Striche}" ToolTip.Tip="Striche" />
-                        <ToggleButton Classes="zeichen" Content="+ * = &lt; &gt;" IsChecked="{Binding Rechenzeichen}" ToolTip.Tip="Rechenzeichen" />
-                        <ToggleButton Classes="zeichen" Content="( ) [ ] { }" IsChecked="{Binding Klammern}" ToolTip.Tip="Klammern" />
-                        <ToggleButton Classes="zeichen" Content="# $ % &amp; @ ^ ` ~" IsChecked="{Binding Symbole}" ToolTip.Tip="Symbole" />
-                        <ToggleButton Classes="zeichen" Content="ä ö ü ß § €" IsChecked="{Binding Umlaute}" ToolTip.Tip="Umlaute und andere Zeichen, die auf fremden Tastaturen fehlen" />
+                        <ToggleButton Classes="zeichen" Content=". , : ; ! ?" IsChecked="{Binding Satzzeichen}" ToolTip.Tip="{s:T 'Satzzeichen'}" />
+                        <ToggleButton Classes="zeichen" Content="&quot; '" IsChecked="{Binding Anfuehrungszeichen}" ToolTip.Tip="{s:T 'Anführungszeichen, werden nicht überall angenommen'}" />
+                        <ToggleButton Classes="zeichen" Content="- __ / \ |" IsChecked="{Binding Striche}" ToolTip.Tip="{s:T 'Striche'}" />
+                        <ToggleButton Classes="zeichen" Content="+ * = &lt; &gt;" IsChecked="{Binding Rechenzeichen}" ToolTip.Tip="{s:T 'Rechenzeichen'}" />
+                        <ToggleButton Classes="zeichen" Content="( ) [ ] { }" IsChecked="{Binding Klammern}" ToolTip.Tip="{s:T 'Klammern'}" />
+                        <ToggleButton Classes="zeichen" Content="# $ % &amp; @ ^ ` ~" IsChecked="{Binding Symbole}" ToolTip.Tip="{s:T 'Symbole'}" />
+                        <ToggleButton Classes="zeichen" Content="ä ö ü ß § €" IsChecked="{Binding Umlaute}" ToolTip.Tip="{s:T 'Umlaute und andere Zeichen, die auf fremden Tastaturen fehlen'}" />
                       </WrapPanel>
-                      <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding Fortgeschritten}">
-                        <TextBox Text="{Binding Zusaetzlich}" PlaceholderText="Zusätzliche Zeichen" MaxLength="100" ToolTip.Tip="Auch aus diesen Zeichen wählen" />
-                        <TextBox Grid.Column="1" Text="{Binding Ausgeschlossen}" PlaceholderText="Diese Zeichen weglassen" MaxLength="100" ToolTip.Tip="Diese Zeichen kommen nie vor" />
-                      </Grid>
+                      <v:Raster ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding Fortgeschritten}">
+                        <TextBox Text="{Binding Zusaetzlich}" v:Raster.Ort="0,0" PlaceholderText="{s:T 'Zusätzliche Zeichen'}" MaxLength="100" ToolTip.Tip="{s:T 'Auch aus diesen Zeichen wählen'}" />
+                        <TextBox Grid.Column="1" v:Raster.Ort="1,0" Text="{Binding Ausgeschlossen}" PlaceholderText="{s:T 'Diese Zeichen weglassen'}" MaxLength="100" ToolTip.Tip="{s:T 'Diese Zeichen kommen nie vor'}" />
+                      </v:Raster>
                       <StackPanel>
-                        <CheckBox Content="Verwechselbare Zeichen vermeiden (0 O, 1 l I)" IsChecked="{Binding OhneVerwechselbare}" />
-                        <CheckBox Content="Aus jeder gewählten Gruppe mindestens ein Zeichen" IsChecked="{Binding AusJederGruppe}" IsVisible="{Binding Fortgeschritten}" />
+                        <CheckBox Content="{s:T 'Verwechselbare Zeichen vermeiden (0 O, 1 l I)'}" IsChecked="{Binding OhneVerwechselbare}" />
+                        <CheckBox Content="{s:T 'Aus jeder gewählten Gruppe mindestens ein Zeichen'}" IsChecked="{Binding AusJederGruppe}" IsVisible="{Binding Fortgeschritten}" />
                       </StackPanel>
                     </StackPanel>
 
                     <StackPanel Spacing="12" IsVisible="{Binding IstPassphrase}">
-                      <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="12">
-                        <TextBlock Text="Wörter" VerticalAlignment="Center" />
-                        <Slider Grid.Column="1" Minimum="{Binding MinWoerter}" Maximum="{Binding MaxWoerter}" Value="{Binding Woerter}"
+                      <v:Raster ColumnDefinitions="110,*,Auto" ColumnSpacing="12" Schmal="*,Auto">
+                        <TextBlock Text="{s:T 'Wörter'}" v:Raster.Ort="0,0" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" v:Raster.Ort="1,0,2" Minimum="{Binding MinWoerter}" Maximum="{Binding MaxWoerter}" Value="{Binding Woerter}"
                                 TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1" />
-                        <NumericUpDown Grid.Column="2" Minimum="{Binding MinWoerter}" Maximum="{Binding MaxWoerter}" Value="{Binding Woerter, TargetNullValue=3}"
+                        <NumericUpDown Grid.Column="2" v:Raster.Ort="0,1" Minimum="{Binding MinWoerter}" Maximum="{Binding MaxWoerter}" Value="{Binding Woerter, TargetNullValue=3}"
                                        Increment="1" FormatString="0" Width="120" Height="32" VerticalContentAlignment="Center" />
-                      </Grid>
+                      </v:Raster>
                       <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
-                        <TextBlock Text="Wortschatz" VerticalAlignment="Center" />
+                        <TextBlock Text="{s:T 'Wortschatz'}" VerticalAlignment="Center" />
                         <ComboBox Name="Wortschatz" Grid.Column="1" ItemsSource="{Binding Wortschaetze}" SelectedItem="{Binding Wortschatz}" HorizontalAlignment="Stretch">
                           <ComboBox.ItemTemplate>
                             <DataTemplate DataType="vm:WortschatzWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
@@ -419,18 +485,18 @@
                         </ComboBox>
                       </Grid>
                       <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
-                        <TextBlock Text="Trennzeichen" VerticalAlignment="Center" />
-                        <TextBox Grid.Column="1" Text="{Binding Trenner}" MaxLength="5" PlaceholderText="ohne" Width="120" HorizontalAlignment="Left" />
+                        <TextBlock Text="{s:T 'Trennzeichen'}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding Trenner}" MaxLength="5" PlaceholderText="{s:T 'ohne'}" Width="120" HorizontalAlignment="Left" />
                       </Grid>
                       <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
-                        <TextBlock Text="Schreibweise" VerticalAlignment="Center" />
+                        <TextBlock Text="{s:T 'Schreibweise'}" VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Schreibweisen}" SelectedItem="{Binding Schreibweise}" HorizontalAlignment="Stretch">
                           <ComboBox.ItemTemplate>
                             <DataTemplate DataType="vm:SchreibweiseWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
                           </ComboBox.ItemTemplate>
                         </ComboBox>
                       </Grid>
-                      <CheckBox Content="Eine Ziffer einfügen, falls ein Dienst das verlangt" IsChecked="{Binding MitZahl}" />
+                      <CheckBox Content="{s:T 'Eine Ziffer einfügen, falls ein Dienst das verlangt'}" IsChecked="{Binding MitZahl}" />
                       <TextBlock Classes="neben" FontSize="12" Text="{Binding Wortschatz.Erklaerung}" />
                     </StackPanel>
                   </Panel>
@@ -441,36 +507,45 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:PasswortDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16" IsEnabled="{Binding IstBereit}">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
-                <TextBox Text="{Binding Bisher}" PlaceholderText="Bisheriges Master-Passwort" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                <TextBox Text="{Binding Bisher}" PlaceholderText="{s:T 'Bisheriges Master-Passwort'}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
                 <StackPanel Spacing="6">
-                  <TextBox Text="{Binding Neu}" PlaceholderText="Neues Master-Passwort (mindestens 12 Zeichen)" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                  <TextBox Text="{Binding Neu}" PlaceholderText="{s:T 'Neues Master-Passwort (mind. 12 Zeichen)'}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
                   <ProgressBar Minimum="0" Maximum="4" Value="{Binding Stufe}" MinWidth="0" />
                   <TextBlock Classes="neben" FontSize="12" MinHeight="16" Text="{Binding Staerketext}" />
                 </StackPanel>
                 <StackPanel Spacing="6">
-                  <TextBox Text="{Binding Wiederholung}" PlaceholderText="Neues Master-Passwort wiederholen" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
-                  <TextBlock Classes="warnung" FontSize="12" Text="Die Passwörter stimmen nicht überein." IsVisible="{Binding WiederholungWeichtAb}" />
+                  <TextBox Text="{Binding Wiederholung}" PlaceholderText="{s:T 'Neues Master-Passwort wiederholen'}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                  <TextBlock Classes="warnung" FontSize="12" Text="{s:T 'Die Passwörter stimmen nicht überein.'}" IsVisible="{Binding WiederholungWeichtAb}" />
                 </StackPanel>
                 <CheckBox IsChecked="{Binding BackupsLoeschen}">
-                  <TextBlock TextWrapping="Wrap" Text="Alte Backups löschen. Sie lassen sich sonst weiterhin mit dem bisherigen Passwort öffnen." />
+                  <TextBlock TextWrapping="Wrap" Text="{s:T 'Alte Backups löschen. Sie lassen sich sonst weiterhin mit dem bisherigen Passwort öffnen.'}" />
                 </CheckBox>
                 <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
-                  <Button Content="Ändern" Command="{Binding AendernCommand}" Classes="accent" IsDefault="True" />
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Ändern'}" Command="{Binding AendernCommand}" Classes="accent" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:NameDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
-                <TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" PlaceholderText="Name" />
+                <StackPanel Spacing="6">
+                  <TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" PlaceholderText="{s:T 'Name'}" />
+                  <TextBlock Name="Namenshinweis" Classes="neben" FontSize="12" Text="{Binding Hinweis}" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"
+                             IsVisible="{Binding Hinweis, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Name="Namensfehler" Classes="warnung" Text="{Binding Fehler}" MaxWidth="420" HorizontalAlignment="Left"
+                             IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
                 <StackPanel Spacing="6" IsVisible="{Binding HatVorlagen}">
-                  <TextBlock Classes="neben" Text="Vorlage" />
+                  <TextBlock Classes="neben" Text="{s:T 'Vorlage'}" />
                   <ComboBox ItemsSource="{Binding Vorlagen}" SelectedItem="{Binding Vorlage}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                       <DataTemplate DataType="m:Vorlage"><TextBlock Text="{Binding Name}" /></DataTemplate>
@@ -478,13 +553,15 @@
                   </ComboBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
                   <Button Content="{Binding Ok}" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:ZielDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
                 <ListBox ItemsSource="{Binding Ziele}" SelectedItem="{Binding Auswahl}" Height="280"
@@ -502,17 +579,47 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
                   <Button Content="{Binding Ok}" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:BackupsDialog">
+              <ScrollViewer>
+              <StackPanel Spacing="16">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBlock TextWrapping="Wrap" Text="{s:T 'Einen Stand auswählen und als eigene Datei speichern.'}" IsVisible="{Binding !IstLeer}" />
+                <Panel Height="300">
+                  <TextBlock Classes="neben" Text="{s:T 'Es gibt noch keine Backups.'}" IsVisible="{Binding IstLeer}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <ListBox ItemsSource="{Binding Zeilen}" SelectedItem="{Binding Auswahl}" IsVisible="{Binding !IstLeer}"
+                           BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate DataType="vm:Backupzeile">
+                        <StackPanel Spacing="2">
+                          <TextBlock Text="{Binding Zeit}" />
+                          <TextBlock Classes="neben" FontSize="12" Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Panel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Speichern unter …'}" Command="{Binding SpeichernCommand}" Classes="accent" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:PapierkorbDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
                 <Panel Height="300">
-                  <TextBlock Classes="neben" Text="Der Papierkorb ist leer." IsVisible="{Binding IstLeer}"
+                  <TextBlock Classes="neben" Text="{s:T 'Der Papierkorb ist leer.'}" IsVisible="{Binding IstLeer}"
                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Eintraege}">
@@ -524,9 +631,9 @@
                                          Classes.verzeichnis="{Binding IstVerzeichnis}" />
                               <TextBlock Classes="neben" FontSize="12" Text="{Binding Angaben}" />
                               <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="Wiederherstellen" CommandParameter="{Binding}"
+                                <Button Content="{s:T 'Wiederherstellen'}" CommandParameter="{Binding}"
                                         Command="{Binding $parent[ItemsControl].((vm:PapierkorbDialog)DataContext).WiederherstellenCommand}" />
-                                <Button Content="Endgültig löschen" CommandParameter="{Binding}"
+                                <Button Content="{s:T 'Endgültig löschen'}" CommandParameter="{Binding}"
                                         Command="{Binding $parent[ItemsControl].((vm:PapierkorbDialog)DataContext).EndgueltigLoeschenCommand}" />
                               </StackPanel>
                             </StackPanel>
@@ -537,16 +644,18 @@
                   </ScrollViewer>
                 </Panel>
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Papierkorb leeren" Command="{Binding LeerenCommand}" />
-                  <Button Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
+                  <Button Content="{s:T 'Papierkorb leeren'}" Command="{Binding LeerenCommand}" />
+                  <Button Content="{s:T 'Schließen'}" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:MehrereLoeschenDialog">
-              <StackPanel Spacing="16" Width="440">
+              <ScrollViewer>
+              <StackPanel Spacing="16" Classes="dialog b440">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
-                <TextBlock TextWrapping="Wrap" Text="Diese Tresorschubladen kommen in den Papierkorb und lassen sich dort wiederherstellen." />
+                <TextBlock TextWrapping="Wrap" Text="{s:T 'Diese Tresorschubladen kommen in den Papierkorb und lassen sich dort wiederherstellen.'}" />
                 <Border BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,6,4,6">
                   <ScrollViewer MaxHeight="220">
                     <ItemsControl ItemsSource="{Binding Zeilen}">
@@ -564,32 +673,56 @@
                 </Border>
                 <TextBox IsVisible="{Binding MussEintippen}" Text="{Binding Eingabe}" PlaceholderText="{Binding Aufforderung}" MaxLength="6" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
-                  <Button Content="In den Papierkorb" Command="{Binding LoeschenCommand}" Classes="accent gefaehrlich" />
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'In den Papierkorb'}" Command="{Binding LoeschenCommand}" Classes="accent gefaehrlich" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:BestaetigungDialog">
+              <ScrollViewer>
               <StackPanel Spacing="16" IsEnabled="{Binding IstBereit}">
                 <TextBlock Classes="titel" Text="{Binding Titel}" />
                 <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
-                <TextBox Text="{Binding Passwort}" PlaceholderText="Master-Passwort" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                <TextBox Text="{Binding Passwort}" PlaceholderText="{s:T 'Master-Passwort'}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
                 <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
-                  <Button Content="Weiter" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Weiter'}" Command="{Binding BestaetigenCommand}" Classes="accent" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
+              </ScrollViewer>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:KdbxDialog">
+              <ScrollViewer>
+              <StackPanel Spacing="16" IsEnabled="{Binding IstBereit}">
+                <TextBlock Classes="titel" Text="{Binding Titel}" />
+                <TextBlock TextWrapping="Wrap" Text="{Binding Text}" />
+                <TextBox Text="{Binding Passwort}" PlaceholderText="{s:T 'Passwort der KeePass-Datei'}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="{s:T 'Schlüsseldatei …'}" Command="{Binding SchluesseldateiWaehlenCommand}" Margin="12,0,0,0" />
+                  <TextBlock Classes="neben" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding SchluesseldateiText}" />
+                </DockPanel>
+                <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                  <Button Content="{s:T 'Weiter'}" Command="{Binding OeffnenCommand}" Classes="accent" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+              </ScrollViewer>
             </DataTemplate>
 
             <DataTemplate DataType="vm:ImportDialog">
-              <DockPanel Width="790">
+              <DockPanel Classes="dialog b790">
                 <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
                   <TextBlock Classes="titel" Text="{Binding Titel}" />
                   <Border Classes="trennung" Margin="-24,4,-24,4" />
                   <TextBlock TextWrapping="Wrap" Text="{Binding Inhaltstext}" />
+                  <TextBlock Classes="neben" TextWrapping="Wrap" Text="{Binding Hinweis}" IsVisible="{Binding Hinweis, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom" Spacing="12">
                   <TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -597,53 +730,53 @@
                     <RadioButton GroupName="Importziel" IsChecked="{Binding InOffenen}" IsVisible="{Binding HatTresor}">
                       <TextBlock TextWrapping="Wrap" Text="{Binding InOffenenText}" />
                     </RadioButton>
-                    <RadioButton GroupName="Importziel" IsChecked="{Binding InNeuen}" Content="In einen neuen Tresor" />
-                    <TextBlock Classes="neben" FontSize="12" IsVisible="{Binding OhneTresor}" Text="Für den Import in einen vorhandenen Tresor diesen vorher öffnen." />
+                    <RadioButton GroupName="Importziel" IsChecked="{Binding InNeuen}" Content="{s:T 'In einen neuen Tresor'}" />
+                    <TextBlock Classes="neben" FontSize="12" IsVisible="{Binding OhneTresor}" Text="{s:T 'Für den Import in einen vorhandenen Tresor diesen vorher öffnen.'}" />
                   </StackPanel>
                   <Border Classes="trennung" Margin="-24,0,-24,4" />
                   <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Content="Abbrechen" Command="{Binding SchliessenCommand}" IsCancel="True" />
-                    <Button Content="Importieren" Command="{Binding ImportierenCommand}" Classes="accent" />
+                    <Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+                    <Button Content="{s:T 'Importieren'}" Command="{Binding ImportierenCommand}" Classes="accent" />
                   </StackPanel>
                 </StackPanel>
                 <DockPanel IsVisible="{Binding IstTabelle}" Margin="0,0,0,12">
-                  <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,300" ColumnSpacing="12" Margin="0,12,0,0">
-                    <TextBlock Text="Vorlage für Einträge ohne eigene" VerticalAlignment="Center" />
-                    <ComboBox Grid.Column="1" ItemsSource="{Binding Vorlagenwahl}" SelectedItem="{Binding Vorlage}" HorizontalAlignment="Stretch">
+                  <v:Raster DockPanel.Dock="Bottom" ColumnDefinitions="Auto,300" ColumnSpacing="12" Margin="0,12,0,0">
+                    <TextBlock v:Raster.Ort="0,0" Text="{s:T 'Vorlage für Einträge ohne eigene'}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" v:Raster.Ort="1,0" ItemsSource="{Binding Vorlagenwahl}" SelectedItem="{Binding Vorlage}" HorizontalAlignment="Stretch">
                       <ComboBox.ItemTemplate>
                         <DataTemplate DataType="m:Vorlage"><TextBlock Text="{Binding Name}" /></DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                  </Grid>
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,170,150,150,90" ColumnSpacing="8" Margin="0,0,14,4">
-                    <TextBlock Classes="neben" FontSize="12" Text="Spalte und erster Inhalt" />
-                    <TextBlock Grid.Column="1" Classes="neben" FontSize="12" Text="Wird zu" />
-                    <TextBlock Grid.Column="2" Classes="neben" FontSize="12" Text="Bezeichnung" />
-                    <TextBlock Grid.Column="3" Classes="neben" FontSize="12" Text="Feldtyp" />
+                  </v:Raster>
+                  <Grid Classes="nurbreit" DockPanel.Dock="Top" ColumnDefinitions="*,170,150,150,90" ColumnSpacing="8" Margin="0,0,14,4">
+                    <TextBlock Classes="neben" FontSize="12" Text="{s:T 'Spalte und erster Inhalt'}" />
+                    <TextBlock Grid.Column="1" Classes="neben" FontSize="12" Text="{s:T 'Wird zu'}" />
+                    <TextBlock Grid.Column="2" Classes="neben" FontSize="12" Text="{s:T 'Bezeichnung'}" />
+                    <TextBlock Grid.Column="3" Classes="neben" FontSize="12" Text="{s:T 'Feldtyp'}" />
                   </Grid>
                   <ScrollViewer Name="Spaltenbereich" MaxHeight="320">
                     <ItemsControl ItemsSource="{Binding Spalten}" Margin="0,0,14,0">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:Spaltenzeile">
                           <Border BorderBrush="{DynamicResource Linie}" BorderThickness="0,1,0,0" Padding="0,6">
-                            <Grid ColumnDefinitions="*,170,150,150,90" ColumnSpacing="8">
-                              <StackPanel VerticalAlignment="Center">
+                            <v:Raster ColumnDefinitions="*,170,150,150,90" ColumnSpacing="8" Schmal="*,*" AuchEng="True">
+                              <StackPanel VerticalAlignment="Center" v:Raster.Ort="0,0,2">
                                 <TextBlock Text="{Binding Kopf}" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Classes="neben" FontSize="12" Text="{Binding Beispiel}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                               </StackPanel>
-                              <ComboBox Grid.Column="1" ItemsSource="{Binding Arten}" SelectedItem="{Binding Art}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                              <ComboBox Grid.Column="1" v:Raster.Ort="1,0" ItemsSource="{Binding Arten}" SelectedItem="{Binding Art}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
                                 <ComboBox.ItemTemplate>
                                   <DataTemplate DataType="vm:SpaltenartWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
                                 </ComboBox.ItemTemplate>
                               </ComboBox>
-                              <TextBox Grid.Column="2" Text="{Binding Bezeichnung}" MaxLength="200" IsVisible="{Binding IstFeld}" VerticalAlignment="Center" />
-                              <ComboBox Grid.Column="3" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" IsVisible="{Binding IstFeld}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                              <TextBox Grid.Column="2" v:Raster.Ort="2,0" Text="{Binding Bezeichnung}" MaxLength="200" IsVisible="{Binding IstFeld}" VerticalAlignment="Center" />
+                              <ComboBox Grid.Column="3" v:Raster.Ort="2,1" ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" IsVisible="{Binding IstFeld}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
                                 <ComboBox.ItemTemplate>
                                   <DataTemplate DataType="vm:FeldtypWahl"><TextBlock Text="{Binding Name}" /></DataTemplate>
                                 </ComboBox.ItemTemplate>
                               </ComboBox>
-                              <CheckBox Grid.Column="4" Content="Sensibel" IsChecked="{Binding Sensibel}" IsVisible="{Binding IstFeld}" VerticalAlignment="Center" />
-                            </Grid>
+                              <CheckBox Grid.Column="4" v:Raster.Ort="1,1" Content="{s:T 'Sensibel'}" IsChecked="{Binding Sensibel}" IsVisible="{Binding IstFeld}" VerticalAlignment="Center" />
+                            </v:Raster>
                           </Border>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -654,39 +787,39 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:Hilfeabschnitt">
-              <StackPanel Spacing="2" Margin="0,0,14,14">
-                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Titel}" />
+              <StackPanel Spacing="2" Margin="8,0,20,14">
+                <TextBlock Classes="blau" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Titel}" />
                 <TextBlock TextWrapping="Wrap" LineHeight="21" Text="{Binding Text}" />
               </StackPanel>
             </DataTemplate>
             <DataTemplate DataType="vm:Tastenzeile">
-              <Grid ColumnDefinitions="170,*" ColumnSpacing="12" Margin="0,5,14,5">
-                <TextBlock FontWeight="SemiBold" Text="{Binding Taste}" />
+              <Grid ColumnDefinitions="170,*" ColumnSpacing="12" Margin="8,5,20,5">
+                <TextBlock Classes="blau" FontWeight="SemiBold" Text="{Binding Taste}" />
                 <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Wirkung}" />
               </Grid>
             </DataTemplate>
 
             <DataTemplate DataType="vm:HilfeDialog">
-              <DockPanel Width="660">
+              <DockPanel Classes="dialog b660">
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                   <TextBlock Classes="titel" Text="{Binding Titel}" Margin="0,0,0,16" />
                   <Border Classes="trennung" Margin="-24,0" />
                   <TabStrip SelectedIndex="{Binding Reiter}" Margin="-12,4,0,0">
-                    <TabStripItem Content="Kurzanleitung" FontSize="15" MinHeight="36" />
-                    <TabStripItem Content="Tastenkürzel" FontSize="15" MinHeight="36" />
-                    <TabStripItem Content="Backup wieder nutzbar machen" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Kurzanleitung'}" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Tastenkürzel'}" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Backup wieder nutzbar machen'}" FontSize="15" MinHeight="36" />
                   </TabStrip>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                   <Border Classes="trennung" Margin="-24,0,-24,16" />
                   <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
+                    <Button DockPanel.Dock="Right" Content="{s:T 'Schließen'}" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" />
                     <Panel>
-                      <Button Content="Backup-Ordner öffnen" Command="{Binding OrdnerOeffnenCommand}" IsVisible="{Binding HatOrdner}" />
+                      <Button Content="{Binding OrdnerText}" Command="{Binding OrdnerOeffnenCommand}" IsVisible="{Binding HatOrdner}" />
                     </Panel>
                   </DockPanel>
                 </StackPanel>
-                <Panel Height="380">
+                <Panel Classes="h380">
                   <ScrollViewer IsVisible="{Binding IstKurzanleitung}"><ItemsControl ItemsSource="{Binding Kurzanleitung}" /></ScrollViewer>
                   <ScrollViewer IsVisible="{Binding IstTasten}"><ItemsControl ItemsSource="{Binding Tasten}" /></ScrollViewer>
                   <ScrollViewer IsVisible="{Binding IstBackup}"><ItemsControl ItemsSource="{Binding Backup}" /></ScrollViewer>
@@ -695,7 +828,7 @@
             </DataTemplate>
 
             <DataTemplate DataType="vm:InfoDialog">
-              <DockPanel Width="660">
+              <DockPanel Classes="dialog b660">
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                   <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,16">
                     <Image Source="/Assets/Symbol.png" Width="56" Height="56" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -706,41 +839,57 @@
                   </StackPanel>
                   <Border Classes="trennung" Margin="-24,0" />
                   <TabStrip SelectedIndex="{Binding Reiter}" Margin="-12,4,0,0">
-                    <TabStripItem Content="Über" FontSize="15" MinHeight="36" />
-                    <TabStripItem Content="Lizenz" FontSize="15" MinHeight="36" />
-                    <TabStripItem Content="Fremde Bestandteile" FontSize="15" MinHeight="36" />
-                    <TabStripItem Content="Debug-Infos" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Über'}" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Lizenz'}" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Fremde Bestandteile'}" FontSize="15" MinHeight="36" />
+                    <TabStripItem Content="{s:T 'Debug-Infos'}" FontSize="15" MinHeight="36" />
                   </TabStrip>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                   <Border Classes="trennung" Margin="-24,0,-24,16" />
-                  <Button Content="Schließen" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" HorizontalAlignment="Right" />
+                  <Button Content="{s:T 'Schließen'}" Command="{Binding SchliessenCommand}" Classes="accent" IsCancel="True" HorizontalAlignment="Right" />
                 </StackPanel>
-                <Panel Height="340">
+                <Panel Classes="h340">
                   <ScrollViewer IsVisible="{Binding IstUeber}">
-                    <StackPanel Spacing="14" Margin="0,0,14,0">
-                      <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
-                        <TextBlock Classes="neben" Text="Erstellt durch" />
-                        <TextBlock Grid.Column="1" Text="Creative House - Jürgen Pruß" />
-                        <TextBlock Grid.Row="1" Classes="neben" Text="Webseite" />
-                        <Button Grid.Row="1" Grid.Column="1" Classes="verweis" Content="https://creahouse.de/ylkm" Command="{Binding OeffnenCommand}" CommandParameter="https://creahouse.de/ylkm" />
-                        <TextBlock Grid.Row="2" Classes="neben" Text="Quellcode" />
-                        <Button Grid.Row="2" Grid.Column="1" Classes="verweis" Content="https://github.com/BanzaiCoder/YLKM" Command="{Binding OeffnenCommand}" CommandParameter="https://github.com/BanzaiCoder/YLKM" />
-                        <TextBlock Grid.Row="3" Classes="neben" Text="Kontakt" />
-                        <Button Grid.Row="3" Grid.Column="1" Classes="verweis" Content="ylkm@creahouse.de" Command="{Binding OeffnenCommand}" CommandParameter="mailto:ylkm@creahouse.de" />
-                      </Grid>
+                    <StackPanel Spacing="14" Margin="8,0,20,0">
+                      <StackPanel Spacing="10">
+                        <v:Raster ColumnDefinitions="130,*" ColumnSpacing="12" SchmalerAbstand="0">
+                          <TextBlock v:Raster.Ort="0,0" Classes="neben" Text="{s:T 'Erstellt durch'}" />
+                          <TextBlock Grid.Column="1" v:Raster.Ort="1,0" Text="{s:T 'Creative House - Jürgen Pruß'}" />
+                        </v:Raster>
+                        <v:Raster ColumnDefinitions="130,*" ColumnSpacing="12" SchmalerAbstand="0">
+                          <TextBlock v:Raster.Ort="0,0" Classes="neben" Text="{s:T 'Webseite'}" />
+                          <Button Grid.Column="1" v:Raster.Ort="1,0" Classes="verweis" Content="{s:T 'https://creahouse.de/ylkm'}" Command="{Binding OeffnenCommand}" CommandParameter="https://creahouse.de/ylkm" />
+                        </v:Raster>
+                        <v:Raster ColumnDefinitions="130,*" ColumnSpacing="12" SchmalerAbstand="0">
+                          <TextBlock v:Raster.Ort="0,0" Classes="neben" Text="{s:T 'Quellcode'}" />
+                          <Button Grid.Column="1" v:Raster.Ort="1,0" Classes="verweis" Content="{s:T 'https://github.com/BanzaiCoder/YLKM'}" Command="{Binding OeffnenCommand}" CommandParameter="https://github.com/BanzaiCoder/YLKM" />
+                        </v:Raster>
+                        <v:Raster ColumnDefinitions="130,*" ColumnSpacing="12" SchmalerAbstand="0">
+                          <TextBlock v:Raster.Ort="0,0" Classes="neben" Text="{s:T 'Kontakt'}" />
+                          <Button Grid.Column="1" v:Raster.Ort="1,0" Classes="verweis" Content="{s:T 'ylkm@creahouse.de'}" Command="{Binding OeffnenCommand}" CommandParameter="mailto:ylkm@creahouse.de" />
+                        </v:Raster>
+                      </StackPanel>
                       <StackPanel Spacing="2">
-                        <TextBlock FontWeight="SemiBold" Text="Lizenz" />
+                        <TextBlock FontWeight="SemiBold" Text="{s:T 'Lizenz'}" />
                         <TextBlock TextWrapping="Wrap" LineHeight="21" Text="{Binding LizenzKurz}" />
                       </StackPanel>
-                      <TextBlock Classes="neben" FontSize="12" Text="YLKM selbst greift nie auf das Internet zu. Verweise öffnen sich nach dem Anklicken in deinem Browser oder Mailprogramm." />
+                      <TextBlock Classes="neben" FontSize="12" Text="{s:T 'YLKM selbst greift nie auf das Internet zu. Verweise öffnen sich nach dem Anklicken in deinem Browser oder Mailprogramm.'}" />
                     </StackPanel>
                   </ScrollViewer>
-                  <ListBox Name="Lizenztext" Classes="text" ItemsSource="{Binding Zeilen}" IsVisible="{Binding IstText}" />
-                  <DockPanel IsVisible="{Binding IstDebug}">
-                    <TextBlock DockPanel.Dock="Top" Classes="neben" Margin="0,0,0,12" Text="Hilfreich für eine Fehlermeldung. Enthalten sind keine Namen, Dateipfade oder Tresorinhalte." />
+                  <ListBox Name="Lizenztext" Classes="text" Padding="8,2,20,2" ItemsSource="{Binding Zeilen}" IsVisible="{Binding IstText}"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate DataType="vm:Textabsatz">
+                        <TextBlock Text="{Binding Text}" Margin="{Binding Rand}" TextAlignment="{Binding Ausrichtung}" TextWrapping="{Binding Umbruch}"
+                                   LineHeight="17" Classes.blau="{Binding IstTitellinie}" Classes.kraeftig="{Binding IstTitellinie}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <DockPanel IsVisible="{Binding IstDebug}" Margin="8,0">
+                    <TextBlock DockPanel.Dock="Top" Classes="neben" Margin="0,0,0,12" Text="{s:T 'Hilfreich für eine Fehlermeldung. Enthalten sind keine Namen, Dateipfade oder Tresorinhalte.'}" />
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="12" Margin="0,12">
-                      <Button Content="In die Zwischenablage kopieren" Command="{Binding DebugKopierenCommand}" />
+                      <Button Content="{s:T 'In die Zwischenablage kopieren'}" Command="{Binding DebugKopierenCommand}" />
                       <TextBlock Classes="neben" FontSize="12" Text="{Binding Meldung}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Border Background="{DynamicResource TextControlBackground}" BorderBrush="{DynamicResource Linie}" BorderThickness="1" CornerRadius="3" Padding="12,8">
@@ -756,5 +905,8 @@
         </DockPanel>
       </Border>
     </Border>
+    <!-- Die Sperre ist verlangt, wartet aber noch einen Augenblick auf den Hintergrund -->
+    <Border Name="Abdeckung" Background="{DynamicResource Flaeche}" IsVisible="{Binding SperreAusstehend}" />
   </Panel>
+  </InputPaneAwareDecorator>
 </UserControl>

@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -20,7 +21,7 @@ public sealed partial class FeldViewModel(Feld feld, SchubladeViewModel schublad
     public bool KannOeffnen => feld.Typ == Feldtyp.Webadresse && !Sensibel && Feldpruefung.IstWebadresse(Adresse);
     private string Adresse => Feldpruefung.WebadresseErgaenzen(feld.Wert);
     public string Anzeige => !HatWert ? "–" : Sensibel && !IstAufgedeckt ? Verdeckt : feld.Wert;
-    public string Tipp => IstAufgedeckt ? "Klicken zum Verdecken" : "Klicken zum Anzeigen";
+    public string Tipp => IstAufgedeckt ? T("Klicken zum Verdecken") : T("Klicken zum Anzeigen");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Anzeige), nameof(Tipp))]

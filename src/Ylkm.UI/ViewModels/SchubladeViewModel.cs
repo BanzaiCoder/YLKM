@@ -3,11 +3,12 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
 /// <summary>Inhalt der gewählten Tresorschublade, im Ansichts- oder Bearbeitungsmodus.</summary>
-public sealed partial class SchubladeViewModel : ObservableObject
+public sealed partial class SchubladeViewModel : ObservableObject, IFeldsortierung
 {
     private readonly TresorViewModel _tresor;
     private readonly HauptViewModel _haupt;
@@ -24,12 +25,20 @@ public sealed partial class SchubladeViewModel : ObservableObject
 
     public Guid Id => _schublade.Id;
     public string Name => _schublade.Name;
-    public string Angaben => $"Zuletzt geändert am {_schublade.GeaendertAm.ToLocalTime():dd.MM.yyyy, HH:mm} Uhr"
-        + (_tresor.VorlagennameZu(_schublade) is { } vorlage ? $", Vorlage „{vorlage}“" : "");
+    public string Angaben => F($"Zuletzt geändert am {_schublade.GeaendertAm.ToLocalTime():dd.MM.yyyy, HH:mm} Uhr")
+        + (_tresor.VorlagennameZu(_schublade.VorlageId) is { } vorlage ? F($", Vorlage „{vorlage}“") : "");
+
+    /// <summary>Name der Vorlage, aus der die Felder stammen, auch nach einem noch nicht gespeicherten Wechsel.</summary>
+    public string? Vorlagenname => _tresor.VorlagennameZu(IstBearbeitung ? _vorlageEntwurf : _schublade.VorlageId);
+
+    public string Vorlagenweg => _haupt.Vorlagenweg;
 
     /// <summary>Direkt übergeordnetes Verzeichnis für den Titel, sehr lange gekürzt. Leer auf der obersten Ebene.</summary>
     public string Verzeichnisname => _tresor.VerzeichnisnameZu(Id) is not { } name ? ""
         : name.Length <= 40 ? name : name[..39].TrimEnd() + "…";
+
+    /// <summary>Zurück zum Inhalt des Verzeichnisses, in dem diese Tresorschublade liegt.</summary>
+    public void VerzeichnisZeigen() => _tresor.VerzeichnisZeigen(Id);
 
     public string Titeltrenner => Verzeichnisname.Length > 0 ? Tresorsuche.Trenner : "";
 
@@ -39,6 +48,9 @@ public sealed partial class SchubladeViewModel : ObservableObject
         get => _schublade.IstFavorit;
         set { if (value != IstFavorit) _ = _tresor.FavoritSetzenAsync(Id, value); }
     }
+
+    [RelayCommand]
+    private Task FavoritUmschalten() => _tresor.FavoritSetzenAsync(Id, !IstFavorit);
 
     public bool HatVorlage => _schublade.VorlageId is not null;
     public ObservableCollection<FeldViewModel> Felder { get; } = [];
@@ -97,6 +109,17 @@ public sealed partial class SchubladeViewModel : ObservableObject
         OnPropertyChanged(nameof(HatNotizen));
     }
 
+    /// <summary>Vor der Sperre: hält alle Uhren an und lässt die Inhalte los.</summary>
+    public void Freigeben()
+    {
+        BearbeitungBeenden();
+        Verdecken();
+        _meldungGeplant?.Dispose();
+        _meldungGeplant = null;
+        Meldung = null;
+        Felder.Clear();
+    }
+
     public void Verdecken()
     {
         foreach (var feld in Felder) feld.Verdecken();
@@ -105,16 +128,17 @@ public sealed partial class SchubladeViewModel : ObservableObject
     public async Task KopierenAsync(Feld feld)
     {
         if (feld.Wert.Length == 0) return;
-        bool geklappt = await _haupt.Kopieren.KopierenAsync(feld.Wert, feld.Sensibel);
-        Meldung = !geklappt ? "Kopieren nicht möglich. Ein anderes Programm blockiert die Zwischenablage."
-            : feld.Sensibel ? $"„{feld.Bezeichnung}“ kopiert. Wird in {_haupt.Kopieren.LoeschenNach.TotalSeconds:0} Sekunden gelöscht."
-            : $"„{feld.Bezeichnung}“ kopiert.";
+        bool geklappt = await _haupt.Kopieren.KopierenAsync(
+            feld.Typ == Feldtyp.Kreditkartennummer ? Kartennummer.OhneAbstaende(feld.Wert) : feld.Wert, feld.Sensibel);
+        Meldung = !geklappt ? T("Kopieren nicht möglich. Ein anderes Programm blockiert die Zwischenablage.")
+            : feld.Sensibel ? F($"„{feld.Bezeichnung}“ kopiert. Wird in {_haupt.Kopieren.LoeschenNach.TotalSeconds:0} Sekunden gelöscht.")
+            : F($"„{feld.Bezeichnung}“ kopiert.");
         _meldungGeplant?.Dispose();
         _meldungGeplant = DispatcherTimer.RunOnce(() => Meldung = null, _haupt.Zeiten.MeldungFuer);
     }
 
     [RelayCommand]
-    private Task NotizenKopieren() => KopierenAsync(Feld.Neu("Notizen", Feldtyp.TextMehrzeilig, Notizen));
+    private Task NotizenKopieren() => KopierenAsync(Feld.Neu(T("Notizen"), Feldtyp.TextMehrzeilig, Notizen));
 
     // ---- Bearbeiten ----
 
@@ -142,6 +166,8 @@ public sealed partial class SchubladeViewModel : ObservableObject
         FeldZeigen?.Invoke(neu);
     }
 
+    public void FeldAblegen(VerschiebbaresFeld feld, int stelle) => VerschiebbaresFeld.Ablegen(Entwuerfe, feld, stelle);
+
     public void EntwurfVerschieben(FeldEntwurf entwurf, int richtung)
     {
         int von = Entwuerfe.IndexOf(entwurf), nach = von + richtung;
@@ -159,9 +185,14 @@ public sealed partial class SchubladeViewModel : ObservableObject
         foreach (var entwurf in Entwuerfe) entwurf.WertVereinheitlichen();
         if (HatAenderungen)
         {
-            if (string.IsNullOrWhiteSpace(NameEntwurf)) Fehler = "Bitte einen Namen für die Tresorschublade eingeben.";
-            else Fehler = null;
-            if (Fehler is not null || !await BezeichnungenPruefenAsync()) return false;
+            if (string.IsNullOrWhiteSpace(NameEntwurf)) Fehler = T("Bitte einen Namen für die Tresorschublade eingeben.");
+            else Fehler = _tresor.Namenshindernis(Id, _schublade.Name, NameEntwurf);
+            if (Fehler is not null)
+            {
+                NameZeigen?.Invoke();
+                return false;
+            }
+            if (!await BezeichnungenPruefenAsync() || !await DatumPruefenAsync()) return false;
 
             string name = NameEntwurf;
             var felder = Entwuerfe.Select(e => e.AlsFeld()).ToList();
@@ -181,6 +212,26 @@ public sealed partial class SchubladeViewModel : ObservableObject
     /// <summary>Bittet die Ansicht, zu diesem Feld zu blättern und die Bezeichnung zu fokussieren.</summary>
     public event Action<FeldEntwurf>? FeldZeigen;
 
+    /// <summary>Bittet die Ansicht, den Inhalt dieses Feldes zu fokussieren.</summary>
+    public event Action<FeldEntwurf>? InhaltZeigen;
+
+    /// <summary>Bittet die Ansicht, den Namen der Tresorschublade zu fokussieren.</summary>
+    public event Action? NameZeigen;
+
+    /// <summary>Bittet, ein unklares Datum zu korrigieren. Speichern bleibt möglich.</summary>
+    private async Task<bool> DatumPruefenAsync()
+    {
+        var unklar = Entwuerfe.Where(e => e.HatNeuesUnklaresDatum).ToList();
+        if (unklar.Count == 0) return true;
+        string text = (unklar.Count == 1
+                ? F($"Das Datum im Feld „{unklar[0].Bezeichnung}“ ist nicht eindeutig oder ungültig. Bitte korrigiere es")
+                : F($"In {unklar.Count} Feldern ist das Datum nicht eindeutig oder ungültig: {string.Join(", ", unklar.Select(e => $"„{e.Bezeichnung}“"))}. Bitte korrigiere es"))
+            + T(", zum Beispiel 11.02.2026 oder 110226.");
+        if (await _haupt.FragenAsync(new FrageDialog(T("Datum prüfen"), text, T("Trotzdem speichern"), T("Korrigieren")))) return IstBearbeitung;
+        if (IstBearbeitung) InhaltZeigen?.Invoke(unklar[0]);
+        return false;
+    }
+
     /// <summary>
     /// Weist auf Felder ohne Bezeichnung hin. Ganz leere dürfen auf Wunsch entfallen,
     /// ausgefüllte nie, damit kein Inhalt verloren geht.
@@ -192,22 +243,22 @@ public sealed partial class SchubladeViewModel : ObservableObject
         if (beanstandet.Count == 0) return true;
 
         foreach (var entwurf in beanstandet) entwurf.IstBeanstandet = true;
-        Fehler = "Bitte jedem Feld eine Bezeichnung geben.";
+        Fehler = T("Bitte jedem Feld eine Bezeichnung geben.");
 
         int ausgefuellt = beanstandet.Count(e => !e.OhneInhalt);
         bool einzeln = beanstandet.Count == 1;
         string anfang = einzeln
-            ? "In dieser Tresorschublade gibt es ein Feld ohne Bezeichnung. Es ist rot umrandet."
-            : $"In dieser Tresorschublade gibt es {beanstandet.Count} Felder ohne Bezeichnung. Sie sind rot umrandet.";
+            ? T("In dieser Tresorschublade gibt es ein Feld ohne Bezeichnung. Es ist rot umrandet.")
+            : F($"In dieser Tresorschublade gibt es {beanstandet.Count} Felder ohne Bezeichnung. Sie sind rot umrandet.");
         var dialog = ausgefuellt == 0
-            ? new FrageDialog("Leere Felder", anfang + (einzeln
-                    ? " Du kannst das Feld noch ausfüllen oder die Tresorschublade ohne das leere Feld speichern."
-                    : " Du kannst die Felder noch ausfüllen oder die Tresorschublade ohne die leeren Felder speichern."),
-                einzeln ? "Ohne leeres Feld speichern" : "Ohne leere Felder speichern", einzeln ? "Feld ausfüllen" : "Felder ausfüllen")
-            : new FrageDialog("Bezeichnung fehlt", anfang
-                + (einzeln ? " Es enthält bereits einen Inhalt." : ausgefuellt == 1 ? " Eines davon enthält bereits einen Inhalt." : $" {ausgefuellt} davon enthalten bereits Inhalte.")
-                + " Damit nichts verloren geht, trage bitte eine Bezeichnung ein oder entferne das Feld.",
-                "Bezeichnung eintragen", abbrechen: null);
+            ? new FrageDialog(T("Leere Felder"), anfang + (einzeln
+                    ? T(" Du kannst das Feld noch ausfüllen oder die Tresorschublade ohne das leere Feld speichern.")
+                    : T(" Du kannst die Felder noch ausfüllen oder die Tresorschublade ohne die leeren Felder speichern.")),
+                einzeln ? T("Ohne leeres Feld speichern") : T("Ohne leere Felder speichern"), einzeln ? T("Feld ausfüllen") : T("Felder ausfüllen"))
+            : new FrageDialog(T("Bezeichnung fehlt"), anfang
+                + (einzeln ? T(" Es enthält bereits einen Inhalt.") : ausgefuellt == 1 ? T(" Eines davon enthält bereits einen Inhalt.") : F($" {ausgefuellt} davon enthalten bereits Inhalte."))
+                + T(" Damit nichts verloren geht, trage bitte eine Bezeichnung ein oder entferne das Feld."),
+                T("Bezeichnung eintragen"), abbrechen: null);
 
         if (await _haupt.FragenAsync(dialog) && ausgefuellt == 0)
         {
@@ -222,8 +273,18 @@ public sealed partial class SchubladeViewModel : ObservableObject
     [RelayCommand]
     private async Task Abbrechen()
     {
-        if (HatAenderungen && !await _haupt.FragenAsync(new FrageDialog("Änderungen verwerfen?",
-                $"Die Änderungen an „{Name}“ gehen verloren.", "Verwerfen", "Weiter bearbeiten", gefaehrlich: true))) return;
+        if (HatAenderungen)
+        {
+            var dialog = new UngespeichertDialog(Name);
+            await _haupt.ZeigenAsync(dialog);
+            if (!IstBearbeitung) return; // inzwischen gesperrt
+            if (dialog.Speichern)
+            {
+                await SpeichernAsync();
+                return;
+            }
+            if (!dialog.Verwerfen) return;
+        }
         BearbeitungBeenden();
     }
 
@@ -232,6 +293,7 @@ public sealed partial class SchubladeViewModel : ObservableObject
     {
         IstBearbeitung = false;
         Fehler = null;
+        foreach (var entwurf in Entwuerfe) entwurf.Bereinigen();
         Entwuerfe.Clear();
         NameEntwurf = "";
         NotizenEntwurf = "";
@@ -256,7 +318,7 @@ public sealed partial class SchubladeViewModel : ObservableObject
         if (vorlagen.Count == 0)
         {
             if (ausAnsicht) BearbeitungBeenden();
-            await _haupt.MeldenAsync("Keine andere Vorlage", "Lege zuerst unter Einstellungen > Vorlagen eine weitere Vorlage an.");
+            await _haupt.MeldenAsync(T("Keine andere Vorlage"), F($"Lege zuerst unter {_haupt.Vorlagenweg} eine weitere Vorlage an."));
             return;
         }
 
@@ -276,7 +338,7 @@ public sealed partial class SchubladeViewModel : ObservableObject
         NotizenEntwurf = ergebnis.Notizen;
         _herkunftEntwurf = ergebnis.Herkunft;
         _vorlageEntwurf = neu.Id;
-        Wechselhinweis = $"Vorlage „{neu.Name}“ übernommen. Bitte prüfen und speichern, „Abbrechen“ stellt den alten Stand wieder her.";
+        Wechselhinweis = F($"Vorlage „{neu.Name}“ übernommen. Bitte prüfen und speichern, „Abbrechen“ stellt den alten Stand wieder her.");
     }
 
     [RelayCommand]

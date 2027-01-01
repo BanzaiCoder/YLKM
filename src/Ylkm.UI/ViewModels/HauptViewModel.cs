@@ -4,6 +4,7 @@ using Ylkm.Austausch;
 using Ylkm.Core;
 using Ylkm.Core.Speicherung;
 using Ylkm.UI.Dienste;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -11,13 +12,16 @@ namespace Ylkm.UI.ViewModels;
 public sealed partial class HauptViewModel : ObservableObject
 {
     private readonly Stack<DialogViewModel> _dialoge = new();
+
+    /// <summary>Wo die Vorlagen in der jeweiligen Oberfläche zu finden sind.</summary>
+    public string Vorlagenweg => IstMobil ? T("Mehr > Vorlagen") : T("Einstellungen > Vorlagen");
     private long _letzteEingabe;
-    private bool _sperreAusstehend;
 
     public HauptViewModel(IDateiauswahl dateiauswahl, IZwischenablage zwischenablage, IWebadressen webadressen,
-        Einstellungen einstellungen, string? startdatei = null, Zeiten? zeiten = null)
+        Einstellungen einstellungen, string? startdatei = null, Zeiten? zeiten = null, Dateizugriff? dateien = null)
     {
         Zeiten = zeiten ?? new Zeiten();
+        Dateien = dateien ?? new Dateizugriff();
         Dateiauswahl = dateiauswahl;
         Webadressen = webadressen;
         Kopieren = new Kopierdienst(zwischenablage, Zeiten.ZwischenablageFuer);
@@ -27,10 +31,24 @@ public sealed partial class HauptViewModel : ObservableObject
     }
 
     public IDateiauswahl Dateiauswahl { get; }
+    public Dateizugriff Dateien { get; }
+
+    /// <summary>Android: Bedienung mit dem Finger, kein Fenster.</summary>
+    public bool IstMobil { get; init; }
+    public string SystemErscheinung => IstMobil ? T("Wie das System") : T("Wie Windows");
+
+    /// <summary>Android: true für helle Symbole auf dunklem Grund.</summary>
+    public Action<bool>? LeistenAnpassen { get; init; }
+
+    /// <summary>Nur auf Mobilgeräten gesetzt, sonst schließt das Fenster.</summary>
+    public Action? AnwendungBeenden { get; init; }
     public IWebadressen Webadressen { get; }
     public Kopierdienst Kopieren { get; }
     public Einstellungen Einstellungen { get; }
     public Zeiten Zeiten { get; }
+    /// <summary>Android, falls das Gerät ihn anbietet.</summary>
+    public IFingerabdruck? Fingerabdruck { get; init; }
+
     public Vorlagensammlung Vorlagensammlung { get; init; } = new();
 
     /// <summary><see cref="StartViewModel"/> oder <see cref="TresorViewModel"/>.</summary>
@@ -41,13 +59,21 @@ public sealed partial class HauptViewModel : ObservableObject
     public partial ObservableObject Inhalt { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HatDialog), nameof(IstMenueAktiv))]
+    [NotifyPropertyChangedFor(nameof(HatDialog), nameof(IstMenueAktiv), nameof(Seite), nameof(HatSeite), nameof(Kleindialog), nameof(HatKleindialog))]
     public partial DialogViewModel? Dialog { get; private set; }
 
     /// <summary>Eine Schlüsselableitung läuft im Hintergrund.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IstMenueAktiv))]
     public partial bool Arbeitet { get; private set; }
+
+    /// <summary>Mobil: Umfangreiche Dialoge füllen den Bildschirm. Der oberste davon, auch wenn gerade eine Rückfrage darüber steht.</summary>
+    public DialogViewModel? Seite => _dialoge.FirstOrDefault(d => d.IstSeite);
+    public bool HatSeite => Seite is not null;
+
+    /// <summary>Mobil: kurze Rückfrage über der Seite.</summary>
+    public DialogViewModel? Kleindialog => Dialog is { IstSeite: false } klein ? klein : null;
+    public bool HatKleindialog => Kleindialog is not null;
 
     public bool HatDialog => Dialog is not null;
     public bool IstMenueAktiv => !HatDialog && !Arbeitet;
@@ -69,15 +95,18 @@ public sealed partial class HauptViewModel : ObservableObject
     /// <returns>true, wenn jetzt nach dem Master-Passwort gefragt wird.</returns>
     private async Task<bool> NeuerTresorAnlegenAsync()
     {
-        if (!IstMenueAktiv || await Dateiauswahl.NeuAsync() is not { } pfad) return false;
-        if (pfad.EndsWith(DateiSpeicher.FruehereEndung, StringComparison.OrdinalIgnoreCase)) pfad = pfad[..^DateiSpeicher.FruehereEndung.Length];
-        if (!pfad.EndsWith(DateiSpeicher.Dateiendung, StringComparison.OrdinalIgnoreCase)) pfad += DateiSpeicher.Dateiendung;
-        if (File.Exists(pfad))
+        if (!IstMenueAktiv || await Dateiauswahl.NeuAsync(T("Mein Tresor")) is not { } pfad) return false;
+        pfad = Dateien.OrtFuerNeuen(pfad);
+        if (Dateien.Speicher(pfad).Vorhanden)
         {
-            await MeldenAsync("Name bereits vergeben", "An diesem Ort gibt es bereits eine Datei mit diesem Namen. Bitte einen anderen Namen wählen.");
+            await MeldenAsync(T("Name bereits vergeben"), T("An diesem Ort gibt es bereits eine Datei mit diesem Namen. Bitte einen anderen Namen wählen."));
             return false;
         }
-        if (!await TresorVerlassenAsync()) return false;
+        if (!await TresorVerlassenAsync())
+        {
+            Dateien.NeuenVerwerfen(pfad);
+            return false;
+        }
         Inhalt = new StartViewModel(this, pfad, neu: true);
         return true;
     }
@@ -110,22 +139,56 @@ public sealed partial class HauptViewModel : ObservableObject
         if (!IstMenueAktiv || await Dateiauswahl.ImportAsync() is not { } pfad) return;
         if (Tresor is { } offen && !await offen.BearbeitungAbschliessenAsync()) return;
         Importdatei datei;
+        var vorher = Inhalt;
         try
         {
-            datei = await ImHintergrundAsync(() => Importdatei.Lesen(pfad));
+            datei = await ImHintergrundAsync(() =>
+            {
+                using var quelle = Dateien.Lesen(pfad);
+                return Importdatei.Lesen(quelle, Dateien.Dateiname(pfad));
+            }, mitSchluessel: false);
         }
         catch (Exception e) when (Fehlertext(e) is not null)
         {
-            await MeldenAsync("Import nicht möglich", e is FileNotFoundException ? "Die Datei wurde nicht gefunden." : Fehlertext(e)!);
+            await MeldenAsync(T("Import nicht möglich"), e is FileNotFoundException ? T("Die Datei wurde nicht gefunden.") : Fehlertext(e)!);
             return;
         }
 
+        if (datei.Kdbx is { } verschluesselt)
+        {
+            Austauschdaten? gelesen = null;
+            var frage = new KdbxDialog(Dateien.Dateiname(pfad), SchluesseldateiWaehlenAsync, async (passwort, schluesseldatei) =>
+            {
+                try
+                {
+                    gelesen = await ImHintergrundAsync(() => KdbxImport.Lesen(verschluesselt, passwort, schluesseldatei), mitSchluessel: false);
+                    return null;
+                }
+                catch (Core.TresorException e) { return e.Message; }
+            });
+            await ZeigenAsync(frage);
+            frage.Bereinigen();
+            if (!frage.Bestaetigt || gelesen is null) return;
+            datei = new Importdatei(gelesen, null);
+        }
+
+        if (Inhalt != vorher) return; // inzwischen gesperrt
         var ziel = Tresor;
-        var dialog = new ImportDialog(datei, Path.GetFileName(pfad), ziel?.Tresorname, ziel?.Vorlagen ?? Vorlagensammlung.FuerNeuenTresor);
+        var dialog = new ImportDialog(datei, Dateien.Dateiname(pfad), ziel?.Tresorname, ziel?.Vorlagen ?? Vorlagensammlung.FuerNeuenTresor);
         await ZeigenAsync(dialog);
         if (dialog.Ergebnis is not { } daten || Tresor != ziel) return;
         if (!dialog.InNeuen) await ziel!.ImportierenAsync(daten, dialog.Zielverzeichnis);
         else if (await NeuerTresorAnlegenAsync()) _ausstehenderImport = daten;
+    }
+
+    private async Task<(string Name, byte[] Inhalt)?> SchluesseldateiWaehlenAsync()
+    {
+        if (await Dateiauswahl.SchluesseldateiAsync() is not { } pfad) return null;
+        return await ImHintergrundAsync(() =>
+        {
+            using var quelle = Dateien.Lesen(pfad);
+            return (Dateien.Dateiname(pfad), Core.Speicherung.Dateihilfe.BegrenztLesen(quelle, Importdatei.MaxGroesse) ?? throw new Core.TresorException(T("Die Datei ist zu groß für einen Import.")));
+        }, mitSchluessel: false);
     }
 
     // ---- Menü "Tools" ----
@@ -140,6 +203,10 @@ public sealed partial class HauptViewModel : ObservableObject
 
     /// <summary>Schützt oder öffnet alle Fenster. Vom Rahmen der Anwendung gesetzt.</summary>
     public Action<bool>? BildschirmschutzSetzen { get; init; }
+
+    /// <summary>Windows hat den Schutz abgelehnt, etwa auf manchen virtuellen Rechnern.</summary>
+    [ObservableProperty]
+    public partial bool AufnahmeschutzFehlt { get; set; }
 
     /// <summary>Wird absichtlich nicht gemerkt: Nach jedem Start ist der Schutz wieder aktiv.</summary>
     [ObservableProperty]
@@ -177,6 +244,23 @@ public sealed partial class HauptViewModel : ObservableObject
             };
     }
 
+    /// <summary>„system“, „de“ oder „en“.</summary>
+    public string Sprachwahl => Einstellungen.Sprache ?? "system";
+
+    /// <summary>Die Ansichten müssen sich neu aufbauen.</summary>
+    public event Action? SpracheGewechselt;
+
+    [RelayCommand]
+    private void SpracheWaehlen(string wahl)
+    {
+        Einstellungen.Sprache = wahl is Core.Sprache.Deutsch or Core.Sprache.Englisch ? wahl : null;
+        Einstellungen.Speichern();
+        Setzen(Einstellungen.Sprache);
+        Tresor?.SpracheAnwenden();
+        // Erst nach dem Schließen des Menüs, zu dem der Befehl gehört
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => SpracheGewechselt?.Invoke());
+    }
+
     [RelayCommand]
     private void SperrzeitWaehlen(int minuten)
     {
@@ -200,8 +284,34 @@ public sealed partial class HauptViewModel : ObservableObject
     private async Task Hilfe(Hilfethema thema)
     {
         if (!IstMenueAktiv) return;
-        string? ordner = Tresor is { } tresor ? new DateiSpeicher(tresor.Pfad).BackupOrdner : null;
-        await ZeigenAsync(new HilfeDialog(thema, Directory.Exists(ordner) ? () => Webadressen.OrdnerOeffnenAsync(ordner) : null));
+        string? ordner = Tresor is { } tresor ? Dateien.BackupOrdner(tresor.Pfad) : null;
+        Func<Task>? oeffnen = Dateien.InterneBackups() is not null ? BackupsZeigenAsync
+            : ordner is not null ? () => Webadressen.OrdnerOeffnenAsync(ordner) : null;
+        await ZeigenAsync(new HilfeDialog(thema, oeffnen, IstMobil));
+    }
+
+    /// <summary>Android: Backups liegen im geschützten Bereich der Anwendung und müssen dort erst herausgeholt werden.</summary>
+    [RelayCommand]
+    private Task Backups() => IstMenueAktiv ? BackupsZeigenAsync() : Task.CompletedTask;
+
+    private async Task BackupsZeigenAsync()
+    {
+        var dialog = new BackupsDialog(Dateien.InterneBackups() ?? []);
+        await ZeigenAsync(dialog);
+        if (dialog.Auswahl is not { Stand: var stand } || !dialog.Bestaetigt) return;
+        if (await Dateiauswahl.NeuAsync(F($"{stand.Tresorname} wiederhergestellt")) is not { } ort) return;
+        try
+        {
+            if (Dateien.Speicher(ort).Vorhanden) throw new TresorException(T("An diesem Ort gibt es bereits eine Datei mit Inhalt. Bitte einen anderen Namen wählen."));
+            byte[] inhalt = await File.ReadAllBytesAsync(stand.Pfad);
+            await using (var ziel = Dateien.Schreiben(ort)) await ziel.WriteAsync(inhalt);
+        }
+        catch (Exception e) when (Fehlertext(e) is not null)
+        {
+            await MeldenAsync(T("Wiederherstellen nicht möglich"), Fehlertext(e)!);
+            return;
+        }
+        await MeldenAsync(T("Backup gespeichert"), F($"Der Stand liegt jetzt als „{Dateien.Dateiname(ort)}“ bereit. Über {(IstMobil ? T("Mehr > Anderen Tresor öffnen") : T("Datei > Tresor öffnen"))} auswählen, es gilt das damalige Master-Passwort."));
     }
 
     [RelayCommand]
@@ -234,6 +344,13 @@ public sealed partial class HauptViewModel : ObservableObject
 
     public void TresorAnzeigen(TresorSitzung sitzung, string pfad)
     {
+        if (SperreAusstehend)
+        {
+            // Während des Öffnens wurde gesperrt, etwa weil der Bildschirm ausging
+            sitzung.Dispose();
+            SperreAusstehend = false;
+            return;
+        }
         Einstellungen.LetzterTresor = pfad;
         Einstellungen.Speichern();
         EingabeMelden();
@@ -243,10 +360,24 @@ public sealed partial class HauptViewModel : ObservableObject
         _ = NachDemOeffnenAsync(tresor, import);
     }
 
-    private static async Task NachDemOeffnenAsync(TresorViewModel tresor, Austauschdaten? import)
+    private async Task NachDemOeffnenAsync(TresorViewModel tresor, Austauschdaten? import)
     {
         await tresor.AbgleichSpeichernAsync();
         if (import is not null) await tresor.ImportierenAsync(import, null);
+        await FingerabdruckAnbietenAsync(tresor);
+    }
+
+    /// <summary>Einmal je Tresor, nach dem ersten Öffnen mit dem Master-Passwort.</summary>
+    private async Task FingerabdruckAnbietenAsync(TresorViewModel tresor)
+    {
+        if (Fingerabdruck is not { Verfuegbar: true } finger || tresor.IstGesperrt || tresor.HatSpeicherfehler || finger.Eingerichtet(tresor.Pfad)) return;
+        string kennung = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(tresor.Pfad)));
+        if (!Einstellungen.FingerabdruckGefragt.Add(kennung)) return;
+        Einstellungen.Speichern();
+        if (await FragenAsync(new FrageDialog(T("Mit Fingerabdruck anmelden"),
+                T("Möchten Sie sich zukünftig schneller per Fingerabdruck anmelden? Das Master-Passwort gilt weiterhin und wird nicht gespeichert. Unter „Mehr“ lässt sich das jederzeit ändern."),
+                T("Ja"), T("Nein danke"))))
+            await tresor.FingerabdruckSetzenAsync(true);
     }
 
     // Wird der neue Tresor doch nicht angelegt, soll der Klartext nicht im Speicher bleiben
@@ -254,9 +385,14 @@ public sealed partial class HauptViewModel : ObservableObject
 
     public void StartAnzeigen() => Inhalt = new StartViewModel(this, Einstellungen.LetzterTresor);
 
-    /// <summary>Führt rechenintensive Arbeit im Hintergrund aus. Eine Sperre wartet so lange.</summary>
-    public async Task<T> ImHintergrundAsync<T>(Func<T> arbeit)
+    private int _laeuft, _laeuftMitSchluessel;
+
+    /// <summary>Führt rechenintensive Arbeit im Hintergrund aus.</summary>
+    /// <param name="mitSchluessel">Die Arbeit braucht den Schlüssel des Tresors, eine Sperre muss so lange warten.</param>
+    public async Task<T> ImHintergrundAsync<T>(Func<T> arbeit, bool mitSchluessel = true)
     {
+        _laeuft++;
+        if (mitSchluessel) _laeuftMitSchluessel++;
         Arbeitet = true;
         try
         {
@@ -264,8 +400,9 @@ public sealed partial class HauptViewModel : ObservableObject
         }
         finally
         {
-            Arbeitet = false;
-            if (_sperreAusstehend) Avalonia.Threading.Dispatcher.UIThread.Post(SofortSperren);
+            if (mitSchluessel) _laeuftMitSchluessel--;
+            Arbeitet = --_laeuft > 0;
+            if (SperreAusstehend) Avalonia.Threading.Dispatcher.UIThread.Post(SofortSperren);
         }
     }
 
@@ -281,11 +418,20 @@ public sealed partial class HauptViewModel : ObservableObject
 
     // ---- Automatische Sperre ----
 
+    /// <summary>Die Sperre ist verlangt, muss aber noch auf den Hintergrund warten. Der Inhalt ist so lange abgedeckt.</summary>
+    [ObservableProperty]
+    public partial bool SperreAusstehend { get; private set; }
+
+    /// <summary>Auch ohne Tresor kann gerade ein Import offen sein, dessen Klartext nicht liegen bleiben soll.</summary>
+    private bool HatImport => _ausstehenderImport is not null || _dialoge.Any(d => d is ImportDialog or KdbxDialog);
+
     public void EingabeMelden() => _letzteEingabe = Zeiten.Uhr.GetTimestamp();
+
+    public TimeSpan BisZurSperre => TimeSpan.FromMinutes(SperreNachMinuten) - Zeiten.Uhr.GetElapsedTime(_letzteEingabe) is var rest && rest > TimeSpan.Zero ? rest : TimeSpan.Zero;
 
     public void UntaetigkeitPruefen()
     {
-        if (HatTresor && Zeiten.Uhr.GetElapsedTime(_letzteEingabe) >= TimeSpan.FromMinutes(SperreNachMinuten)) SofortSperren();
+        if ((HatTresor || HatImport) && Zeiten.Uhr.GetElapsedTime(_letzteEingabe) >= TimeSpan.FromMinutes(SperreNachMinuten)) SofortSperren();
     }
 
     /// <summary>
@@ -294,19 +440,35 @@ public sealed partial class HauptViewModel : ObservableObject
     /// </summary>
     public void SofortSperren()
     {
+        Fingerabdruck?.Abbrechen();
+        SperreAusstehend = _laeuftMitSchluessel > 0;
         if (Tresor is not { } tresor)
         {
-            _sperreAusstehend = false;
+            foreach (var dialog in _dialoge.Where(d => d is ImportDialog or KdbxDialog or GeneratorDialog).ToArray())
+            {
+                dialog.Bereinigen();
+                dialog.Schliessen();
+            }
+            // Ohne den Import soll auch kein leerer Tresor entstehen
+            if (Inhalt is StartViewModel start && !SperreAusstehend) start.BeiSperre(_ausstehenderImport is not null);
             return;
         }
-        _sperreAusstehend = Arbeitet;
-        if (Arbeitet) return;
+        if (SperreAusstehend)
+        {
+            // Der Hintergrund braucht den Schlüssel noch kurz. Zu sehen ist ab sofort nichts mehr.
+            _ = Kopieren.EigenesLoeschenAsync();
+            return;
+        }
 
-        foreach (var dialog in _dialoge.ToArray()) dialog.Schliessen();
+        foreach (var dialog in _dialoge.ToArray())
+        {
+            dialog.Bereinigen();
+            dialog.Schliessen();
+        }
         string? hinweis = tresor.OhneRueckfrageSichern();
         tresor.SitzungBeenden();
         _ = Kopieren.EigenesLoeschenAsync();
-        Inhalt = new StartViewModel(this, tresor.Pfad) { Hinweis = hinweis ?? "Der Tresor wurde automatisch gesperrt." };
+        Inhalt = new StartViewModel(this, tresor.Pfad) { Hinweis = hinweis ?? T("Der Tresor wurde automatisch gesperrt.") };
     }
 
     // ---- Beenden ----
@@ -325,9 +487,9 @@ public sealed partial class HauptViewModel : ObservableObject
     public static string? Fehlertext(Exception fehler) => fehler switch
     {
         TresorException => fehler.Message,
-        FileNotFoundException or DirectoryNotFoundException => "Die Tresordatei wurde nicht gefunden.",
-        UnauthorizedAccessException => "Kein Zugriff auf die Datei oder den Ordner.",
-        IOException => "Auf die Datei konnte nicht zugegriffen werden: " + fehler.Message,
+        FileNotFoundException or DirectoryNotFoundException => T("Die Tresordatei wurde nicht gefunden."),
+        UnauthorizedAccessException => T("Kein Zugriff auf die Datei oder den Ordner."),
+        IOException => T("Auf die Datei konnte nicht zugegriffen werden: ") + fehler.Message,
         _ => null,
     };
 }

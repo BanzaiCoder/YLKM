@@ -1,7 +1,9 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ylkm.Core;
 using Ylkm.Core.Modell;
+using Ylkm.Core.Speicherung;
 
 namespace Ylkm.UI.Dienste;
 
@@ -120,7 +122,7 @@ public sealed class Vorlagensammlung(string? pfad = null, Plattform? plattform =
 
     // Ohne Zeitpunkt geht eine angepasste Vorlage vor der unveränderten mitgelieferten
     private static DateTimeOffset Rang(Vorlage v) =>
-        v.GeaendertAm ?? (Vorlage.Mitgeliefert.Any(v.HatGleichenInhalt) ? DateTimeOffset.MinValue : DateTimeOffset.MinValue.AddDays(1));
+        v.GeaendertAm ?? (v.IstMitgeliefert ? DateTimeOffset.MinValue : DateTimeOffset.MinValue.AddDays(1));
 
     private static string Schluessel(string name) => name.Trim().ToUpperInvariant();
     private static bool Gleich(string a, string b) => Schluessel(a) == Schluessel(b);
@@ -131,9 +133,19 @@ public sealed class Vorlagensammlung(string? pfad = null, Plattform? plattform =
         if (pfad is null) return _inhalt ??= new Inhalt();
         try
         {
-            if (File.Exists(pfad) && plattform?.Entschuetzen(File.ReadAllBytes(pfad)) is { } klar
-                && JsonSerializer.Deserialize(klar, SammlungJson.Default.Inhalt) is { } gelesen)
-                return gelesen;
+            if (File.Exists(pfad) && plattform?.Entschuetzen(File.ReadAllBytes(pfad)) is { } klar)
+                try
+                {
+                    if (JsonSerializer.Deserialize(klar, SammlungJson.Default.Inhalt) is { } gelesen)
+                    {
+                        gelesen.Vorlagen = [.. gelesen.Vorlagen.Select(v => v.MitBicFeld())];
+                        return gelesen;
+                    }
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(klar);
+                }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -145,12 +157,15 @@ public sealed class Vorlagensammlung(string? pfad = null, Plattform? plattform =
     private void Speichern(Inhalt inhalt)
     {
         _inhalt = inhalt;
-        if (pfad is null || plattform?.Schuetzen(JsonSerializer.SerializeToUtf8Bytes(inhalt, SammlungJson.Default.Inhalt)) is not { } daten) return;
+        if (pfad is null || plattform is null) return;
+        byte[] klar = JsonSerializer.SerializeToUtf8Bytes(inhalt, SammlungJson.Default.Inhalt);
+        byte[]? daten = plattform.Schuetzen(klar);
+        CryptographicOperations.ZeroMemory(klar);
+        if (daten is null) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(pfad)!);
-            File.WriteAllBytes(pfad + ".neu", daten);
-            File.Move(pfad + ".neu", pfad, overwrite: true);
+            Dateihilfe.SicherSchreiben(pfad, daten);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

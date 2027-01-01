@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -16,6 +17,7 @@ public sealed partial class FeldEntwurf(Feld feld, SchubladeViewModel schublade)
     public IReadOnlyList<FeldtypWahl> Typen => FeldtypWahl.Alle;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Vorlagenhinweis))]
     public partial string Bezeichnung { get; set; } = feld.Bezeichnung;
 
     /// <summary>Beim Speichern ohne Bezeichnung angetroffen. Wird rot umrandet, bis eine eingetragen ist.</summary>
@@ -31,7 +33,7 @@ public sealed partial class FeldEntwurf(Feld feld, SchubladeViewModel schublade)
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Hinweis), nameof(IstMehrzeilig), nameof(KannErzeugen))]
+    [NotifyPropertyChangedFor(nameof(Hinweis), nameof(IstMehrzeilig), nameof(KannErzeugen), nameof(Vorlagenhinweis))]
     public partial FeldtypWahl Typ { get; set; } = new(feld.Typ);
 
     [ObservableProperty]
@@ -52,11 +54,34 @@ public sealed partial class FeldEntwurf(Feld feld, SchubladeViewModel schublade)
     public bool KannErzeugen => Typ.Typ is Feldtyp.Passwort or Feldtyp.Pin;
     public string? Hinweis => Feldpruefung.Pruefen(Typ.Typ, Wert);
 
+    /// <summary>Erscheint, sobald Titel oder Typ eines Feldes aus einer Vorlage geändert sind.</summary>
+    public string? Vorlagenhinweis => feld.VorlagenFeldId is null || (Bezeichnung == feld.Bezeichnung && Typ.Typ == feld.Typ) ? null
+        : F($"Titel und Typ dieses Feldes stammen aus {(schublade.Vorlagenname is { } name ? F($"der Vorlage „{name}“") : T("einer Vorlage"))}. ")
+            + T("Eine Änderung an dieser Stelle kann bei einem Vorlagenwechsel zu Anomalien führen. Für alle Tresorschubladen änderst du beides unter ") + schublade.Vorlagenweg + ".";
+
+    /// <summary>Datum nach dem Verlassen des Feldes weiterhin nicht eindeutig. Der Inhalt wird rot umrandet.</summary>
+    [ObservableProperty]
+    public partial bool IstDatumUnklar { get; private set; }
+
+    /// <summary>Unklares Datum, das neu ist oder geändert wurde.</summary>
+    public bool HatNeuesUnklaresDatum => IstDatumUnklar && (Wert != feld.Wert || Typ.Typ != feld.Typ);
+
+    partial void OnWertChanged(string value)
+    {
+        if (IstDatumUnklar) DatumPruefen();
+    }
+
+    private void DatumPruefen() => IstDatumUnklar = Typ.Typ == Feldtyp.Datum && Hinweis is not null;
+
     // Nur einschalten: Ein bewusst als sensibel markiertes Feld wird durch einen Typwechsel nie wieder offen.
     partial void OnTypChanged(FeldtypWahl value)
     {
         if (value.Typ.IstStandardmaessigSensibel()) Sensibel = true;
+        if (IstDatumUnklar) DatumPruefen();
     }
+
+    [RelayCommand]
+    private void SichtbarkeitUmschalten() => IstSichtbar = !IstSichtbar;
 
     [RelayCommand]
     private Task Erzeugen() => schublade.ErzeugenAsync(this);
@@ -70,8 +95,25 @@ public sealed partial class FeldEntwurf(Feld feld, SchubladeViewModel schublade)
     [RelayCommand]
     private void Entfernen() => schublade.Entwuerfe.Remove(this);
 
-    /// <summary>Beim Verlassen des Feldes: „domain.de“ wird zu „https://domain.de“, IBANs bekommen Viererblöcke.</summary>
-    public void WertVereinheitlichen() => Wert = Feldpruefung.Vereinheitlichen(Typ.Typ, Wert);
+    /// <summary>Beim Verlassen des Feldes. Wer nur hindurchgeht, ändert nichts, „Abbrechen“ fragt dann auch nicht nach.</summary>
+    public void Verlassen()
+    {
+        if (Wert != feld.Wert || Typ.Typ != feld.Typ) WertVereinheitlichen();
+    }
+
+    /// <summary>„domain.de“ wird zu „https://domain.de“, „110226“ zu „11.02.2026“, IBANs bekommen Viererblöcke.</summary>
+    public void WertVereinheitlichen()
+    {
+        Wert = Feldpruefung.Vereinheitlichen(Typ.Typ, Wert);
+        DatumPruefen();
+    }
+
+    /// <summary>Beim Verlassen des Bearbeitungsmodus, damit auch die Eingabefelder den Inhalt loslassen.</summary>
+    public void Bereinigen()
+    {
+        IstSichtbar = false;
+        Wert = "";
+    }
 
     public Feld AlsFeld() => new() { Id = feld.Id, Bezeichnung = Bezeichnung, Typ = Typ.Typ, Sensibel = Sensibel, Wert = Wert, VorlagenFeldId = feld.VorlagenFeldId };
 

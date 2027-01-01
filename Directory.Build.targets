@@ -1,0 +1,5 @@
+<Project>
+  <!-- Avalonia meldet sonst bei jedem Übersetzen Nutzungsdaten an den Hersteller.
+       Das betrifft nur das Bauen, nicht die fertige Anwendung. -->
+  <Target Name="AvaloniaStats" />
+</Project>

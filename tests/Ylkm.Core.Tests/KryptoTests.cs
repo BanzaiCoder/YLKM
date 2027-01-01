@@ -65,7 +65,7 @@ public class KryptoTests : TresorTest
         for (int i = 0; i < 20; i++)
         {
             tresor.Speichern();
-            nonces.Add(Convert.ToHexString(File.ReadAllBytes(Speicher.Pfad).AsSpan(56, 12)));
+            nonces.Add(Convert.ToHexString(File.ReadAllBytes(Speicher.Pfad).AsSpan(116, 44)));
         }
         Assert.That(nonces, Has.Count.EqualTo(20));
     }

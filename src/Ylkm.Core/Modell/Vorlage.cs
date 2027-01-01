@@ -29,7 +29,18 @@ public sealed record Vorlage(string Name, IReadOnlyList<VorlagenFeld> Felder)
     private static (string, Feldtyp, bool) Aufbau(VorlagenFeld f) => (f.Bezeichnung, f.Typ, f.Sensibel);
 
     /// <summary>Grundausstattung neuer Tresore. Im Tresor sind es normale, änderbare Vorlagen.</summary>
-    public static IReadOnlyList<Vorlage> Mitgeliefert { get; } = MitFestenKennungen(
+    public static IReadOnlyList<Vorlage> Mitgeliefert => Sprache.IstEnglisch ? Uebersetzt.Value : Deutsch;
+
+    /// <summary>Unverändert mitgeliefert, egal in welcher Sprache.</summary>
+    public bool IstMitgeliefert => Deutsch.Any(HatGleichenInhalt) || Uebersetzt.Value.Any(HatGleichenInhalt);
+
+    /// <summary>Kennungen wie auf Deutsch, damit Tresore und Vorlagensammlung in jeder Sprache zusammenpassen.</summary>
+    private static readonly Lazy<IReadOnlyList<Vorlage>> Uebersetzt = new(() =>
+        [.. Deutsch!.Select(v => v with { Name = Englisch(v.Name), Felder = [.. v.Felder.Select(f => f with { Bezeichnung = Englisch(f.Bezeichnung) })] })]);
+
+    private static string Englisch(string text) => Sprache.Woerterbuch.GetValueOrDefault(text, text);
+
+    internal static IReadOnlyList<Vorlage> Deutsch { get; } = MitFestenKennungen(
     [
         new("Account-Login",
         [
@@ -43,7 +54,7 @@ public sealed record Vorlage(string Name, IReadOnlyList<VorlagenFeld> Felder)
             F("Bank", Feldtyp.Text),
             F("Kontoinhaber", Feldtyp.Text),
             F("IBAN", Feldtyp.Iban),
-            F("BIC", Feldtyp.Text),
+            F("BIC", Feldtyp.Bic),
             F("Online-Banking", Feldtyp.Webadresse),
             F("Zugangsnummer", Feldtyp.Text),
             F("PIN", Feldtyp.Pin),
@@ -61,8 +72,21 @@ public sealed record Vorlage(string Name, IReadOnlyList<VorlagenFeld> Felder)
         ]),
     ]);
 
+    private static readonly VorlagenFeld BicFeld = Deutsch.SelectMany(v => v.Felder).Single(f => f.Typ == Feldtyp.Bic);
+
+    /// <summary>
+    /// Bis Version 1.5.0 war das Feld „BIC“ der mitgelieferten Bankverbindung ein Textfeld.
+    /// Wer die Vorlage selbst geändert hat, behält seine Fassung.
+    /// </summary>
+    public Vorlage MitBicFeld() => GeaendertAm is not null || !Felder.Any(IstAltesBicFeld) ? this
+        : this with { Felder = [.. Felder.Select(f => IstAltesBicFeld(f) ? f with { Typ = Feldtyp.Bic } : f)] };
+
+    private static bool IstAltesBicFeld(VorlagenFeld f) => f.Id == BicFeld.Id && f.Typ == Feldtyp.Text;
+
     /// <summary>Steht immer zur Auswahl und lässt sich nicht ändern.</summary>
-    public static Vorlage Leer { get; } = new("Leer", []);
+    public static Vorlage Leer => Sprache.IstEnglisch ? LeerEnglisch : LeerDeutsch;
+
+    private static readonly Vorlage LeerDeutsch = new("Leer", []), LeerEnglisch = LeerDeutsch with { Name = "Empty" };
 
     /// <summary>Gleicher Aufbau mit neuen Kennungen.</summary>
     public Vorlage Kopie(string name) => new(name, [.. Felder.Select(f => f with { Id = Guid.NewGuid() })]);

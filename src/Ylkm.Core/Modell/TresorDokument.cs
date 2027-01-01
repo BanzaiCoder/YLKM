@@ -22,6 +22,24 @@ public sealed class TresorDokument
     [JsonPropertyName("EigeneVorlagen")]
     public List<Vorlage> Vorlagen { get; init; } = [];
 
+    /// <summary>
+    /// Nur in der Datei: Felder vom Typ BIC/SWIFT. Dort stehen sie als „Text“, weil ältere Programmversionen
+    /// an einem unbekannten Feldtyp scheitern würden. Diese Liste überlesen sie einfach.
+    /// </summary>
+    public List<Guid>? BicFelder { get; set; }
+
+    /// <summary>Wie <see cref="BicFelder"/>, für MAC-Adressen.</summary>
+    public List<Guid>? MacFelder { get; set; }
+
+    /// <summary>Wie <see cref="BicFelder"/>, für IP-Adressen.</summary>
+    public List<Guid>? IpFelder { get; set; }
+
+    /// <summary>
+    /// Kennungen der Favoriten in selbst gewählter Reihenfolge. Was hier fehlt, folgt in der Reihenfolge des Baums.
+    /// Ältere Programmversionen überlesen diese Angabe.
+    /// </summary>
+    public List<Guid>? FavoritenReihenfolge { get; set; }
+
     /// <summary>Neuer Tresor mit den mitgelieferten Vorlagen.</summary>
     public static TresorDokument Neu(IReadOnlyList<Vorlage>? vorlagen = null) =>
         new() { Vorlagen = [.. vorlagen ?? Vorlage.Mitgeliefert] };

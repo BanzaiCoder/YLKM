@@ -2,7 +2,7 @@ namespace Ylkm.Core.Speicherung;
 
 /// <summary>
 /// Ablageort der verschlüsselten Tresordatei. Windows nutzt <see cref="DateiSpeicher"/>,
-/// Android bekommt in Etappe 6 eine Variante für die System-Dateiauswahl.
+/// Android <see cref="Dokumentspeicher"/>.
 /// </summary>
 public interface ITresorSpeicher
 {

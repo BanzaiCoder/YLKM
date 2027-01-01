@@ -1,0 +1,102 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:m="using:Ylkm.UI.Mobil">
+  <!-- Material Design 3, abgeleitet vom Blau der Windows-Oberfläche. Gilt nur innerhalb der mobilen Ansicht. -->
+  <Styles.Resources>
+    <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+  </Styles.Resources>
+
+  <Style Selector="TextBlock.m-titel"><Setter Property="FontSize" Value="22" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+  <Style Selector="TextBlock.m-pfad"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+  <Style Selector="TextBlock.m-gross"><Setter Property="FontSize" Value="16" /></Style>
+  <Style Selector="TextBlock.m-klein"><Setter Property="FontSize" Value="14" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /></Style>
+  <Style Selector="TextBlock.m-feldname"><Setter Property="FontSize" Value="14" /><Setter Property="Foreground" Value="{DynamicResource Ziellinie}" /></Style>
+  <Style Selector="TextBlock.m-gruppe"><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource Ziellinie}" /><Setter Property="Margin" Value="16,18,16,6" /></Style>
+  <Style Selector="TextBlock.verzeichnis.m-gross"><Setter Property="FontWeight" Value="Medium" /></Style>
+  <Style Selector="Border.m-linie"><Setter Property="Height" Value="1" /><Setter Property="Background" Value="{DynamicResource Linie}" /><Setter Property="Margin" Value="16,8" /></Style>
+  <Style Selector="Border.m-karte">
+    <Setter Property="Background" Value="{DynamicResource Karte}" /><Setter Property="BorderBrush" Value="{DynamicResource Linie}" />
+    <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="Border.feldtitel"><Setter Property="Background" Value="{DynamicResource Grund}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Nebentext}" /></Style>
+  <Style Selector="Border.m-blatt Border.feldtitel"><Setter Property="Background" Value="{DynamicResource Blatt}" /></Style>
+  <Style Selector="Border.m-dialog Border.feldtitel"><Setter Property="Background" Value="{DynamicResource Blatt}" /></Style>
+  <Style Selector="m|Umrandung.inhalt > Border.feldtitel"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ziellinie}" /></Style>
+
+  <Style Selector="m|Umrandung.karte > Border.feldtitel"><Setter Property="Background" Value="{DynamicResource Karte}" /></Style>
+
+  <!-- Knöpfe -->
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="40" /><Setter Property="Padding" Value="16,8" /><Setter Property="CornerRadius" Value="20" />
+    <Setter Property="BorderThickness" Value="0" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Ziellinie}" /><Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{Binding $parent[Button].Background}" /><Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" /></Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Druck}" /><Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" /></Style>
+  <Style Selector="Button:pressed"><Setter Property="RenderTransform" Value="none" /></Style>
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{Binding $parent[Button].Background}" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /><Setter Property="Opacity" Value="0.45" /></Style>
+  <Style Selector="Button.accent"><Setter Property="Background" Value="{DynamicResource Haupt}" /><Setter Property="Foreground" Value="{DynamicResource AufHaupt}" /><Setter Property="Padding" Value="22,8" /></Style>
+  <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource HauptDruck}" /></Style>
+  <Style Selector="Button.accent.gefaehrlich"><Setter Property="Background" Value="#B3261E" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.tonal"><Setter Property="Background" Value="{DynamicResource Behaelter}" /><Setter Property="Foreground" Value="{DynamicResource AufBehaelter}" /></Style>
+  <Style Selector="Button.wahl"><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource Kontur}" /></Style>
+  <Style Selector="Button.verweis"><Setter Property="Padding" Value="0" /><Setter Property="HorizontalContentAlignment" Value="Left" /><Setter Property="FontWeight" Value="Normal" /></Style>
+  <Style Selector="Button.m-symbol"><Setter Property="Width" Value="48" /><Setter Property="Height" Value="48" /><Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="24" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /></Style>
+  <Style Selector="Button.m-symbol.betont"><Setter Property="Foreground" Value="{DynamicResource Ziellinie}" /></Style>
+  <Style Selector="Button.m-fab"><Setter Property="Width" Value="56" /><Setter Property="Height" Value="56" /><Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource Haupt}" /><Setter Property="Foreground" Value="{DynamicResource AufHaupt}" /></Style>
+  <Style Selector="Button.m-fab:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource HauptDruck}" /></Style>
+  <Style Selector="Button.m-zeile"><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="16,8" /><Setter Property="MinHeight" Value="56" /><Setter Property="Foreground" Value="{DynamicResource Vordergrund}" /><Setter Property="FontWeight" Value="Normal" /></Style>
+  <Style Selector="Button.m-zeile.gewaehlt"><Setter Property="Background" Value="{DynamicResource Behaelter}" /></Style>
+  <!-- Hängt am Finger oder wartet darauf -->
+  <Style Selector="Button.m-zeile.schwebt"><Setter Property="Background" Value="{DynamicResource Schwebeflaeche}" /></Style>
+  <Style Selector="Button.m-zeile.ziel"><Setter Property="Background" Value="{DynamicResource Behaelter}" /></Style>
+  <Style Selector="Button.eintrag"><Setter Property="RenderTransform" Value="translate(0px,0px)" />
+    <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" /></Transitions></Setter></Style>
+  <Style Selector="Button.eintrag.hoch"><Setter Property="RenderTransform" Value="translate(0px,-14px)" /></Style>
+  <Style Selector="Button.eintrag.runter"><Setter Property="RenderTransform" Value="translate(0px,14px)" /></Style>
+  <Style Selector="ItemsControl.zweispaltig Button.eintrag.hoch"><Setter Property="RenderTransform" Value="translate(-14px,0px)" /></Style>
+  <Style Selector="ItemsControl.zweispaltig Button.eintrag.runter"><Setter Property="RenderTransform" Value="translate(14px,0px)" /></Style>
+  <Style Selector="Button.m-zeile.gefahr"><Setter Property="Foreground" Value="{DynamicResource Warnung}" /></Style>
+  <Style Selector="Border.m-bild"><Setter Property="Width" Value="40" /><Setter Property="Height" Value="40" /><Setter Property="CornerRadius" Value="12" /><Setter Property="Background" Value="{DynamicResource Leiste}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource Nebentext}" /></Style>
+  <Style Selector="Border.m-bild.ordner"><Setter Property="Background" Value="{DynamicResource Behaelter}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource AufBehaelter}" /></Style>
+  <Style Selector="Border.m-bild.haken"><Setter Property="Background" Value="{DynamicResource Haupt}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource AufHaupt}" /><Setter Property="CornerRadius" Value="20" /></Style>
+
+  <Style Selector="ToggleButton.m-auge"><Setter Property="Width" Value="48" /><Setter Property="Height" Value="48" /><Setter Property="Padding" Value="0" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /><Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+  <Style Selector="ToggleButton.m-auge /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="Transparent" /></Style>
+  <Style Selector="ToggleButton.m-auge:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /></Style>
+  <Style Selector="ToggleButton.m-auge:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /></Style>
+
+  <!-- Navigationsleiste -->
+  <Style Selector="Button.m-nav"><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="56" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="CornerRadius" Value="16" /><Setter Property="Foreground" Value="{DynamicResource Nebentext}" /><Setter Property="FontSize" Value="12" /></Style>
+  <Style Selector="Button.m-nav.hier"><Setter Property="Foreground" Value="{DynamicResource Vordergrund}" /></Style>
+  <Style Selector="Button.m-nav Border"><Setter Property="Width" Value="64" /><Setter Property="Height" Value="32" /><Setter Property="CornerRadius" Value="16" /></Style>
+  <Style Selector="Button.m-nav.hier Border"><Setter Property="Background" Value="{DynamicResource Behaelter}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource AufBehaelter}" /></Style>
+
+  <!-- Eingaben -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="56" /><Setter Property="Padding" Value="16,16" /><Setter Property="FontSize" Value="16" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource Kontur}" /><Setter Property="TextInputOptions.IsSensitive" Value="True" />
+  </Style>
+  <Style Selector="TextBox /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Kontur}" /><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Ziellinie}" /><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="TextBox.feldinhalt /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Ziellinie}" /></Style>
+  <Style Selector="TextBox.fehlt /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Warnung}" /><Setter Property="BorderThickness" Value="2" /></Style>
+  <Style Selector="TextBox.m-suche"><Setter Property="MinHeight" Value="48" /><Setter Property="Padding" Value="0,12" /></Style>
+  <Style Selector="TextBox.m-suche /template/ Border#PART_BorderElement"><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="TextBox.m-suche:focus /template/ Border#PART_BorderElement"><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="TextBox Button"><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="4" /></Style>
+  <Style Selector="ComboBox"><Setter Property="MinHeight" Value="56" /><Setter Property="Padding" Value="16,0,0,0" /><Setter Property="FontSize" Value="16" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource Kontur}" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+  <Style Selector="ComboBoxItem"><Setter Property="MinHeight" Value="48" /><Setter Property="FontSize" Value="16" /></Style>
+  <Style Selector="CheckBox"><Setter Property="MinHeight" Value="48" /><Setter Property="FontSize" Value="16" /></Style>
+  <Style Selector="RadioButton"><Setter Property="MinHeight" Value="48" /><Setter Property="FontSize" Value="16" /></Style>
+  <!-- „:not“ ist nötig: Nur bedingte Stile haben Vorrang vor Werten aus der Vorlage des Bedienelements -->
+  <Style Selector="CheckBox:not(.oben) /template/ Grid#RootGrid > Grid"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="RadioButton:not(.oben) /template/ Border#RootBorder > Grid > Grid"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+  <Style Selector="ToggleSwitch"><Setter Property="OnContent" Value="" /><Setter Property="OffContent" Value="" /><Setter Property="MinWidth" Value="0" /></Style>
+  <Style Selector="NumericUpDown"><Setter Property="TextInputOptions.ContentType" Value="Digits" /><Setter Property="MinHeight" Value="48" /></Style>
+  <Style Selector="ToggleButton.zeichen"><Setter Property="MinHeight" Value="40" /><Setter Property="CornerRadius" Value="8" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+  <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="56" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="Padding" Value="16,8" /></Style>
+  <Style Selector="ListBox.text ListBoxItem"><Setter Property="MinHeight" Value="17" /><Setter Property="Padding" Value="0" /></Style>
+</Styles>

@@ -1,8 +1,8 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using Ylkm.Core.Krypto;
 using Ylkm.Core.Modell;
 using Ylkm.Core.Speicherung;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Core;
 
@@ -23,6 +23,7 @@ public sealed class TresorSitzung : IDisposable
     private readonly ITresorSpeicher _speicher;
     private readonly TimeProvider _zeit;
     private DateTimeOffset? _letztesBackup;
+    /// <summary>Datenschlüssel, siehe <see cref="Tresorformat"/>.</summary>
     private byte[] _schluessel;
     private Tresorformat.Kopf _kopf;
     private byte[] _letzterStand;
@@ -41,7 +42,7 @@ public sealed class TresorSitzung : IDisposable
 
     public bool IstGesperrt => _verwaltung is null;
 
-    public Tresorverwaltung Verwaltung => _verwaltung ?? throw new TresorException("Der Tresor ist gesperrt.");
+    public Tresorverwaltung Verwaltung => _verwaltung ?? throw new TresorException(T("Der Tresor ist gesperrt."));
 
     /// <summary>Legt einen neuen Tresor an. Eine vorhandene Datei wird nie überschrieben.</summary>
     /// <param name="vorlagen">Grundausstattung an Vorlagen, sonst die mitgelieferten.</param>
@@ -49,7 +50,7 @@ public sealed class TresorSitzung : IDisposable
         IReadOnlyList<Vorlage>? vorlagen = null)
     {
         kdf ??= KdfParameter.Standard;
-        if (!kdf.IstStarkGenug) throw new TresorException("Die Einstellungen der Schlüsselableitung sind zu schwach.");
+        if (!kdf.IstStarkGenug) throw new TresorException(T("Die Einstellungen der Schlüsselableitung sind zu schwach."));
         return ErstellenOhneStaerkepruefung(speicher, masterpasswort, kdf, vorlagen: vorlagen);
     }
 
@@ -58,19 +59,19 @@ public sealed class TresorSitzung : IDisposable
         IReadOnlyList<Vorlage>? vorlagen = null)
     {
         LaengePruefen(masterpasswort);
-        if (speicher.Vorhanden) throw new TresorException("An diesem Ort gibt es bereits eine Datei.");
+        if (speicher.Vorhanden) throw new TresorException(T("An diesem Ort gibt es bereits eine Datei."));
 
-        var kopf = NeuerKopf(kdf);
-        byte[] schluessel = Schluesselableitung.Ableiten(masterpasswort, kopf.Salt, kdf);
-        var sitzung = new TresorSitzung(speicher, schluessel, kopf, TresorDokument.Neu(vorlagen), [], zeit);
+        var dokument = TresorDokument.Neu(vorlagen);
+        var (kopf, schluessel) = NeuerSchluessel(masterpasswort, kdf);
         try
         {
+            var sitzung = new TresorSitzung(speicher, schluessel, kopf, dokument, [], zeit);
             sitzung.Schreiben(schluessel, kopf, mitBackup: false);
             return sitzung;
         }
         catch
         {
-            sitzung.Dispose();
+            CryptographicOperations.ZeroMemory(schluessel);
             throw;
         }
     }
@@ -82,25 +83,76 @@ public sealed class TresorSitzung : IDisposable
     {
         byte[] datei = speicher.Lesen();
         var kopf = Tresorformat.KopfLesen(datei);
-        byte[] schluessel = Schluesselableitung.Ableiten(masterpasswort, kopf.Salt, kopf.Kdf);
+        byte[] abgeleitet = Schluesselableitung.Ableiten(masterpasswort, kopf.Salt, kopf.Kdf);
         try
         {
-            byte[] klartext = Tresorformat.Entschluesseln(datei, schluessel);
-            try
+            if (kopf.Huelle is not null)
             {
-                return new TresorSitzung(speicher, schluessel, kopf,
-                    DokumentSerialisierung.Lesen(klartext), SHA256.HashData(datei), null);
+                byte[] schluessel = Tresorformat.Auspacken(kopf, abgeleitet);
+                try { return Entsperren(speicher, datei, kopf, schluessel, schluessel); }
+                catch (AuthenticationTagMismatchException)
+                {
+                    // Das Passwort stimmt, sonst hätte sich der Datenschlüssel nicht auspacken lassen
+                    throw new TresorBeschaedigtException(T("Der Tresorinhalt wurde verändert. Bitte ein Backup verwenden."));
+                }
             }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(klartext);
-            }
+
+            // Version 1: ab dem nächsten Speichern mit eigenem Datenschlüssel
+            var (neuerKopf, neuer) = Tresorformat.NeuerDatenschluessel(abgeleitet, kopf.Kdf, kopf.Salt);
+            try { return Entsperren(speicher, datei, neuerKopf, abgeleitet, neuer); }
+            catch (AuthenticationTagMismatchException) { throw new FalschesMasterpasswortException(); }
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(abgeleitet);
+        }
+    }
+
+    /// <summary>Öffnet mit dem Schlüssel aus <see cref="SchluesselKopie"/>, etwa nach einem Fingerabdruck.</summary>
+    /// <param name="datenschluessel">Wird kopiert, der Aufrufer löscht seinen selbst.</param>
+    /// <exception cref="SchluesselVeraltetException"/>
+    public static TresorSitzung Oeffnen(ITresorSpeicher speicher, byte[] datenschluessel)
+    {
+        byte[] datei = speicher.Lesen();
+        var kopf = Tresorformat.KopfLesen(datei);
+        if (kopf.Huelle is null || datenschluessel.Length != Schluesselableitung.SchluesselLaenge) throw new SchluesselVeraltetException();
+        byte[] eigener = GeheimerPuffer.NeuesFeld(datenschluessel.Length);
+        datenschluessel.CopyTo(eigener, 0);
+        try { return Entsperren(speicher, datei, kopf, eigener, eigener); }
+        catch (AuthenticationTagMismatchException) { throw new SchluesselVeraltetException(); }
+    }
+
+    /// <param name="lesen">Schlüssel, mit dem die Datei jetzt verschlüsselt ist.</param>
+    /// <param name="kuenftig">Datenschlüssel ab dem nächsten Speichern. Wird bei einem Fehler gelöscht.</param>
+    private static TresorSitzung Entsperren(ITresorSpeicher speicher, byte[] datei, Tresorformat.Kopf kopf, byte[] lesen, byte[] kuenftig)
+    {
+        byte[] klartext = [];
+        try
+        {
+            klartext = Tresorformat.Entschluesseln(datei, lesen);
+            return new TresorSitzung(speicher, kuenftig, kopf, DokumentSerialisierung.Lesen(klartext), SHA256.HashData(datei), null);
         }
         catch
         {
-            CryptographicOperations.ZeroMemory(schluessel);
+            CryptographicOperations.ZeroMemory(kuenftig);
             throw;
         }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(klartext);
+        }
+    }
+
+    /// <summary>
+    /// Kopie des Datenschlüssels, um sie im gesicherten Speicher des Geräts zu verwahren. Der Aufrufer löscht sie sofort danach.
+    /// Gilt bis zur nächsten Änderung des Master-Passworts, und nur für Dateien, die ab Version 1.5.2 gespeichert wurden.
+    /// </summary>
+    public byte[] SchluesselKopie()
+    {
+        _ = Verwaltung;
+        byte[] kopie = GeheimerPuffer.NeuesFeld(_schluessel.Length);
+        _schluessel.CopyTo(kopie, 0);
+        return kopie;
     }
 
     /// <summary>
@@ -124,33 +176,61 @@ public sealed class TresorSitzung : IDisposable
     public bool MasterpasswortStimmt(ReadOnlySpan<char> masterpasswort)
     {
         _ = Verwaltung;
-        byte[] vergleich = Schluesselableitung.Ableiten(masterpasswort, _kopf.Salt, _kopf.Kdf);
-        try { return CryptographicOperations.FixedTimeEquals(vergleich, _schluessel); }
-        finally { CryptographicOperations.ZeroMemory(vergleich); }
+        byte[] abgeleitet = Schluesselableitung.Ableiten(masterpasswort, _kopf.Salt, _kopf.Kdf);
+        byte[] vergleich = [];
+        try
+        {
+            vergleich = Tresorformat.Auspacken(_kopf, abgeleitet);
+            return CryptographicOperations.FixedTimeEquals(vergleich, _schluessel);
+        }
+        catch (FalschesMasterpasswortException)
+        {
+            return false;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(vergleich);
+            CryptographicOperations.ZeroMemory(abgeleitet);
+        }
     }
 
     /// <summary>
-    /// Speichert den Tresor mit neuem Passwort und neuem Salt. Schlägt das fehl, gilt weiter das alte.
+    /// Speichert den Tresor mit neuem Passwort, neuem Salt und neuem Datenschlüssel: Wer das alte Passwort und ein altes Backup hat,
+    /// kommt damit nicht an den neuen Stand. Schwächere Einstellungen der Schlüsselableitung werden dabei angehoben.
     /// </summary>
     /// <param name="alteBackupsLoeschen">
     /// Vorhandene Backups lassen sich weiterhin mit dem alten Passwort öffnen.
     /// Ist es bekannt geworden, sollten sie gelöscht werden.
     /// </param>
-    public void MasterpasswortAendern(ReadOnlySpan<char> bisher, ReadOnlySpan<char> neu, bool alteBackupsLoeschen)
+    public void MasterpasswortAendern(ReadOnlySpan<char> bisher, ReadOnlySpan<char> neu, bool alteBackupsLoeschen) =>
+        MasterpasswortAendern(bisher, neu, alteBackupsLoeschen, kdfAnheben: true);
+
+    /// <param name="kdfAnheben">false nur für Tests, damit sie schnell bleiben.</param>
+    internal void MasterpasswortAendern(ReadOnlySpan<char> bisher, ReadOnlySpan<char> neu, bool alteBackupsLoeschen, bool kdfAnheben)
     {
         LaengePruefen(neu);
         if (!MasterpasswortStimmt(bisher)) throw new FalschesMasterpasswortException();
         KonfliktPruefen();
 
-        var neuerKopf = NeuerKopf(_kopf.Kdf);
-        byte[] neuerSchluessel = Schluesselableitung.Ableiten(neu, neuerKopf.Salt, neuerKopf.Kdf);
+        var (neuerKopf, neuerSchluessel) = NeuerSchluessel(neu, _kopf.Kdf.IstStarkGenug || !kdfAnheben ? _kopf.Kdf : KdfParameter.Standard);
         try
         {
             Schreiben(neuerSchluessel, neuerKopf, mitBackup: true);
         }
-        catch
+        catch (Exception ursache)
         {
             CryptographicOperations.ZeroMemory(neuerSchluessel);
+            // Vielleicht ist der neue Stand trotzdem ganz oder halb angekommen. Dann muss der alte wieder her, sonst gälte
+            // unbemerkt schon das neue Passwort.
+            try
+            {
+                Schreiben(_schluessel, _kopf, mitBackup: false);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                throw new TresorException(T("Das Speichern ist mehrfach fehlgeschlagen. Beim nächsten Öffnen gilt möglicherweise schon das neue ")
+                    + T("Master-Passwort. Bitte beide merken und den Speicherort prüfen. Der bisherige Stand liegt bei den Backups."), ursache);
+            }
             throw;
         }
         CryptographicOperations.ZeroMemory(_schluessel);
@@ -164,7 +244,7 @@ public sealed class TresorSitzung : IDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new TresorException("Das Master-Passwort wurde geändert, aber nicht alle alten Backups konnten gelöscht werden.", e);
+            throw new TresorException(T("Das Master-Passwort wurde geändert, aber nicht alle alten Backups konnten gelöscht werden."), e);
         }
     }
 
@@ -179,7 +259,6 @@ public sealed class TresorSitzung : IDisposable
     {
         using var klartext = DokumentSerialisierung.Schreiben(Verwaltung.Dokument);
         byte[] datei = Tresorformat.Verschluesseln(klartext.Inhalt, schluessel, kopf);
-        if (datei.Length > Tresorformat.MaxDateigroesse) throw new TresorException("Der Tresor ist zu groß.");
         _speicher.Schreiben(datei, mitBackup);
         if (mitBackup) _letztesBackup = _zeit.GetUtcNow();
         _letzterStand = SHA256.HashData(datei);
@@ -191,16 +270,17 @@ public sealed class TresorSitzung : IDisposable
             throw new TresorKonfliktException();
     }
 
-    private static Tresorformat.Kopf NeuerKopf(KdfParameter kdf) =>
-        new(kdf, RandomNumberGenerator.GetBytes(Schluesselableitung.SaltLaenge));
+    private static (Tresorformat.Kopf Kopf, byte[] Datenschluessel) NeuerSchluessel(ReadOnlySpan<char> masterpasswort, KdfParameter kdf)
+    {
+        byte[] salt = RandomNumberGenerator.GetBytes(Schluesselableitung.SaltLaenge);
+        byte[] abgeleitet = Schluesselableitung.Ableiten(masterpasswort, salt, kdf);
+        try { return Tresorformat.NeuerDatenschluessel(abgeleitet, kdf, salt); }
+        finally { CryptographicOperations.ZeroMemory(abgeleitet); }
+    }
 
     private static void LaengePruefen(ReadOnlySpan<char> masterpasswort)
     {
-        // Sichtbare Zeichen zählen: Ein Emoji ist ein Zeichen, auch wenn es technisch mehrere belegt.
-        int zeichen = 0;
-        for (var rest = masterpasswort; rest.Length > 0; zeichen++)
-            rest = rest[StringInfo.GetNextTextElementLength(rest)..];
-        if (zeichen < MindestlaengeMasterpasswort)
-            throw new TresorException($"Das Master-Passwort muss mindestens {MindestlaengeMasterpasswort} Zeichen lang sein.");
+        if (Passwortbewertung.SichtbareZeichen(masterpasswort) < MindestlaengeMasterpasswort)
+            throw new TresorException(F($"Das Master-Passwort muss mindestens {MindestlaengeMasterpasswort} Zeichen lang sein."));
     }
 }

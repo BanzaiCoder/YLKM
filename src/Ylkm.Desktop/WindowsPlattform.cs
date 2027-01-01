@@ -24,7 +24,7 @@ internal sealed class WindowsPlattform : Plattform
         if (fenster.TryGetPlatformHandle()?.Handle is not { } handle || handle == 0) return;
         // Vollständig ausblenden geht ab Windows 10 Version 2004, davor erscheint eine schwarze Fläche
         if (!SetWindowDisplayAffinity(handle, verhindern ? Ausblenden : Zulassen) && verhindern)
-            SetWindowDisplayAffinity(handle, SchwarzeFlaeche);
+            if (!SetWindowDisplayAffinity(handle, SchwarzeFlaeche)) AufnahmeschutzFehlt?.Invoke();
         // Beim Umschalten lässt Windows die Titelzeile weg, bis sich das Fenster bewegt
         if (IsWindowVisible(handle)) DispatcherTimer.RunOnce(() => RahmenErneuern(fenster, handle), TimeSpan.FromMilliseconds(100));
     }
@@ -93,20 +93,27 @@ internal sealed class WindowsPlattform : Plattform
 
     [DllImport("crypt32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CryptProtectData(ref Datenblock ein, nint text, nint zusatz, nint frei, nint abfrage, uint art, out Datenblock aus);
+    private static extern bool CryptProtectData(ref Datenblock ein, nint text, ref Datenblock zusatz, nint frei, nint abfrage, uint art, out Datenblock aus);
 
     [DllImport("crypt32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CryptUnprotectData(ref Datenblock ein, nint text, nint zusatz, nint frei, nint abfrage, uint art, out Datenblock aus);
+    private static extern bool CryptUnprotectData(ref Datenblock ein, nint text, ref Datenblock zusatz, nint frei, nint abfrage, uint art, out Datenblock aus);
 
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint speicher);
 
-    public override byte[]? Schuetzen(byte[] daten) => Umwandeln(daten, schuetzen: true);
-    public override byte[]? Entschuetzen(byte[] daten) => Umwandeln(daten, schuetzen: false);
+    /// <summary>Kein Geheimnis. Bindet die Daten an diese Anwendung: Andere Programme können sie nicht nebenbei mit entschlüsseln.</summary>
+    private static readonly byte[] Bindung = "YLKM/vorlagen/2"u8.ToArray();
 
-    private static byte[]? Umwandeln(byte[] daten, bool schuetzen)
+    public override byte[]? Schuetzen(byte[] daten) => Umwandeln(daten, schuetzen: true, Bindung);
+
+    // Bis 1.5.1 ohne Bindung gespeichert
+    public override byte[]? Entschuetzen(byte[] daten) => Umwandeln(daten, schuetzen: false, Bindung) ?? Umwandeln(daten, schuetzen: false, []);
+
+    private static byte[]? Umwandeln(byte[] daten, bool schuetzen, byte[] bindung)
     {
+        var griffBindung = GCHandle.Alloc(bindung, GCHandleType.Pinned);
+        var zusatz = new Datenblock { Laenge = bindung.Length, Daten = bindung.Length == 0 ? 0 : griffBindung.AddrOfPinnedObject() };
         const uint ohneOberflaeche = 1;
         var griff = GCHandle.Alloc(daten, GCHandleType.Pinned);
         try
@@ -114,13 +121,14 @@ internal sealed class WindowsPlattform : Plattform
             var ein = new Datenblock { Laenge = daten.Length, Daten = griff.AddrOfPinnedObject() };
             Datenblock aus;
             bool gelungen = schuetzen
-                ? CryptProtectData(ref ein, 0, 0, 0, 0, ohneOberflaeche, out aus)
-                : CryptUnprotectData(ref ein, 0, 0, 0, 0, ohneOberflaeche, out aus);
+                ? CryptProtectData(ref ein, 0, ref zusatz, 0, 0, ohneOberflaeche, out aus)
+                : CryptUnprotectData(ref ein, 0, ref zusatz, 0, 0, ohneOberflaeche, out aus);
             if (!gelungen) return null;
             try
             {
                 byte[] ergebnis = new byte[aus.Laenge];
                 Marshal.Copy(aus.Daten, ergebnis, 0, aus.Laenge);
+                Marshal.Copy(new byte[aus.Laenge], 0, aus.Daten, aus.Laenge); // nicht im freigegebenen Speicher stehen lassen
                 return ergebnis;
             }
             finally
@@ -131,6 +139,7 @@ internal sealed class WindowsPlattform : Plattform
         finally
         {
             griff.Free();
+            griffBindung.Free();
         }
     }
 

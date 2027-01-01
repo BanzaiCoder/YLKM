@@ -8,6 +8,7 @@ namespace Ylkm.UI.Views;
 
 public sealed partial class Hauptfenster : Window
 {
+    private HauptViewModel? _haupt;
     private bool _darfSchliessen;
     private bool _fragtGerade;
 
@@ -20,6 +21,17 @@ public sealed partial class Hauptfenster : Window
         PositionChanged += (_, _) => LageMerken();
         SizeChanged += (_, _) => LageMerken();
     }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (_haupt is not null) _haupt.SpracheGewechselt -= Neu;
+        _haupt = DataContext as HauptViewModel;
+        if (_haupt is not null) _haupt.SpracheGewechselt += Neu;
+    }
+
+    /// <summary>In der neuen Anzeigesprache.</summary>
+    private void Neu() => Content = new HauptView();
 
     /// <summary>Vor dem Anzeigen aufrufen. Liegt die gemerkte Stelle auf keinem Bildschirm mehr, wird zentriert.</summary>
     public void LageWiederherstellen(Fensterlage? lage)

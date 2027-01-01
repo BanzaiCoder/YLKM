@@ -1,0 +1,73 @@
+# Baut und prüft YLKM bei jedem Push. Bei einer Markierung „v1.5.2“ entsteht zusätzlich eine Veröffentlichung.
+# Fremde Schritte sind auf einen festen Stand gesetzt, damit sie sich nicht unbemerkt ändern.
+# Signiert wird erst, wenn in den Einstellungen des Repositorys die Variable SIGNPATH_ORGANIZATION_ID gesetzt ist, siehe docs/VEROEFFENTLICHEN.md.
+name: Bauen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # nur für den Entwurf der Veröffentlichung
+      actions: read     # SignPath prüft damit, woher die Datei stammt
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests
+        run: dotnet test
+
+      - name: EXE bauen
+        run: dotnet publish src/Ylkm.Desktop -c Release -r win-x64 -o fertig
+
+      - name: Unsignierte EXE bereitstellen
+        id: unsigniert
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: YLKM-unsigniert
+          path: fertig/YLKM.exe
+          if-no-files-found: error
+
+      - name: Von SignPath signieren lassen
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: YLKM
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigniert.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200   # Zeit, um die Anfrage bei SignPath freizugeben
+          output-artifact-directory: fertig
+
+      - name: ZIP mit Prüfsumme
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          Copy-Item README.md fertig/Anleitung.md
+          Copy-Item LICENSE fertig/LICENSE.txt
+          Copy-Item THIRD-PARTY-NOTICES.txt fertig/
+          $name = "YLKM_${{ github.ref_name }}_Windows.zip"
+          Compress-Archive fertig/YLKM.exe, fertig/Anleitung.md, fertig/LICENSE.txt, fertig/THIRD-PARTY-NOTICES.txt $name
+          "$((Get-FileHash $name).Hash.ToLower())  $name" | Out-File "$name.sha256" -Encoding ascii
+
+      - name: Entwurf der Veröffentlichung
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" (Get-Item YLKM_*.zip) (Get-Item YLKM_*.sha256) --repo "${{ github.repository }}" --draft --title "YLKM ${{ github.ref_name }}"

@@ -11,4 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ylkm.Austausch\Ylkm.Austausch.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Daten\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

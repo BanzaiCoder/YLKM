@@ -207,6 +207,7 @@ public class FeldTests : OberflaechenTest
         MailKonto();
         Klick("Bearbeiten");
         Entwurf("Passwort").Bezeichnung = ""; // versehentlich gelöscht
+        Warten();
         Klick("+ Feld hinzufügen");
         Klick("Speichern");
         var dialog = (FrageDialog)Haupt.Dialog!;

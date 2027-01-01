@@ -1,3 +1,5 @@
+using static Ylkm.Core.Sprache;
+
 namespace Ylkm.Core.Modell;
 
 /// <summary>Die Namen stehen in der Tresordatei und dürfen nicht umbenannt werden.</summary>
@@ -10,10 +12,13 @@ public enum Feldtyp
     Passwort,
     Postleitzahl,
     Webadresse,
+    IpAdresse,
+    MacAdresse,
     Email,
     Telefonnummer,
     Datum,
     Iban,
+    Bic,
     Kreditkartennummer,
 }
 
@@ -25,18 +30,21 @@ public static class FeldtypInfo
 
     public static string Anzeigename(this Feldtyp typ) => typ switch
     {
-        Feldtyp.Text => "Text",
-        Feldtyp.TextMehrzeilig => "Text (mehrzeilig)",
-        Feldtyp.Zahl => "Zahl",
+        Feldtyp.Text => T("Text"),
+        Feldtyp.TextMehrzeilig => T("Text (mehrzeilig)"),
+        Feldtyp.Zahl => T("Zahl"),
         Feldtyp.Pin => "PIN",
-        Feldtyp.Passwort => "Passwort",
-        Feldtyp.Postleitzahl => "Postleitzahl",
-        Feldtyp.Webadresse => "Webadresse",
+        Feldtyp.Passwort => T("Passwort"),
+        Feldtyp.Postleitzahl => T("Postleitzahl"),
+        Feldtyp.Webadresse => T("Webadresse"),
+        Feldtyp.IpAdresse => T("IP-Adresse (v4/v6)"),
+        Feldtyp.MacAdresse => "MAC-Adresse",
         Feldtyp.Email => "E-Mail",
-        Feldtyp.Telefonnummer => "Telefonnummer",
-        Feldtyp.Datum => "Datum",
+        Feldtyp.Telefonnummer => T("Telefonnummer"),
+        Feldtyp.Datum => T("Datum"),
         Feldtyp.Iban => "IBAN",
-        Feldtyp.Kreditkartennummer => "Kreditkartennummer",
+        Feldtyp.Bic => "BIC/SWIFT",
+        Feldtyp.Kreditkartennummer => T("Kreditkartennummer"),
         _ => typ.ToString(),
     };
 }

@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Austausch;
 
@@ -32,7 +33,7 @@ public static class HtmlAustausch
         });
         w.WriteRaw("<!DOCTYPE html>\n");
         w.WriteStartElement("html");
-        w.WriteAttributeString("lang", "de");
+        w.WriteAttributeString("lang", Kuerzel);
         w.WriteAttributeString("data-ylkm", "1");
         w.WriteStartElement("head");
         w.WriteStartElement("meta");
@@ -45,7 +46,7 @@ public static class HtmlAustausch
         w.WriteStartElement("body");
         w.WriteStartElement("header");
         Element("h1", titel);
-        Element("p", $"Exportiert mit {programm} am {DateTime.Now:dd.MM.yyyy, HH:mm} Uhr. Diese Datei ist nicht verschlüsselt und zeigt alle Passwörter offen.");
+        Element("p", F($"Exportiert mit {programm} am {DateTime.Now:dd.MM.yyyy, HH:mm} Uhr. Diese Datei ist nicht verschlüsselt und zeigt alle Passwörter offen."));
         w.WriteEndElement();
         w.WriteString("\n");
         w.WriteStartElement("main");
@@ -54,7 +55,7 @@ public static class HtmlAustausch
 
         w.WriteStartElement("section");
         w.WriteAttributeString("data-art", "vorlagen");
-        Element("h2", "Vorlagen");
+        Element("h2", T("Vorlagen"));
         foreach (var v in daten.Vorlagen)
         {
             w.WriteStartElement("article");

@@ -184,4 +184,34 @@ public class AustauschTests
         Assert.That(import.Schubladen[0].Felder.Select(f => f.VorlagenFeldId), Is.EqualTo(ziel.Dokument.Vorlagen[0].Felder.Take(4).Select(f => (Guid?)f.Id)));
         Assert.That(ziel.Dokument.Vorlagen.Select(v => v.Name), Is.EqualTo(new[] { "Account-Login", "Bankverbindung", "Kreditkarte", "WLAN" }));
     }
+
+    [Test]
+    public void Formeln_in_der_CSV_Datei_sind_entschaerft_und_kommen_unveraendert_zurueck()
+    {
+        string[] werte = ["=HYPERLINK(\"http://x\")", "'=cmd|' /C calc'!A0", "@SUM(1)", "+49 170 123", "-abc=", "=abc", "''+a(b", "'normal"];
+        var daten = new Austauschdaten();
+        daten.Wurzel.Schubladen.Add(new Tresorschublade { Name = "S", Felder = [.. werte.Select((w, i) => Feld.Neu("F" + i, Feldtyp.Text, w))] });
+        var ziel = new MemoryStream();
+        CsvAustausch.Schreiben(ziel, daten);
+        string text = System.Text.Encoding.UTF8.GetString(ziel.ToArray());
+        Assert.That(text, Does.Contain("\"'=HYPERLINK").Or.Contain("'=HYPERLINK"));
+        Assert.That(text, Does.Contain(";+49 170 123;-abc=;=abc;"), "Harmloses bleibt, wie es ist");
+        var t = CsvAustausch.Lesen(ziel.ToArray());
+        var zurueck = CsvAustausch.Umsetzen(t, CsvAustausch.Vorschlagen(t, []), [], null);
+        Assert.That(zurueck.Wurzel.Schubladen.Single().Felder.Select(f => f.Wert), Is.EqualTo(werte));
+    }
+
+    [Test]
+    public void Viele_Zeilen_und_UTF16()
+    {
+        string csv = "Name;Passwort\n" + string.Concat(Enumerable.Range(0, 1000).Select(i => $"E{i};\"p,{i}\"\n"));
+        Assert.That(Importdatei.Lesen(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(csv)), "a.csv").Tabelle!.Zeilen, Has.Count.EqualTo(1000));
+        var xml = new MemoryStream();
+        var daten = new Austauschdaten();
+        daten.Wurzel.Schubladen.Add(new Tresorschublade { Name = "Ä" });
+        XmlAustausch.Schreiben(xml, daten, "Test");
+        string text = System.Text.Encoding.UTF8.GetString(xml.ToArray()).TrimStart('\uFEFF').Replace("utf-8", "utf-16");
+        foreach (var kodierung in new System.Text.Encoding[] { System.Text.Encoding.Unicode, System.Text.Encoding.BigEndianUnicode })
+            Assert.That(Importdatei.Lesen(new MemoryStream([.. kodierung.GetPreamble(), .. kodierung.GetBytes(text)]), "a.xml").Daten!.Wurzel.Schubladen.Single().Name, Is.EqualTo("Ä"));
+    }
 }

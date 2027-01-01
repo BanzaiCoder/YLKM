@@ -7,7 +7,8 @@ namespace Ylkm.UI.Dienste;
 public interface IZwischenablage
 {
     /// <summary>Legt Text ab, möglichst ohne Verlauf und Cloud-Abgleich.</summary>
-    Task SetzenAsync(string text);
+    /// <param name="loeschenNach">Danach wird <see cref="LeerenAsync"/> aufgerufen, null bei nicht sensiblem Text.</param>
+    Task SetzenAsync(string text, TimeSpan? loeschenNach);
 
     /// <summary>true, wenn noch der zuletzt mit <see cref="SetzenAsync"/> abgelegte Text darin liegt.</summary>
     Task<bool> IstUnveraendertAsync();
@@ -24,16 +25,21 @@ public interface IWebadressen
     Task OrdnerOeffnenAsync(string pfad);
 }
 
-/// <summary>Was sich je Betriebssystem unterscheidet. Das Windows-Programm und später Android liefern eigene Varianten.</summary>
+/// <summary>Was sich je Betriebssystem unterscheidet. Das Windows-Programm und Android liefern eigene Varianten.</summary>
 public class Plattform
 {
     public virtual IZwischenablage Zwischenablage(TopLevel fenster) => new EinfacheZwischenablage(fenster);
+
+    public virtual Dateizugriff Dateien { get; } = new();
 
     /// <summary>Meldet, wenn das Betriebssystem gesperrt oder in den Energiesparmodus versetzt wird. Aus beliebigem Thread.</summary>
     public virtual void BeiSperreRufen(Action sperren) { }
 
     /// <summary>Nimmt ein Fenster von Bildschirmfotos und -aufnahmen aus oder lässt sie wieder zu.</summary>
     public virtual void AufnahmenVerhindern(TopLevel fenster, bool verhindern) { }
+
+    /// <summary>Wird gerufen, wenn das Betriebssystem den Schutz vor Aufnahmen ablehnt.</summary>
+    public Action? AufnahmeschutzFehlt { get; set; }
 
     /// <summary>Verschlüsselt für das angemeldete Benutzerkonto. null, wenn das hier nicht geht: Dann wird nichts abgelegt.</summary>
     public virtual byte[]? Schuetzen(byte[] daten) => null;
@@ -47,7 +53,7 @@ internal sealed class EinfacheZwischenablage(TopLevel fenster) : IZwischenablage
 {
     private string? _zuletzt;
 
-    public async Task SetzenAsync(string text)
+    public async Task SetzenAsync(string text, TimeSpan? loeschenNach)
     {
         if (fenster.Clipboard is not { } ablage) return;
         await ablage.SetTextAsync(text);

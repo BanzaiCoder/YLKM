@@ -1,17 +1,24 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
              xmlns:ui="using:Ylkm.UI"
+             xmlns:v="using:Ylkm.UI.Views"
              xmlns:vm="using:Ylkm.UI.ViewModels"
              x:Class="Ylkm.UI.Views.StartView"
              x:DataType="vm:StartViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.start"><Setter Property="Margin" Value="24" /></Style>
+    <Style Selector="Border.startkarte"><Setter Property="Padding" Value="32" /></Style>
+    <Style Selector="v|HauptView.schmal StackPanel.start"><Setter Property="Margin" Value="12,16" /></Style>
+    <Style Selector="v|HauptView.schmal Border.startkarte"><Setter Property="Padding" Value="20" /></Style>
+  </UserControl.Styles>
   <ScrollViewer>
-    <StackPanel Margin="24" Width="460" Spacing="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <StackPanel Classes="start" MaxWidth="460" Spacing="20" VerticalAlignment="Center">
     <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
       <Image Source="/Assets/Symbol.png" Width="48" Height="48" RenderOptions.BitmapInterpolationMode="HighQuality" />
       <TextBlock Text="{x:Static ui:Programminfo.Name}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
     </StackPanel>
     <Border Background="{DynamicResource Flaeche}" BorderBrush="{DynamicResource Linie}" BorderThickness="1"
-            CornerRadius="8" Padding="32">
+            CornerRadius="8" Classes="startkarte">
       <StackPanel Spacing="16">
         <TextBlock Classes="titel" FontSize="24" Text="{Binding Titel}" />
         <Border Background="{DynamicResource Zielflaeche}" CornerRadius="4" Padding="12"
@@ -20,45 +27,45 @@
         </Border>
 
         <TextBlock Classes="neben" IsVisible="{Binding !HatPfad}"
-                   Text="Lege einen neuen Tresor an oder öffne eine vorhandene Tresordatei." />
+                   Text="{s:T 'Lege einen neuen Tresor an oder öffne eine vorhandene Tresordatei.'}" />
         <StackPanel IsVisible="{Binding HatPfad}" Spacing="2">
           <TextBlock Name="Tresortitel" Classes="tresorname" FontSize="16" Text="{Binding Dateiname}" TextTrimming="CharacterEllipsis" />
-          <TextBlock Classes="neben" FontSize="12" Text="{Binding Pfad}" />
+          <TextBlock Classes="neben" FontSize="12" Text="{Binding Anzeigeort}" />
         </StackPanel>
 
         <!-- Öffnen -->
         <StackPanel IsVisible="{Binding KannOeffnen}" IsEnabled="{Binding IstBereit}" Spacing="16">
-          <TextBox Name="OeffnenPasswort" Text="{Binding Passwort}" PlaceholderText="Master-Passwort"
+          <TextBox Name="OeffnenPasswort" Text="{Binding Passwort}" PlaceholderText="{s:T 'Master-Passwort'}"
                    PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
-          <Button Content="Öffnen" Command="{Binding OeffnenCommand}" Classes="accent" IsDefault="{Binding KannOeffnen}"
+          <Button Content="{s:T 'Öffnen'}" Command="{Binding OeffnenCommand}" Classes="accent" IsDefault="{Binding KannOeffnen}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
         </StackPanel>
 
         <!-- Anlegen -->
         <StackPanel IsVisible="{Binding IstNeu}" IsEnabled="{Binding IstBereit}" Spacing="16">
           <StackPanel Spacing="6">
-            <TextBox Name="NeuPasswort" Text="{Binding Passwort}" PlaceholderText="Master-Passwort (mindestens 12 Zeichen)"
+            <TextBox Name="NeuPasswort" Text="{Binding Passwort}" PlaceholderText="{s:T 'Master-Passwort (mind. 12 Zeichen)'}"
                      PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
             <ProgressBar Minimum="0" Maximum="4" Value="{Binding Stufe}" MinWidth="0" />
             <TextBlock Name="Staerke" Classes="neben" FontSize="12" MinHeight="16" Text="{Binding Staerketext}" />
           </StackPanel>
           <StackPanel Spacing="6">
-            <TextBox Text="{Binding Wiederholung}" PlaceholderText="Master-Passwort wiederholen"
+            <TextBox Text="{Binding Wiederholung}" PlaceholderText="{s:T 'Master-Passwort wiederholen'}"
                      PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" />
-            <TextBlock Classes="warnung" FontSize="12" Text="Die Passwörter stimmen nicht überein."
+            <TextBlock Classes="warnung" FontSize="12" Text="{s:T 'Die Passwörter stimmen nicht überein.'}"
                        IsVisible="{Binding WiederholungWeichtAb}" />
           </StackPanel>
           <Border Background="{DynamicResource Warnflaeche}" CornerRadius="4" Padding="12">
             <StackPanel Spacing="4">
               <TextBlock TextWrapping="Wrap"
-                         Text="Ohne das Master-Passwort sind alle Daten im Tresor verloren. Es gibt keine Möglichkeit, es zurückzusetzen." />
-              <CheckBox Content="Ich habe das verstanden" IsChecked="{Binding HinweisVerstanden}" />
+                         Text="{s:T 'Ohne das Master-Passwort sind alle Daten im Tresor verloren. Es gibt keine Möglichkeit, es zurückzusetzen.'}" />
+              <CheckBox Content="{s:T 'Ich habe das verstanden'}" IsChecked="{Binding HinweisVerstanden}" />
             </StackPanel>
           </Border>
           <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" IsCancel="{Binding IstNeu}"
+            <Button Content="{s:T 'Abbrechen'}" Command="{Binding AbbrechenCommand}" IsCancel="{Binding IstNeu}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-            <Button Grid.Column="1" Content="Tresor anlegen" Command="{Binding AnlegenCommand}" Classes="accent"
+            <Button Grid.Column="1" Content="{s:T 'Tresor anlegen'}" Command="{Binding AnlegenCommand}" Classes="accent"
                     IsDefault="{Binding IstNeu}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
           </Grid>
         </StackPanel>
@@ -67,12 +74,12 @@
                    IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" />
 
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding !IstNeu}" IsEnabled="{Binding IstBereit}">
-          <Button Content="Neuer Tresor …" Command="{Binding NeuerTresorCommand}"
+        <v:Raster ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding !IstNeu}" IsEnabled="{Binding IstBereit}">
+          <Button v:Raster.Ort="0,0" Content="{s:T 'Neuer Tresor …'}" Command="{Binding NeuerTresorCommand}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-          <Button Grid.Column="1" Content="Andere Datei öffnen …" Command="{Binding AndererTresorCommand}"
+          <Button Grid.Column="1" v:Raster.Ort="1,0" Content="{s:T 'Andere Datei öffnen …'}" Command="{Binding AndererTresorCommand}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-        </Grid>
+        </v:Raster>
       </StackPanel>
     </Border>
     </StackPanel>

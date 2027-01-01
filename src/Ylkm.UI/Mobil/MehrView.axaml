@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
+             xmlns:m="using:Ylkm.UI.Mobil" xmlns:vm="using:Ylkm.UI.ViewModels"
+             x:Class="Ylkm.UI.Mobil.MehrView" x:DataType="m:MobilViewModel">
+  <UserControl.Resources><x:Int32 x:Key="I0">0</x:Int32><x:Int32 x:Key="I1">1</x:Int32><x:Int32 x:Key="I2">2</x:Int32><x:Int32 x:Key="I3">3</x:Int32></UserControl.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="kopf" Padding="16,0"><TextBlock Classes="m-titel" Text="{s:T 'Mehr'}" VerticalAlignment="Center" /></Border>
+    <ScrollViewer><StackPanel MaxWidth="760" Margin="0,0,0,24">
+      <TextBlock Classes="m-gruppe" Text="{s:T 'Einstellungen'}" />
+      <Button Classes="m-zeile" Command="{Binding ErscheinungFragenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="sonne" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Erscheinung'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{Binding ErscheinungText}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding SpracheFragenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="welt" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Sprache (Language)'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{Binding SprachText}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding SperrzeitFragenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="uhr" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Automatisch sperren'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{Binding SperrzeitText}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Name="Fingerzeile" Classes="m-zeile" Command="{Binding FingerabdruckUmschaltenCommand}" IsVisible="{Binding ZeigtFingerabdruckwahl}" IsEnabled="{Binding KannFingerabdruck}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="finger" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <ToggleSwitch DockPanel.Dock="Right" Margin="12,0,0,0" IsChecked="{Binding Tresor.HatFingerabdruck, Mode=OneWay, FallbackValue=False}" IsHitTestVisible="False" Focusable="False" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Mit Fingerabdruck anmelden'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{Binding FingerabdruckText}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.AufnahmenUmschaltenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="bild" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <ToggleSwitch DockPanel.Dock="Right" Margin="12,0,0,0" IsChecked="{Binding Haupt.AufnahmenErlaubt, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Bildschirmaufnahmen erlauben'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{s:T 'Gilt nur bis zum Beenden'}" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.VorlagenCommand}" IsVisible="{Binding Haupt.HatTresor}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="vorlage" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Vorlagen'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Border Classes="m-linie" />
+      <TextBlock Classes="m-gruppe" Text="{s:T 'Tresor'}" />
+      <Button Classes="m-zeile" Command="{Binding Tresor.PapierkorbOeffnenCommand}" IsVisible="{Binding Haupt.HatTresor}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="papierkorb" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Papierkorb'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.SperrenCommand}" IsVisible="{Binding Haupt.HatTresor}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="schloss" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Tresor sperren'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.TresorOeffnenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="ordner" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Anderen Tresor öffnen'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.NeuerTresorCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="plus" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Neuer Tresor'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.MasterpasswortAendernCommand}" IsVisible="{Binding Haupt.HatTresor}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="schluessel" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Master-Passwort ändern'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding ExportFragenCommand}" IsVisible="{Binding Haupt.HatTresor}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="teilen" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Exportieren'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.ImportierenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="holen" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Importieren'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.BackupsCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="uhr" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Backups anzeigen'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Border Classes="m-linie" />
+      <TextBlock Classes="m-gruppe" Text="{s:T 'Hilfe'}" />
+      <Button Classes="m-zeile" Command="{Binding Haupt.HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Kurzanleitung}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="info" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Kurzanleitung'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding Haupt.HilfeCommand}" CommandParameter="{x:Static vm:Hilfethema.Backup}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="zurueckholen" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Backup wieder nutzbar machen'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding LizenzseiteCommand}" CommandParameter="{StaticResource I1}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="vorlage" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Lizenz'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding LizenzseiteCommand}" CommandParameter="{StaticResource I2}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="vorlage" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Fremde Bestandteile'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding LizenzseiteCommand}" CommandParameter="{StaticResource I3}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="info" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Debug-Infos'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Button Classes="m-zeile" Command="{Binding LizenzseiteCommand}" CommandParameter="{StaticResource I0}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="info" Foreground="{DynamicResource Nebentext}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Über YLKM'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{Binding Versionstext}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+      <Border Classes="m-linie" />
+      <Button Classes="m-zeile" Command="{Binding BeendenCommand}">
+        <DockPanel><m:Symbol DockPanel.Dock="Left" Art="aus" Foreground="{DynamicResource Warnung}" Margin="0,0,16,0" />
+          <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Classes="m-gross" Text="{s:T 'Beenden'}" TextWrapping="Wrap" /><TextBlock Classes="m-klein" Text="{s:T 'Sperrt den Tresor und leert die Zwischenablage'}" TextWrapping="Wrap" /></StackPanel></DockPanel>
+      </Button>
+    </StackPanel></ScrollViewer>
+  </DockPanel>
+</UserControl>

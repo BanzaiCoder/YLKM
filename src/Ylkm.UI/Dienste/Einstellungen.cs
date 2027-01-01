@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Ylkm.Core.Speicherung;
 
 namespace Ylkm.UI.Dienste;
 
@@ -14,8 +15,14 @@ public sealed class Einstellungen
     public string? LetzterTresor { get; set; }
     public Erscheinung Erscheinung { get; set; }
 
+    /// <summary>„de“ oder „en“, null: wie das System.</summary>
+    public string? Sprache { get; set; }
+
     /// <summary>Minuten ohne Eingabe bis zur automatischen Sperre.</summary>
     public int SperreNachMinuten { get; set; } = 5;
+
+    /// <summary>Kennungen der Tresore, bei denen schon einmal gefragt wurde, ob der Fingerabdruck genutzt werden soll.</summary>
+    public HashSet<string> FingerabdruckGefragt { get; set; } = [];
 
     /// <summary>Lage des Fensters beim letzten Schließen, null beim ersten Start.</summary>
     public Fensterlage? Fenster { get; set; }
@@ -67,7 +74,7 @@ public sealed class Einstellungen
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Pfad)!);
-            File.WriteAllBytes(Pfad, JsonSerializer.SerializeToUtf8Bytes(this, EinstellungenJson.Default.Einstellungen));
+            Dateihilfe.SicherSchreiben(Pfad, JsonSerializer.SerializeToUtf8Bytes(this, EinstellungenJson.Default.Einstellungen));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

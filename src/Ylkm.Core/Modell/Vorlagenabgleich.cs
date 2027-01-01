@@ -27,7 +27,8 @@ internal static class Vorlagenabgleich
             if (!alteFelder.TryGetValue(id, out var a)) continue;
             if (a.Bezeichnung != n.Bezeichnung) feld.Bezeichnung = n.Bezeichnung;
             if (a.Typ != n.Typ) feld.Typ = n.Typ;
-            if (a.Sensibel != n.Sensibel) feld.Sensibel = n.Sensibel;
+            // Verdecktes nie von selbst aufdecken: Der Abgleich läuft auch im Hintergrund, etwa mit Vorlagen aus einem anderen Tresor
+            if (a.Sensibel != n.Sensibel) feld.Sensibel = n.Sensibel || (feld.Sensibel && !string.IsNullOrWhiteSpace(feld.Wert));
         }
 
         var bleibendAlt = alt.Felder.Select(f => f.Id).Where(neueFelder.ContainsKey);

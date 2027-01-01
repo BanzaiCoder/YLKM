@@ -270,7 +270,7 @@ public class ErweiterungTests
     // ---- Suche ----
 
     [Test]
-    public void Suche_findet_Namen_Bezeichnungen_und_offene_Inhalte_aber_nie_sensible()
+    public void Suche_findet_Namen_und_offene_Inhalte_aber_keine_Bezeichnungen_und_nie_sensible()
     {
         var banken = _v.VerzeichnisAnlegen(Wurzel, "Banken");
         var privat = _v.VerzeichnisAnlegen(banken.Id, "Privat");
@@ -281,8 +281,8 @@ public class ErweiterungTests
         string Treffer(string text) => string.Join(";", Tresorsuche.Suchen(_v.Dokument, text).Select(t => $"{t.Name}|{t.Pfad}|{t.Fundstelle}"));
         Assert.That(Treffer("giro"), Is.EqualTo("Girokonto|Banken › Privat|"));
         Assert.That(Treffer("cafe größ"), Is.EqualTo("Girokonto|Banken › Privat|Bank"));
-        Assert.That(Treffer("GIRO pin"), Is.EqualTo("Girokonto|Banken › Privat|PIN"));
-        Assert.That(Treffer("bank"), Is.EqualTo("Banken||;Girokonto|Banken › Privat|Bank"));
+        Assert.That(Treffer("GIRO pin"), Is.Empty);
+        Assert.That(Treffer("bank"), Is.EqualTo("Banken||"));
         Assert.That(Treffer("4711"), Is.Empty);
         giro.Notizen = "Berater Schmidt";
         Assert.That(Treffer("schmidt"), Is.EqualTo("Girokonto|Banken › Privat|Notizen"));

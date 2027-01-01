@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Ylkm.Core.Modell;
 
 public enum Staerke { ZuKurz, Schwach, Mittel, Gut, SehrGut }
@@ -17,9 +19,17 @@ public static class Passwortbewertung
     private static readonly string[] Reihen =
         ["qwertzuiop", "qwertyuiop", "asdfghjkl", "yxcvbnm", "zxcvbnm", "abcdefghijklmnopqrstuvwxyz", "01234567890"];
 
+    /// <summary>Ein Emoji ist ein Zeichen, auch wenn es technisch mehrere belegt.</summary>
+    public static int SichtbareZeichen(ReadOnlySpan<char> text)
+    {
+        int zeichen = 0;
+        for (var rest = text; rest.Length > 0; zeichen++) rest = rest[StringInfo.GetNextTextElementLength(rest)..];
+        return zeichen;
+    }
+
     public static Staerke Bewerten(string passwort)
     {
-        if (passwort.Length < TresorSitzung.MindestlaengeMasterpasswort) return Staerke.ZuKurz;
+        if (SichtbareZeichen(passwort) < TresorSitzung.MindestlaengeMasterpasswort) return Staerke.ZuKurz;
 
         double bits = WirksameLaenge(passwort) * Math.Log2(Zeichenvorrat(passwort));
         return bits switch

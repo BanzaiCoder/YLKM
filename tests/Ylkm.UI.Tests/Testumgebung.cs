@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using Ylkm.Core;
 using Ylkm.Core.Speicherung;
 using Ylkm.UI.Dienste;
+using Ylkm.UI.Mobil;
 using Ylkm.UI.Tests;
 using Ylkm.UI.ViewModels;
 using Ylkm.UI.Views;
@@ -49,6 +50,7 @@ public abstract class OberflaechenTest
     public void Aufraeumen()
     {
         _ = Haupt?.BeendenAsync();
+        Sprache.Setzen(Sprache.Deutsch);
         Directory.Delete(Ordner, recursive: true);
     }
 
@@ -61,6 +63,20 @@ public abstract class OberflaechenTest
         Fenster.Show();
         Warten();
     }
+
+    protected void MobilStarten(double breite, double hoehe, string? datei)
+    {
+        Fenster = new Hauptfenster { MinWidth = 0, MinHeight = 0, Width = breite, Height = hoehe };
+        Haupt = new HauptViewModel(Dateien, Zwischenablage, new Browser(Geoeffnet), Einstellungen.Laden(Path.Combine(Ordner, "einstellungen.json")), datei, Zeiten) { IstMobil = true, Fingerabdruck = Finger };
+        Fenster.DataContext = Haupt;
+        Mobil = new MobilViewModel(Haupt);
+        Fenster.Content = new MobilView { DataContext = Mobil };
+        Fenster.Show();
+        Warten();
+    }
+
+    protected MobilViewModel Mobil { get; private set; } = null!;
+    protected Fingerattrappe? Finger { get; set; }
 
     protected HauptViewModel NeuesHaupt(string? datei = null) => new(Dateien, Zwischenablage, new Browser(Geoeffnet),
         Einstellungen.Laden(Path.Combine(Ordner, "einstellungen.json")), datei, Zeiten);
@@ -179,13 +195,32 @@ public abstract class OberflaechenTest
 #pragma warning restore CS0618
     }
 
+    protected sealed class Fingerattrappe : IFingerabdruck
+    {
+        public Dictionary<string, byte[]> Abgelegt { get; } = [];
+        public bool Verfuegbar { get; set; } = true;
+        public bool BrichtAb { get; set; }
+        public int Bestaetigt { get; private set; }
+        public bool Eingerichtet(string ort) => Abgelegt.ContainsKey(ort);
+        public Task<bool> EinrichtenAsync(string ort, byte[] schluessel)
+        {
+            if (BrichtAb) return Task.FromResult(false);
+            Bestaetigt++;
+            Abgelegt[ort] = [.. schluessel];
+            return Task.FromResult(true);
+        }
+        public Task<byte[]?> LesenAsync(string ort) => Task.FromResult(BrichtAb ? null : Abgelegt[ort].ToArray());
+        public void Entfernen(string ort) => Abgelegt.Remove(ort);
+        public void Abbrechen() { }
+    }
+
     /// <summary>Merkt sich den Inhalt wie die Zwischenablage von Windows.</summary>
     protected sealed class Ablage : IZwischenablage
     {
         private bool _eigen;
         public string? Inhalt { get; private set; }
         public void VonAnderemProgramm(string text) => (Inhalt, _eigen) = (text, false);
-        public Task SetzenAsync(string text) { (Inhalt, _eigen) = (text, true); return Task.CompletedTask; }
+        public Task SetzenAsync(string text, TimeSpan? loeschenNach) { (Inhalt, _eigen) = (text, true); return Task.CompletedTask; }
         public Task<bool> IstUnveraendertAsync() => Task.FromResult(_eigen);
         public Task LeerenAsync() { (Inhalt, _eigen) = (null, false); return Task.CompletedTask; }
     }
@@ -200,9 +235,11 @@ public abstract class OberflaechenTest
     {
         public string? Pfad { get; set; }
         public Task<string?> OeffnenAsync() => Task.FromResult(Pfad);
-        public Task<string?> NeuAsync() => Task.FromResult(Pfad);
+        public Task<string?> NeuAsync(string vorschlag = "Mein Tresor") => Task.FromResult(Pfad);
         public string? Austauschpfad { get; set; }
         public Task<string?> ImportAsync() => Task.FromResult(Austauschpfad);
+        public string? Schluesseldatei { get; set; }
+        public Task<string?> SchluesseldateiAsync() => Task.FromResult(Schluesseldatei);
         public Task<string?> ExportAsync(string vorschlag, string endung) => Task.FromResult(Austauschpfad is null ? null : Path.ChangeExtension(Austauschpfad, endung));
     }
 }

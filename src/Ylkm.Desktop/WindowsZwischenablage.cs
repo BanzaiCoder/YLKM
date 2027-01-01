@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using Ylkm.UI.Dienste;
 
 namespace Ylkm.Desktop;
@@ -21,12 +22,21 @@ internal sealed unsafe partial class WindowsZwischenablage(Func<nint> fenster) :
 
     private uint _eigenerStand;
 
-    public Task SetzenAsync(string text) => MitZwischenablageAsync(() =>
+    public Task SetzenAsync(string text, TimeSpan? loeschenNach) => MitZwischenablageAsync(() =>
     {
         Pruefen(EmptyClipboard());
         // Zuerst die Kennzeichen, damit der Text nie ohne sie sichtbar ist
-        foreach (string name in Ausschluesse) Ablegen(RegisterClipboardFormatW(name), ['\0', '\0']);
-        Ablegen(UnicodeText, [.. text, '\0']);
+        foreach (string name in Ausschluesse) Ablegen(RegisterClipboardFormatW(name), ['\0', '\0']); // die Zahl 0 mit 32 Bit
+        char[] puffer = GC.AllocateArray<char>(text.Length + 1, pinned: true); // endet mit \0
+        try
+        {
+            text.CopyTo(puffer);
+            Ablegen(UnicodeText, puffer);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(puffer.AsSpan()));
+        }
     }, merken: true);
 
     public Task<bool> IstUnveraendertAsync() =>
@@ -40,7 +50,8 @@ internal sealed unsafe partial class WindowsZwischenablage(Func<nint> fenster) :
     /// </summary>
     private Task MitZwischenablageAsync(Action aktion, bool merken)
     {
-        for (int versuch = 1; !OpenClipboard(fenster()); versuch++)
+        if (fenster() is not (not 0 and var besitzer)) throw new InvalidOperationException(); // ohne Besitzer lehnt Windows das Ablegen ab
+        for (int versuch = 1; !OpenClipboard(besitzer); versuch++)
         {
             if (versuch == 10) throw new Win32Exception();
             Thread.Sleep(20);
@@ -59,9 +70,16 @@ internal sealed unsafe partial class WindowsZwischenablage(Func<nint> fenster) :
 
     private static void Ablegen(uint format, ReadOnlySpan<char> daten)
     {
-        nint speicher = GlobalAlloc(Verschiebbar, (nuint)(daten.Length * sizeof(char)));
+        if (format == 0) throw new Win32Exception();
+        nint speicher = GlobalAlloc(Verschiebbar, (nuint)checked(daten.Length * sizeof(char)));
         if (speicher == 0) throw new Win32Exception();
         var ziel = (char*)GlobalLock(speicher);
+        if (ziel is null)
+        {
+            var gesperrt = new Win32Exception();
+            GlobalFree(speicher);
+            throw gesperrt;
+        }
         daten.CopyTo(new Span<char>(ziel, daten.Length));
         GlobalUnlock(speicher);
         if (SetClipboardData(format, speicher) != 0) return; // gehört ab jetzt Windows
@@ -93,7 +111,7 @@ internal sealed unsafe partial class WindowsZwischenablage(Func<nint> fenster) :
     [LibraryImport("user32")]
     private static partial uint GetClipboardSequenceNumber();
 
-    [LibraryImport("user32", StringMarshalling = StringMarshalling.Utf16)]
+    [LibraryImport("user32", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     private static partial uint RegisterClipboardFormatW(string name);
 
     [LibraryImport("kernel32", SetLastError = true)]
@@ -102,7 +120,7 @@ internal sealed unsafe partial class WindowsZwischenablage(Func<nint> fenster) :
     [LibraryImport("kernel32")]
     private static partial nint GlobalFree(nint speicher);
 
-    [LibraryImport("kernel32")]
+    [LibraryImport("kernel32", SetLastError = true)]
     private static partial nint GlobalLock(nint speicher);
 
     [LibraryImport("kernel32")]

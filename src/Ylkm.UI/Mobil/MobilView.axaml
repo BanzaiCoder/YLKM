@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
+             xmlns:m="using:Ylkm.UI.Mobil"
+             xmlns:v="using:Ylkm.UI.Views"
+             xmlns:vm="using:Ylkm.UI.ViewModels"
+             xmlns:k="using:Ylkm.Core.Modell"
+             x:Class="Ylkm.UI.Mobil.MobilView"
+             x:DataType="m:MobilViewModel"
+             Background="{DynamicResource Grund}" Foreground="{DynamicResource Vordergrund}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Grund" Color="#F8F9FF" />
+          <SolidColorBrush x:Key="Flaeche" Color="#F8F9FF" />
+          <SolidColorBrush x:Key="Karte" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Leiste" Color="#ECEEF6" />
+          <SolidColorBrush x:Key="Blatt" Color="#F2F3FA" />
+          <SolidColorBrush x:Key="Linie" Color="#C3C6CF" />
+          <SolidColorBrush x:Key="Kontur" Color="#73777F" />
+          <SolidColorBrush x:Key="Vordergrund" Color="#191C20" />
+          <SolidColorBrush x:Key="Nebentext" Color="#43474E" />
+          <SolidColorBrush x:Key="Ziellinie" Color="#0B5CA8" />
+          <SolidColorBrush x:Key="Haupt" Color="#0F6CBD" />
+          <SolidColorBrush x:Key="HauptDruck" Color="#0B5595" />
+          <SolidColorBrush x:Key="AufHaupt" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Behaelter" Color="#D3E4FF" />
+          <SolidColorBrush x:Key="AufBehaelter" Color="#0B4A85" />
+          <SolidColorBrush x:Key="Druck" Color="#1F0B5CA8" />
+          <SolidColorBrush x:Key="Achtung" Color="#7A4100" />
+          <SolidColorBrush x:Key="Achtungsflaeche" Color="#FFE9D1" />
+          <SolidColorBrush x:Key="Meldungsflaeche" Color="#2E3036" />
+          <SolidColorBrush x:Key="Meldungstext" Color="#F0F0F7" />
+          <SolidColorBrush x:Key="Tresorname" Color="#0B5CA8" />
+          <SolidColorBrush x:Key="Schwebeflaeche" Color="#590F6CBD" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Grund" Color="#111418" />
+          <SolidColorBrush x:Key="Flaeche" Color="#111418" />
+          <SolidColorBrush x:Key="Karte" Color="#191C20" />
+          <SolidColorBrush x:Key="Leiste" Color="#1D2024" />
+          <SolidColorBrush x:Key="Blatt" Color="#282A2F" />
+          <SolidColorBrush x:Key="Linie" Color="#43474E" />
+          <SolidColorBrush x:Key="Kontur" Color="#8D9199" />
+          <SolidColorBrush x:Key="Vordergrund" Color="#E1E2E9" />
+          <SolidColorBrush x:Key="Nebentext" Color="#C3C6CF" />
+          <SolidColorBrush x:Key="Ziellinie" Color="#A2C9FF" />
+          <SolidColorBrush x:Key="Haupt" Color="#1565AB" />
+          <SolidColorBrush x:Key="HauptDruck" Color="#0F4F88" />
+          <SolidColorBrush x:Key="AufHaupt" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Behaelter" Color="#00497F" />
+          <SolidColorBrush x:Key="AufBehaelter" Color="#D3E4FF" />
+          <SolidColorBrush x:Key="Druck" Color="#2EA2C9FF" />
+          <SolidColorBrush x:Key="Achtung" Color="#FFC34D" />
+          <SolidColorBrush x:Key="Achtungsflaeche" Color="#3A2C10" />
+          <SolidColorBrush x:Key="Meldungsflaeche" Color="#E1E2E9" />
+          <SolidColorBrush x:Key="Meldungstext" Color="#2E3036" />
+          <SolidColorBrush x:Key="Tresorname" Color="#A2C9FF" />
+          <SolidColorBrush x:Key="Schwebeflaeche" Color="#66A2C9FF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <StyleInclude Source="/Mobil/Stil.axaml" />
+    <!-- Breite und Höhe entscheiden über die Anordnung -->
+    <Style Selector="Border#Unten"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="m|MobilView.schmal Border#Unten"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="m|MobilView.schmal.tastatur Border#Unten"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="m|MobilView.schmal Border#Seitlich"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="m|MobilView Button.frei"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="m|MobilView.schmal Button.frei.an"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="m|MobilView.schmal.tastatur Button.frei.an"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="StackPanel#Schiene"><Setter Property="Margin" Value="8,16" /><Setter Property="Spacing" Value="10" /></Style>
+    <Style Selector="m|MobilView.flach StackPanel#Schiene"><Setter Property="Margin" Value="8,8" /><Setter Property="Spacing" Value="0" /></Style>
+    <Style Selector="Border.m-blatt"><Setter Property="MaxWidth" Value="640" /></Style>
+    <Style Selector="Border.kopf"><Setter Property="Height" Value="64" /></Style>
+    <Style Selector="m|MobilView.flach Border.kopf"><Setter Property="Height" Value="56" /></Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:StartViewModel"><m:StartSeite /></DataTemplate>
+  </UserControl.DataTemplates>
+
+  <m:Tastaturplatz x:Name="Tastatur">
+  <Panel Name="Nutzflaeche">
+    <DockPanel Name="Inhaltsbereich" IsEnabled="{Binding !Haupt.HatDialog}">
+      <Border DockPanel.Dock="Top" Background="{DynamicResource Achtungsflaeche}" Padding="16,6" IsVisible="{Binding Haupt.AufnahmenErlaubt}">
+        <TextBlock Text="{s:T 'Bildschirmaufnahmen sind erlaubt'}" FontSize="12" Foreground="{DynamicResource Achtung}" />
+      </Border>
+
+      <!-- Hochformat: Leiste unten -->
+      <Border Name="Unten" DockPanel.Dock="Bottom" Background="{DynamicResource Leiste}" Padding="4,8">
+        <UniformGrid Rows="1">
+          <Button Classes="m-nav" Classes.hier="{Binding IstTresor}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Tresor}">
+            <StackPanel Spacing="4"><Border><m:Symbol Art="ordner" /></Border><TextBlock Text="{s:T 'Tresor'}" HorizontalAlignment="Center" /></StackPanel>
+          </Button>
+          <Button Classes="m-nav" Classes.hier="{Binding IstFavoriten}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Favoriten}">
+            <StackPanel Spacing="4"><Border><m:Symbol Art="stern" /></Border><TextBlock Text="{s:T 'Favoriten'}" HorizontalAlignment="Center" /></StackPanel>
+          </Button>
+          <Button Classes="m-nav" Classes.hier="{Binding IstGenerator}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Generator}">
+            <StackPanel Spacing="4"><Border><m:Symbol Art="schluessel" /></Border><TextBlock Text="{s:T 'Generator'}" HorizontalAlignment="Center" /></StackPanel>
+          </Button>
+          <Button Classes="m-nav" Classes.hier="{Binding IstMehr}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Mehr}">
+            <StackPanel Spacing="4"><Border><m:Symbol Art="mehr" /></Border><TextBlock Text="{s:T 'Mehr'}" HorizontalAlignment="Center" /></StackPanel>
+          </Button>
+        </UniformGrid>
+      </Border>
+
+      <!-- Querformat und Tablet: Leiste links -->
+      <Border Name="Seitlich" DockPanel.Dock="Left" Background="{DynamicResource Leiste}" Width="88">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+          <StackPanel Name="Schiene">
+            <Button Classes="m-fab" HorizontalAlignment="Center" Margin="0,0,0,6" Command="{Binding AnlegenCommand}" IsVisible="{Binding KannAnlegen}"
+                    AutomationProperties.Name="{s:T 'Neu anlegen'}"><m:Symbol Art="plus" /></Button>
+            <Button Classes="m-nav" Classes.hier="{Binding IstTresor}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Tresor}">
+              <StackPanel Spacing="2"><Border><m:Symbol Art="ordner" /></Border><TextBlock Text="{s:T 'Tresor'}" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="m-nav" Classes.hier="{Binding IstFavoriten}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Favoriten}">
+              <StackPanel Spacing="2"><Border><m:Symbol Art="stern" /></Border><TextBlock Text="{s:T 'Favoriten'}" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="m-nav" Classes.hier="{Binding IstGenerator}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Generator}">
+              <StackPanel Spacing="2"><Border><m:Symbol Art="schluessel" /></Border><TextBlock Text="{s:T 'Generator'}" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="m-nav" Classes.hier="{Binding IstMehr}" Command="{Binding BereichWaehlenCommand}" CommandParameter="{x:Static m:Bereich.Mehr}">
+              <StackPanel Spacing="2"><Border><m:Symbol Art="mehr" /></Border><TextBlock Text="{s:T 'Mehr'}" HorizontalAlignment="Center" /></StackPanel>
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <Border DockPanel.Dock="Top" IsVisible="{Binding Tresor.HatSpeicherfehler, FallbackValue=False}" Background="{DynamicResource Warnflaeche}" Padding="16,8">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{s:T 'Erneut'}" Command="{Binding Tresor.ErneutSpeichernCommand}" Margin="8,0,0,0" />
+          <TextBlock Classes="warnung" Text="{Binding Tresor.Speicherfehler}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Panel>
+        <ContentControl Name="Start" Content="{Binding Haupt.Inhalt}" IsVisible="{Binding ZeigtStart}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:StartViewModel"><m:StartSeite /></DataTemplate>
+            <DataTemplate DataType="vm:TresorViewModel"><Panel /></DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+        <Grid Name="Tresorbereich" IsVisible="{Binding ZeigtTresorbereich}">
+          <m:ListeView Name="Liste" IsVisible="{Binding ZeigtListe}" />
+          <Border Name="Trennung" Grid.Column="1" Width="1" Background="{DynamicResource Linie}" IsVisible="{Binding IstZweispaltig}" />
+          <m:SchubladeSeite Name="Detail" Grid.Column="2" IsVisible="{Binding ZeigtDetail}" />
+        </Grid>
+        <DockPanel IsVisible="{Binding IstGenerator}">
+          <Border DockPanel.Dock="Top" Classes="kopf" Padding="16,0"><TextBlock Classes="m-titel" Text="{s:T 'Generator'}" VerticalAlignment="Center" /></Border>
+          <m:GeneratorSeite DataContext="{Binding Generator}" />
+        </DockPanel>
+        <m:MehrView IsVisible="{Binding IstMehr}" />
+        <Button Classes="m-fab frei" Classes.an="{Binding KannAnlegenUnten}" Command="{Binding AnlegenCommand}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16"
+                AutomationProperties.Name="{s:T 'Neu anlegen'}"><m:Symbol Art="plus" /></Button>
+      </Panel>
+    </DockPanel>
+
+    <!-- Umfangreiche Dialoge als eigene Seite -->
+    <Border Name="Seitenebene" IsVisible="{Binding Haupt.HatSeite}" IsEnabled="{Binding !Haupt.HatKleindialog}" Background="{DynamicResource Grund}">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Classes="kopf" Padding="4,0">
+          <DockPanel>
+            <Button DockPanel.Dock="Left" Classes="m-symbol" Command="{Binding Haupt.Seite.KreuzCommand}" AutomationProperties.Name="{s:T 'Zurück'}"><m:Symbol Art="zurueck" /></Button>
+            <TextBlock Name="Seitentitel" Classes="m-titel" TextWrapping="Wrap" MaxLines="2" LineHeight="26" Text="{Binding Haupt.Seite.Seitentitel}" VerticalAlignment="Center" Margin="4,0,12,0" />
+          </DockPanel>
+        </Border>
+        <m:SeitenView Name="Seiteninhalt" DataContext="{Binding Haupt.Seite}" MaxWidth="760" />
+      </DockPanel>
+    </Border>
+
+    <!-- Kurze Rückfragen -->
+    <Border Name="Dialogebene" IsVisible="{Binding Haupt.HatKleindialog}" Background="{DynamicResource Abdunklung}">
+      <Border Classes="m-dialog" Background="{DynamicResource Blatt}" CornerRadius="28" MaxWidth="480" MinWidth="280" Margin="20,12" VerticalAlignment="Center" ClipToBounds="True">
+        <ScrollViewer Padding="24">
+          <m:DialogView Name="Dialoginhalt" DataContext="{Binding Haupt.Kleindialog}" />
+        </ScrollViewer>
+      </Border>
+    </Border>
+
+    <!-- Funktionen vom unteren Rand -->
+    <Panel Name="Blattebene" IsVisible="{Binding HatBlatt}">
+      <Button Name="Blattgrund" Background="{DynamicResource Abdunklung}" CornerRadius="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding BlattSchliessenCommand}"
+              AutomationProperties.Name="{s:T 'Funktionen schließen'}" Focusable="False" />
+      <Border Classes="m-blatt" VerticalAlignment="Bottom" Margin="0,40,0,0" Background="{DynamicResource Blatt}" CornerRadius="28,28,0,0" ClipToBounds="True">
+        <ScrollViewer>
+          <StackPanel Margin="0,0,0,16">
+            <Border Width="32" Height="4" CornerRadius="2" Background="{DynamicResource Kontur}" Margin="0,14,0,10" />
+            <ContentControl Name="Blattinhalt" Content="{Binding Blatt}" HorizontalContentAlignment="Stretch">
+              <ContentControl.DataTemplates>
+                <DataTemplate DataType="m:Funktionsblatt">
+                  <StackPanel>
+                    <StackPanel Margin="24,0,24,8" Spacing="2">
+                      <TextBlock Name="Blatttitel" Text="{Binding Titel}" FontSize="18" FontWeight="Medium" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="m-klein" Text="{Binding Untertitel}" TextWrapping="Wrap" IsVisible="{Binding Untertitel, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Funktionen}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="m:Funktion">
+                          <Button Classes="m-zeile" Classes.gefahr="{Binding Gefaehrlich}" Padding="24,8" MinHeight="52" CommandParameter="{Binding}"
+                                  Command="{Binding $parent[m:MobilView].((m:MobilViewModel)DataContext).FunktionAusfuehrenCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="20">
+                              <m:Symbol Art="{Binding Symbol}" />
+                              <TextBlock Classes="m-gross" Text="{Binding Text}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="m:Feldblatt">
+                  <StackPanel>
+                    <DockPanel Margin="24,0,16,4">
+                      <Button DockPanel.Dock="Right" Content="{s:T 'Fertig'}" Command="{Binding FertigCommand}" />
+                      <TextBlock Text="{Binding Stelle}" FontSize="18" FontWeight="Medium" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <StackPanel Margin="24,0" Spacing="12">
+                      <m:Umrandung Titel="{s:T 'Titel'}">
+                        <TextBox Name="Feldtitel" Text="{Binding Feld.Bezeichnung}" MaxLength="{Binding MaxLaenge}" Classes.fehlt="{Binding Feld.IstBeanstandet}" />
+                      </m:Umrandung>
+                      <m:Umrandung Titel="{s:T 'Typ'}">
+                        <ComboBox ItemsSource="{Binding Feld.Typen}" SelectedItem="{Binding Feld.Typ}">
+                          <ComboBox.ItemTemplate><DataTemplate DataType="vm:FeldtypWahl"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </m:Umrandung>
+                      <Border Background="{DynamicResource Achtungsflaeche}" CornerRadius="12" Padding="14,12" IsVisible="{Binding Feld.Vorlagenhinweis, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Foreground="{DynamicResource Achtung}" FontSize="14" LineHeight="20" TextWrapping="Wrap" Text="{Binding Feld.Vorlagenhinweis}" />
+                      </Border>
+                      <DockPanel MinHeight="52">
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Feld.Sensibel}" AutomationProperties.Name="{s:T 'Sensibel'}" />
+                        <TextBlock Classes="m-gross" Text="{s:T 'Sensibel, Inhalt verdecken'}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      </DockPanel>
+                    </StackPanel>
+                    <Button Classes="m-zeile" Padding="24,8" MinHeight="52" Command="{Binding VerschiebenCommand}" IsEnabled="{Binding KannHoch}">
+                      <Button.CommandParameter><x:Int32>-1</x:Int32></Button.CommandParameter>
+                      <StackPanel Orientation="Horizontal" Spacing="20"><m:Symbol Art="hoch" /><TextBlock Classes="m-gross" Text="{s:T 'Nach oben'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Classes="m-zeile" Padding="24,8" MinHeight="52" Command="{Binding VerschiebenCommand}" IsEnabled="{Binding KannRunter}">
+                      <Button.CommandParameter><x:Int32>1</x:Int32></Button.CommandParameter>
+                      <StackPanel Orientation="Horizontal" Spacing="20"><m:Symbol Art="runter" /><TextBlock Classes="m-gross" Text="{s:T 'Nach unten'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Classes="m-zeile gefahr" Padding="24,8" MinHeight="52" Command="{Binding EntfernenCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="20"><m:Symbol Art="papierkorb" /><TextBlock Classes="m-gross" Text="{s:T 'Feld entfernen'}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Panel>
+    <!-- Die Sperre ist verlangt, wartet aber noch einen Augenblick auf den Hintergrund -->
+    <Border Name="Abdeckung" Background="{DynamicResource Grund}" IsVisible="{Binding Haupt.SperreAusstehend}" />
+  </Panel>
+  </m:Tastaturplatz>
+</UserControl>

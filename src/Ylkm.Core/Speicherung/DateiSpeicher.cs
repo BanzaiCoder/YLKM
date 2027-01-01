@@ -1,5 +1,4 @@
 using System.Globalization;
-using Ylkm.Core.Krypto;
 
 namespace Ylkm.Core.Speicherung;
 
@@ -28,30 +27,14 @@ public sealed class DateiSpeicher : ITresorSpeicher
 
     public byte[] Lesen()
     {
-        if (new FileInfo(Pfad).Length > Tresorformat.MaxDateigroesse)
-            throw new TresorBeschaedigtException("Die Datei ist zu groß für eine Tresordatei.");
-        return File.ReadAllBytes(Pfad);
+        using var datei = new FileStream(Pfad, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return Dateihilfe.TresorLesen(datei);
     }
 
     public void Schreiben(ReadOnlySpan<byte> inhalt, bool mitBackup)
     {
-        // Im selben Ordner, damit das Ersetzen ein einziger Schritt des Dateisystems ist.
-        // Der Inhalt ist bereits verschlüsselt.
-        string temporaer = $"{Pfad}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            using (var datei = new FileStream(temporaer, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                datei.Write(inhalt);
-                datei.Flush(flushToDisk: true);
-            }
-            if (mitBackup && Vorhanden) BackupAnlegen();
-            File.Move(temporaer, Pfad, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporaer); // ohne Wirkung, wenn das Verschieben geklappt hat
-        }
+        if (mitBackup && Vorhanden) BackupAnlegen();
+        Dateihilfe.SicherSchreiben(Pfad, inhalt); // ist bereits verschlüsselt
         AlteBackupsEntfernen();
     }
 
@@ -71,6 +54,15 @@ public sealed class DateiSpeicher : ITresorSpeicher
         endung.Equals(Path.GetExtension(Pfad), StringComparison.OrdinalIgnoreCase)
         || (endung.Equals(FruehereEndung, StringComparison.OrdinalIgnoreCase) && !File.Exists(Path.ChangeExtension(Pfad, FruehereEndung)));
 
+    /// <summary>Zerlegt den Dateinamen eines Backups, null bei anderen Dateien.</summary>
+    public static (string Name, DateTimeOffset Zeitpunkt)? BackupZerlegen(string pfad)
+    {
+        string name = Path.GetFileNameWithoutExtension(pfad);
+        int strich = name.LastIndexOf('_');
+        return strich > 0 && DateTimeOffset.TryParseExact(name[(strich + 1)..], Zeitformat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var zeitpunkt)
+            ? (name[..strich], zeitpunkt) : null;
+    }
+
     public void BackupsLoeschen()
     {
         foreach (string backup in Backups()) File.Delete(backup);
@@ -80,6 +72,13 @@ public sealed class DateiSpeicher : ITresorSpeicher
     private static bool IstBackup(string name, string praefix) =>
         name.StartsWith(praefix, StringComparison.Ordinal)
         && DateTime.TryParseExact(name[praefix.Length..], Zeitformat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+
+    /// <summary>Sichert den jetzigen Stand, ohne die Datei zu ändern.</summary>
+    internal void AlsBackupAblegen()
+    {
+        BackupAnlegen();
+        AlteBackupsEntfernen();
+    }
 
     private void BackupAnlegen()
     {
@@ -92,7 +91,7 @@ public sealed class DateiSpeicher : ITresorSpeicher
             ziel = Path.Combine(BackupOrdner, $"{name}_{zeitpunkt.ToString(Zeitformat, CultureInfo.InvariantCulture)}{Path.GetExtension(Pfad)}");
             zeitpunkt = zeitpunkt.AddMilliseconds(1);
         } while (File.Exists(ziel) || File.Exists(Path.ChangeExtension(ziel, FruehereEndung)));
-        File.Copy(Pfad, ziel);
+        Dateihilfe.SicherSchreiben(ziel, Lesen(), ersetzen: false);
     }
 
     private void AlteBackupsEntfernen()
@@ -101,9 +100,7 @@ public sealed class DateiSpeicher : ITresorSpeicher
         {
             // Der Tresor ist zu diesem Zeitpunkt gespeichert. Ein gesperrtes altes Backup
             // darf das nicht als Fehler erscheinen lassen; es wird beim nächsten Mal entfernt.
-            try { File.Delete(alt); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            Dateihilfe.VersuchenZuLoeschen(alt);
         }
     }
 }

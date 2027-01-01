@@ -1,3 +1,5 @@
+using static Ylkm.Core.Sprache;
+
 namespace Ylkm.Core.Modell;
 
 public enum Zielart { Vorlagenfeld, Notizen, EigenesFeld }
@@ -137,9 +139,9 @@ public static class Vorlagenwechsel
         IReadOnlyList<Notizherkunft>? herkunft = null)
     {
         if (zuordnungen.Where(z => z.Ziel.Feld is not null).GroupBy(z => z.Ziel.Feld!.Id).Any(g => g.Count() > 1))
-            throw new TresorException("Ein Feld der neuen Vorlage ist mehrfach belegt.");
+            throw new TresorException(T("Ein Feld der neuen Vorlage ist mehrfach belegt."));
         if (zuordnungen.Any(z => z.Bisher.Sensibel && z.Ziel.Art == Zielart.Notizen))
-            throw new TresorException("Sensible Inhalte können nicht in die Notizen übernommen werden.");
+            throw new TresorException(T("Sensible Inhalte können nicht in die Notizen übernommen werden."));
 
         var felder = neu.Felder.Select(v => zuordnungen.FirstOrDefault(z => z.Ziel.Feld?.Id == v.Id) is not { } z
             ? v.AlsFeld(verknuepfen: true)

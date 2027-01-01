@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:Ylkm.UI"
+             xmlns:m="using:Ylkm.UI.Mobil" xmlns:v="using:Ylkm.UI.Views" xmlns:vm="using:Ylkm.UI.ViewModels" xmlns:k="using:Ylkm.Core.Modell" xmlns:ui="using:Ylkm.UI"
+             x:Class="Ylkm.UI.Mobil.DialogView" x:DataType="vm:DialogViewModel">
+  <ContentControl Content="{Binding}" x:DataType="vm:DialogViewModel" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.DataTemplates>
+      <DataTemplate DataType="vm:FrageDialog">
+<StackPanel Spacing="16"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><TextBlock TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource Nebentext}" Text="{Binding Text}" />
+        <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right" ItemsAlignment="End">
+          <Button Content="{Binding Abbrechen}" Command="{Binding SchliessenCommand}" IsCancel="True" IsVisible="{Binding Abbrechen, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Button Content="{Binding Ja}" Command="{Binding BestaetigenCommand}" Classes="accent" Classes.gefaehrlich="{Binding Gefaehrlich}" IsDefault="{Binding !Gefaehrlich}" />
+        </WrapPanel></StackPanel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:UngespeichertDialog">
+<StackPanel Spacing="16"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><TextBlock TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource Nebentext}" Text="{Binding Text}" />
+        <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right" ItemsAlignment="End">
+          <Button Content="{s:T 'Weiter bearbeiten'}" Command="{Binding SchliessenCommand}" IsCancel="True" />
+          <!-- bleiben zusammen in einer Zeile -->
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="{s:T 'Verwerfen'}" Command="{Binding VerwerfendCommand}" />
+            <Button Content="{s:T 'Speichern'}" Command="{Binding SpeicherndCommand}" Classes="accent" />
+          </StackPanel>
+        </WrapPanel></StackPanel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:NameDialog">
+<StackPanel Spacing="16"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><m:Umrandung Titel="{s:T 'Name'}"><TextBox Text="{Binding Name}" MaxLength="{Binding MaxLaenge}" Classes.fehlt="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" /></m:Umrandung><TextBlock Classes="m-klein" TextWrapping="Wrap" Text="{Binding Hinweis}" IsVisible="{Binding Hinweis, Converter={x:Static ObjectConverters.IsNotNull}}" /><TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" /><m:Umrandung Titel="{s:T 'Vorlage'}" IsVisible="{Binding HatVorlagen}"><ComboBox ItemsSource="{Binding Vorlagen}" SelectedItem="{Binding Vorlage}"><ComboBox.ItemTemplate><DataTemplate DataType="k:Vorlage"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate></ComboBox></m:Umrandung><StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" /><Button Classes="accent" Content="{Binding Ok}" Command="{Binding BestaetigenCommand}" IsDefault="True" /></StackPanel></StackPanel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:PasswortDialog">
+<StackPanel Spacing="16" IsEnabled="{Binding IstBereit}"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><m:Umrandung Titel="{s:T 'Bisheriges Master-Passwort'}"><TextBox Text="{Binding Bisher}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung><StackPanel Spacing="6"><m:Umrandung Titel="{s:T 'Neues Passwort (ab 12 Zeichen)'}"><TextBox Text="{Binding Neu}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung><ProgressBar Minimum="0" Maximum="4" Value="{Binding Stufe}" MinWidth="0" /><TextBlock Classes="m-klein" FontSize="12" MinHeight="16" Text="{Binding Staerketext}" /></StackPanel><StackPanel Spacing="6"><m:Umrandung Titel="{s:T 'Neues Passwort wiederholen'}"><TextBox Text="{Binding Wiederholung}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung><TextBlock Classes="warnung" FontSize="12" Text="{s:T 'Die Passwörter stimmen nicht überein.'}" IsVisible="{Binding WiederholungWeichtAb}" /></StackPanel><CheckBox IsChecked="{Binding BackupsLoeschen}"><TextBlock FontSize="14" TextWrapping="Wrap" Text="{s:T 'Alte Backups löschen. Sie lassen sich sonst weiterhin mit dem bisherigen Passwort öffnen.'}" /></CheckBox><TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" /><ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" /><StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" /><Button Classes="accent" Content="{s:T 'Ändern'}" Command="{Binding AendernCommand}" IsDefault="True" /></StackPanel></StackPanel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:MehrereLoeschenDialog">
+<StackPanel Spacing="16"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Nebentext}" Text="{s:T 'Diese Tresorschubladen kommen in den Papierkorb und lassen sich dort wiederherstellen.'}" />
+        <ItemsControl ItemsSource="{Binding Zeilen}"><ItemsControl.ItemTemplate><DataTemplate DataType="vm:Loeschzeile">
+          <StackPanel Margin="0,4"><TextBlock Classes="m-gross" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="m-klein" FontSize="12" TextTrimming="CharacterEllipsis" Text="{Binding Pfad}" IsVisible="{Binding Pfad, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" /></StackPanel>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <StackPanel Spacing="6" IsVisible="{Binding MussEintippen}"><TextBlock Classes="m-klein" TextWrapping="Wrap" Text="{Binding Aufforderung}" /><TextBox Text="{Binding Eingabe}" MaxLength="6" TextInputOptions.ContentType="Digits" /></StackPanel><StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" /><Button Classes="accent gefaehrlich" Content="{s:T 'In den Papierkorb'}" Command="{Binding LoeschenCommand}" /></StackPanel></StackPanel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:KdbxDialog">
+<StackPanel Spacing="16" IsEnabled="{Binding IstBereit}"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><TextBlock TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource Nebentext}" Text="{Binding Text}" /><m:Umrandung Titel="{s:T 'Passwort der KeePass-Datei'}"><TextBox Text="{Binding Passwort}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung><StackPanel Spacing="4"><Button Classes="tonal" Content="{s:T 'Schlüsseldatei …'}" HorizontalAlignment="Left" Command="{Binding SchluesseldateiWaehlenCommand}" /><TextBlock Classes="m-klein" FontSize="12" TextWrapping="Wrap" Text="{Binding SchluesseldateiText}" /></StackPanel><TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" /><ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" /><StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" /><Button Classes="accent" Content="{s:T 'Weiter'}" Command="{Binding OeffnenCommand}" IsDefault="True" /></StackPanel></StackPanel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:BestaetigungDialog">
+<StackPanel Spacing="16" IsEnabled="{Binding IstBereit}"><TextBlock FontSize="22" LineHeight="28" TextWrapping="Wrap" Text="{Binding Titel}" /><TextBlock TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource Nebentext}" Text="{Binding Text}" /><m:Umrandung Titel="{s:T 'Master-Passwort'}"><TextBox Text="{Binding Passwort}" PasswordChar="•" IsUndoEnabled="False" Classes="revealPasswordButton" /></m:Umrandung><TextBlock Classes="warnung" Text="{Binding Fehler}" IsVisible="{Binding Fehler, Converter={x:Static ObjectConverters.IsNotNull}}" /><ProgressBar IsIndeterminate="{Binding Arbeitet}" IsVisible="{Binding Arbeitet}" MinWidth="0" /><StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Content="{s:T 'Abbrechen'}" Command="{Binding SchliessenCommand}" IsCancel="True" /><Button Classes="accent" Content="{s:T 'Weiter'}" Command="{Binding BestaetigenCommand}" IsDefault="True" /></StackPanel></StackPanel>
+      </DataTemplate>
+    </ContentControl.DataTemplates>
+  </ContentControl>
+</UserControl>

@@ -18,7 +18,9 @@ public sealed record KdfParameter(int SpeicherKiB, int Iterationen, int Parallel
     /// das Programm durch extremen Speicher- oder Zeitbedarf lahmlegt.
     /// </summary>
     internal bool IstZulaessig =>
-        SpeicherKiB is >= 1024 and <= 1024 * 1024
-        && Iterationen is >= 1 and <= 20
-        && Parallelitaet is >= 1 and <= 16;
+        SpeicherKiB is >= 1024 and <= 256 * 1024
+        && Iterationen is >= 1 and <= 10
+        && Parallelitaet is >= 1 and <= 16
+        && SpeicherKiB >= 8 * Parallelitaet // Vorgabe aus RFC 9106
+        && (long)SpeicherKiB * Iterationen <= 512 * 1024;
 }

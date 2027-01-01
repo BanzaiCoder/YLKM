@@ -198,11 +198,11 @@ public class AustauschTests : OberflaechenTest
         Assert.That(Geoeffnet.Select(u => u.ToString()), Is.EqualTo(new[] { "https://github.com/BanzaiCoder/YLKM", "mailto:ylkm@creahouse.de" }));
         info.Reiter = 1;
         Warten();
-        Assert.That(info.Zeilen, Has.Some.Contains("GNU GENERAL PUBLIC LICENSE"));
+        Assert.That(info.Zeilen.Select(z => z.Text), Has.Some.Contains("GNU GENERAL PUBLIC LICENSE"));
         Bild("B2-lizenz");
         info.Reiter = 2;
         Warten();
-        Assert.That(info.Zeilen, Has.Some.Contains("Avalonia").And.Some.Contains("SIL Open Font License"));
+        Assert.That(info.Zeilen.Select(z => z.Text), Has.Some.Contains("Avalonia").And.Some.Contains("SIL Open Font License"));
         Assert.That(Finden<ListBox>("Lizenztext").GetVisualDescendants().OfType<ListBoxItem>().Count(), Is.LessThan(200), "nur sichtbare Zeilen");
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         Bild("B3-fremd");

@@ -2,6 +2,7 @@ using System.Xml;
 using System.Xml.Linq;
 using Ylkm.Core;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Austausch;
 
@@ -90,7 +91,7 @@ public static class XmlAustausch
         var wurzel = Xml.Laden(quelle, mitDoctype: false);
         if (wurzel.Name != Wurzelname || wurzel.Element("Inhalt") is not { } inhalt) throw Xml.Unpassend();
         if (!int.TryParse((string?)wurzel.Attribute("version"), out int version)) throw Xml.Unpassend();
-        if (version > Version) throw new TresorException("Die Datei stammt aus einer neueren Version von YLKM.");
+        if (version > Version) throw new TresorException(T("Die Datei stammt aus einer neueren Version von YLKM."));
 
         var daten = new Austauschdaten();
         foreach (var v in wurzel.Element("Vorlagen")?.Elements("Vorlage") ?? [])

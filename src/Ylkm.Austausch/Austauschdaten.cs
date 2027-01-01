@@ -4,6 +4,7 @@ using System.Xml;
 using System.Xml.Linq;
 using Ylkm.Core;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.Austausch;
 
@@ -12,6 +13,9 @@ public sealed class Austauschdaten
 {
     public Verzeichnis Wurzel { get; init; } = new() { Name = "Tresor" };
     public List<Vorlage> Vorlagen { get; init; } = [];
+
+    /// <summary>Was beim Einlesen nicht übernommen wurde, für den Benutzer. Sonst null.</summary>
+    public string? Hinweis { get; set; }
 
     public int AnzahlSchubladen => Zaehlen(Wurzel, v => v.Schubladen.Count);
     public int AnzahlVerzeichnisse => Zaehlen(Wurzel, v => v.Unterverzeichnisse.Count);
@@ -42,7 +46,12 @@ internal static class Xml
     public static string TextLesen(XElement e, string vorsatz = "")
     {
         if ((string?)e.Attribute(vorsatz + Kodierung) != "base64") return e.Value;
-        try { return new string(MemoryMarshal.Cast<byte, char>(Convert.FromBase64String(e.Value))); }
+        try
+        {
+            byte[] bytes = Convert.FromBase64String(e.Value);
+            // Ohne Prüfung der Zeichenpaare: Der Text soll genau so zurückkommen, wie er war
+            return bytes.Length % 2 == 0 ? new string(MemoryMarshal.Cast<byte, char>(bytes)) : throw Unpassend();
+        }
         catch (FormatException) { throw Unpassend(); }
     }
 
@@ -81,7 +90,7 @@ internal static class Xml
     }
 
     public static TresorException Unpassend() =>
-        new("Der Aufbau der Datei passt nicht. Importieren lassen sich nur unveränderte XML- und HTML-Dateien, die YLKM exportiert hat.");
+        new(T("Der Aufbau der Datei passt nicht. Importieren lassen sich nur unveränderte XML- und HTML-Dateien, die YLKM exportiert hat."));
 
     public static string Zeit(DateTimeOffset zeit) => zeit.ToString("O", CultureInfo.InvariantCulture);
 
@@ -94,6 +103,6 @@ internal static class Xml
 
     public static void TiefePruefen(int tiefe)
     {
-        if (tiefe > Tresorverwaltung.MaxTiefe) throw new TresorException("Die Verzeichnisse in der Datei sind zu tief verschachtelt.");
+        if (tiefe > Tresorverwaltung.MaxTiefe) throw new TresorException(T("Die Verzeichnisse in der Datei sind zu tief verschachtelt."));
     }
 }

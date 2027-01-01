@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ylkm.Core.Modell;
+using static Ylkm.Core.Sprache;
 
 namespace Ylkm.UI.ViewModels;
 
@@ -12,6 +13,12 @@ public abstract partial class DialogViewModel(string titel) : ObservableObject
 
     public string Titel => titel;
     public virtual double MaxBreite => 520;
+
+    /// <summary>Mobil: füllt den Bildschirm wie eine eigene Seite.</summary>
+    public virtual bool IstSeite => false;
+
+    /// <summary>Mobil: Überschrift der Seite.</summary>
+    public virtual string Seitentitel => Titel;
 
     /// <summary>Mit Symbol und × wie ein Fenster, an der Titelleiste verschiebbar.</summary>
     public virtual bool HatTitelleiste => false;
@@ -26,6 +33,9 @@ public abstract partial class DialogViewModel(string titel) : ObservableObject
 
     [RelayCommand]
     public void Schliessen() => _geschlossen.TrySetResult();
+
+    /// <summary>Vor einer Sperre: Eingetipptes und Erzeugtes soll nicht länger als nötig im Speicher stehen.</summary>
+    public virtual void Bereinigen() { }
 }
 
 public sealed partial class FrageDialog(string titel, string text, string ja, string? abbrechen = "Abbrechen", bool gefaehrlich = false)
@@ -33,7 +43,7 @@ public sealed partial class FrageDialog(string titel, string text, string ja, st
 {
     public string Text => text;
     public string Ja => ja;
-    public string? Abbrechen => abbrechen;
+    public string? Abbrechen => abbrechen is null ? null : T(abbrechen);
     public bool Gefaehrlich => gefaehrlich;
     public bool Ergebnis { get; private set; }
 
@@ -46,9 +56,9 @@ public sealed partial class FrageDialog(string titel, string text, string ja, st
 }
 
 /// <summary>Speichern, verwerfen oder weiter bearbeiten.</summary>
-public sealed partial class UngespeichertDialog(string name) : DialogViewModel("Änderungen speichern?")
+public sealed partial class UngespeichertDialog(string name) : DialogViewModel(T("Änderungen speichern?"))
 {
-    public string Text => $"„{name}“ wurde geändert, aber noch nicht gespeichert.";
+    public string Text => F($"„{name}“ wurde geändert, aber noch nicht gespeichert.");
     public bool Speichern { get; private set; }
     public bool Verwerfen { get; private set; }
 
@@ -67,7 +77,8 @@ public sealed partial class UngespeichertDialog(string name) : DialogViewModel("
     }
 }
 
-public sealed partial class NameDialog(string titel, string ok, string name = "", IReadOnlyList<Vorlage>? vorlagen = null)
+/// <param name="pruefen">Liefert, warum ein Name nicht geht, sonst null.</param>
+public sealed partial class NameDialog(string titel, string ok, string name = "", IReadOnlyList<Vorlage>? vorlagen = null, Func<string, string?>? pruefen = null, string? hinweis = null)
     : DialogViewModel(titel)
 {
     /// <summary>Nur beim Anlegen einer Tresorschublade.</summary>
@@ -77,6 +88,9 @@ public sealed partial class NameDialog(string titel, string ok, string name = ""
     [ObservableProperty]
     public partial Vorlage? Vorlage { get; set; } = vorlagen?[0];
 
+    /// <summary>Was die Änderung sonst noch bewirkt.</summary>
+    public string? Hinweis => hinweis;
+
     public string Ok => ok;
     public int MaxLaenge => Tresorverwaltung.MaxNamenslaenge;
     public string? Ergebnis { get; private set; }
@@ -85,11 +99,19 @@ public sealed partial class NameDialog(string titel, string ok, string name = ""
     [NotifyCanExecuteChangedFor(nameof(BestaetigenCommand))]
     public partial string Name { get; set; } = name;
 
+    /// <summary>Etwa bei einem schon vergebenen Namen. Die Eingabe bleibt stehen.</summary>
+    [ObservableProperty]
+    public partial string? Fehler { get; private set; }
+
+    partial void OnNameChanged(string value) => Fehler = null;
+
     private bool KannBestaetigen => !string.IsNullOrWhiteSpace(Name);
 
     [RelayCommand(CanExecute = nameof(KannBestaetigen))]
     private void Bestaetigen()
     {
+        Fehler = pruefen?.Invoke(Name.Trim());
+        if (Fehler is not null) return;
         Ergebnis = Name.Trim();
         Schliessen();
     }
@@ -102,6 +124,7 @@ public sealed record Zielverzeichnis(Guid Id, string Name, int Tiefe)
 
 public sealed partial class ZielDialog(string titel, string ok, IReadOnlyList<Zielverzeichnis> ziele) : DialogViewModel(titel)
 {
+    public override bool IstSeite => true;
     public string Ok => ok;
     public IReadOnlyList<Zielverzeichnis> Ziele => ziele;
     public Zielverzeichnis? Ergebnis { get; private set; }
@@ -120,17 +143,46 @@ public sealed partial class ZielDialog(string titel, string ok, IReadOnlyList<Zi
     }
 }
 
+public sealed record Backupzeile(Ylkm.UI.Dienste.Backupstand Stand)
+{
+    public string Name => Stand.Tresorname;
+    public string Zeit => F($"{Stand.Zeitpunkt.ToLocalTime():dd.MM.yyyy, HH:mm} Uhr");
+}
+
+/// <summary>Einen der intern abgelegten Stände auswählen, um ihn als Datei zu speichern.</summary>
+public sealed partial class BackupsDialog(IReadOnlyList<Ylkm.UI.Dienste.Backupstand> staende) : DialogViewModel(T("Backups auf diesem Gerät"))
+{
+    public override bool IstSeite => true;
+    public override bool HatTitelleiste => true;
+    public IReadOnlyList<Backupzeile> Zeilen { get; } = [.. staende.Select(s => new Backupzeile(s))];
+    public bool IstLeer => Zeilen.Count == 0;
+    public bool Bestaetigt { get; private set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SpeichernCommand))]
+    public partial Backupzeile? Auswahl { get; set; }
+
+    private bool KannSpeichern => Auswahl is not null;
+
+    [RelayCommand(CanExecute = nameof(KannSpeichern))]
+    private void Speichern()
+    {
+        Bestaetigt = true;
+        Schliessen();
+    }
+}
+
 /// <param name="Pfad">Leer auf der obersten Ebene.</param>
 public sealed record Loeschzeile(string Name, string Pfad);
 
 /// <summary>Rückfrage vor dem Löschen mehrerer Tresorschubladen. Viele müssen durch Eintippen der Anzahl bestätigt werden.</summary>
-public sealed partial class MehrereLoeschenDialog(IReadOnlyList<Loeschzeile> zeilen) : DialogViewModel($"{zeilen.Count} Tresorschubladen löschen?")
+public sealed partial class MehrereLoeschenDialog(IReadOnlyList<Loeschzeile> zeilen) : DialogViewModel(F($"{zeilen.Count} Tresorschubladen löschen?"))
 {
     public const int EintippenAb = 10;
 
     public IReadOnlyList<Loeschzeile> Zeilen => zeilen;
     public bool MussEintippen => zeilen.Count >= EintippenAb;
-    public string Aufforderung => $"Zur Sicherheit die Anzahl eintippen ({zeilen.Count})";
+    public string Aufforderung => F($"Zur Sicherheit die Anzahl eintippen ({zeilen.Count})");
     public bool Bestaetigt { get; private set; }
 
     [ObservableProperty]
@@ -154,14 +206,15 @@ public sealed class PapierkorbZeile(PapierkorbEintrag eintrag)
     public bool IstVerzeichnis => eintrag.Verzeichnis is not null;
 
     public string Angaben =>
-        $"{(IstVerzeichnis ? "Verzeichnis" : "Tresorschublade")}, gelöscht am {eintrag.GeloeschtAm.ToLocalTime():dd.MM.yyyy, HH:mm} Uhr";
+        F($"{(IstVerzeichnis ? T("Verzeichnis") : T("Tresorschublade"))}, gelöscht am {eintrag.GeloeschtAm.ToLocalTime():dd.MM.yyyy, HH:mm} Uhr");
 }
 
 public sealed partial class PapierkorbDialog : DialogViewModel
 {
+    public override bool IstSeite => true;
     private readonly TresorViewModel _tresor;
 
-    public PapierkorbDialog(TresorViewModel tresor) : base("Papierkorb")
+    public PapierkorbDialog(TresorViewModel tresor) : base(T("Papierkorb"))
     {
         _tresor = tresor;
         Aktualisieren();
@@ -206,8 +259,10 @@ public sealed partial class PapierkorbDialog : DialogViewModel
     }
 }
 
-public sealed partial class PasswortDialog(Func<string, string, bool, Task<string?>> aendern) : DialogViewModel("Master-Passwort ändern")
+public sealed partial class PasswortDialog(Func<string, string, bool, Task<string?>> aendern) : DialogViewModel(T("Master-Passwort ändern"))
 {
+    public override void Bereinigen() => Bisher = Neu = Wiederholung = "";
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AendernCommand))]
     public partial string Bisher { get; set; } = "";
