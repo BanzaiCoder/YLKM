@@ -83,7 +83,7 @@ Wer das Handy mit deinem Finger entsperren kann, kann dann auch den Tresor öffn
 | Sperre auch beim Ausschalten des Bildschirms. Im Hintergrund kann Android sie etwas verzögern | Stromsparen |
 | Mehr > Beenden leert die Zwischenablage und beendet die App. Wird sie nur aus der Übersicht gewischt, ist das nicht sicher | Android meldet das der App nicht zuverlässig |
 
-Die App hat keine Berechtigung für Internet oder Speicher und nimmt nicht an der Sicherung in der Cloud teil. Bildschirmaufnahmen sind wie
+Die App hat keine Berechtigung für Internet oder Speicher und hat keinerlei Sicherungsfunktionen um in eine Cloud zu sichern. Bildschirmaufnahmen sind wie
 unter Windows gesperrt, auch in der Übersicht der zuletzt benutzten Apps. Bildschirmtastaturen werden angewiesen, sich nichts zu merken. Das setzt eine
 vertrauenswürdige Tastatur voraus.
 
@@ -105,8 +105,6 @@ Projektmappe, damit Windows auch ohne diese Werkzeuge baut:
 
 Ohne Angaben zur Signatur (`AndroidKeyStore`, `AndroidSigningKeyStore`, `AndroidSigningKeyAlias`, `AndroidSigningStorePass`, `AndroidSigningKeyPass`)
 entsteht eine Fassung mit Testschlüssel, die sich nicht über eine anders signierte installieren lässt.
-
-**Veröffentlichen:** Signatur über SignPath und GitHub Actions sowie der Weg in den Play Store stehen in `docs/VEROEFFENTLICHEN.md`.
 
 ## Bedienung
 
